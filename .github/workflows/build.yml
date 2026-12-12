@@ -1,0 +1,46 @@
+name: Build MahawiPlay Android preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch exact upstream release and submodules
+        run: |
+          git clone --depth 1 --branch v2.8.0 --recurse-submodules https://github.com/maxrave-dev/SimpMusic.git upstream
+          git -C upstream rev-parse HEAD
+          git -C upstream submodule status --recursive
+      - name: Apply MahawiPlay changes
+        run: python3 apply_patch.py upstream
+      - name: Install Android platform if missing
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+            "$SDKMANAGER" 'platforms;android-37.2'
+          fi
+      - name: Compile native debug APK
+        working-directory: upstream
+        run: |
+          chmod +x gradlew
+          ./gradlew :androidApp:assembleDebug --stacktrace --no-daemon
+      - name: Collect APK and corresponding source
+        run: |
+          mkdir -p dist
+          find upstream/androidApp/build/outputs/apk/debug -type f -name '*.apk' -exec cp {} dist/ \;
+          test -n "$(find dist -name '*.apk' -print -quit)"
+          git -C upstream rev-parse HEAD > dist/UPSTREAM-COMMIT.txt
+          git -C upstream submodule status --recursive > dist/SUBMODULES.txt
+          tar --exclude=.git --exclude=.gradle --exclude=build --exclude=local.properties -czf dist/MahawiPlay-6-corresponding-source.tar.gz -C upstream .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MahawiPlay-6-preview-and-source
+          path: dist/
