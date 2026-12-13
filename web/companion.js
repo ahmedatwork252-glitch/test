@@ -1,7 +1,8 @@
 /* Mahawi expressive companion: native browser animation and Web Speech APIs. GPL-3.0-or-later. */
 export function setupCompanion({audio,submit,recognize,read,write,notice}){
  const $=id=>document.getElementById(id),stage=$("companionStage"),chat=$("chat");
- const defaults={nickname:"Babe",language:"en",voice:"",volume:.8,greeting:"session",intensity:1,reduced:false,mute:false};
+ const defaults={nickname:"Babe",language:"en",voice:"",volume:.8,greeting:"session",intensity:1,reduced:false,mute:false,speakReplies:true};
+ let beatContext=null,beatFrame=0,beatStream=null;
  let settings={...defaults,...read("voiceSettings",{})},speech=null,utterance=null,epoch=0,timers=[],blinkTimer=0,opened=false,lastGreeting=0,sessionGreeted=false,mode="idle",express="idle",audioVolume=null;
  const synth=window.speechSynthesis;
  const schedule=(fn,ms)=>{const n=epoch;const id=setTimeout(()=>{if(n===epoch&&chat.open)fn()},ms);timers.push(id)};
@@ -25,14 +26,22 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   const done=(error)=>{if(utterance!==u)return;utterance=null;if(audioVolume!==null){audio.volume=audioVolume;audioVolume=null}setMode("idle");if(error)$("voiceStatus").textContent="Voice could not start. Tap Talk or enable an installed voice.";else{$("voiceStatus").textContent="Ready";if(greeting){stage.classList.add("wink");schedule(()=>stage.classList.remove("wink"),420)}}};
   u.onend=()=>done(false);u.onerror=()=>done(true);synth.speak(u);
  }
+ function stopBeat(){cancelAnimationFrame(beatFrame);if(beatContext){beatContext.close().catch(()=>{});beatContext=null}beatStream=null;stage.style.setProperty("--beat","0")}
+ function startBeat(){
+  stopBeat();if(settings.reduced||!chat.open||audio.paused)return;
+  const capture=audio.captureStream||audio.mozCaptureStream,AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!capture||!AudioCtx)return;
+  try{const stream=capture.call(audio);if(!stream.getAudioTracks().length)return;beatStream=stream;const context=new AudioCtx();beatContext=context;const analyser=context.createAnalyser();analyser.fftSize=1024;context.createMediaStreamSource(stream).connect(analyser);const bins=new Uint8Array(analyser.frequencyBinCount);let average=0,pulse=0;
+  context.resume().catch(()=>{});const draw=()=>{if(beatContext!==context||!chat.open||audio.paused){stopBeat();return}analyser.getByteFrequencyData(bins);const end=Math.min(bins.length,Math.max(2,Math.ceil(180*analyser.fftSize/context.sampleRate)));let bass=0;for(let i=1;i<end;i++)bass+=bins[i];bass/=Math.max(1,end-1);average=.92*average+.08*bass;pulse=Math.max(pulse*.85,Math.max(0,(bass-average-8)/70));stage.style.setProperty("--beat",String(Math.min(1,pulse)*settings.intensity));beatFrame=requestAnimationFrame(draw)};draw()}catch{stopBeat()}
+ }
  function reaction(text){const t=String(text).toLowerCase();if(/sad|lonely|murug|upset|hurt|cry|tired|sorry/.test(t))return "caring";if(/happy|excited|love|farxad|great|amazing/.test(t))return "happy";if(/relax|calm|sleep|chill|degan/.test(t))return "calm";return "attentive"}
- function open(){stop();opened=true;stage.style.setProperty("--motion",String(settings.intensity));stage.classList.toggle("reduce-motion",settings.reduced);stage.classList.add("waking");stage.dataset.expression="closed";$("wakeText").textContent="";$("voiceStatus").textContent="Waking up…";const should=settings.greeting==="always"?(Date.now()-lastGreeting>30000):settings.greeting==="session"?!sessionGreeted:settings.greeting==="hourly"?Date.now()-lastGreeting>3600000:false;
+ function open(){stop();opened=true;startBeat();stage.style.setProperty("--motion",String(settings.intensity));stage.classList.toggle("reduce-motion",settings.reduced);stage.classList.add("waking");stage.dataset.expression="closed";$("wakeText").textContent="";$("voiceStatus").textContent="Waking up…";const should=settings.greeting==="always"?(Date.now()-lastGreeting>30000):settings.greeting==="session"?!sessionGreeted:settings.greeting==="hourly"?Date.now()-lastGreeting>3600000:false;
  schedule(()=>{emotion("attentive");stage.classList.add("blink");schedule(()=>stage.classList.remove("blink"),130)},550);
  schedule(()=>{stage.classList.add("blink");schedule(()=>stage.classList.remove("blink"),140)},1200);
  schedule(()=>{emotion("happy");stage.classList.add("bloom")},1550);
  schedule(()=>{stage.classList.remove("waking");if(should){lastGreeting=Date.now();sessionGreeted=true;const text=settings.language==="so"?"Haye "+settings.nickname+", maanta maxaynu dhegaysanaynaa?":"Hey "+settings.nickname+", what are we listening to today?";$("wakeText").textContent=text;say(text,{greeting:true});if(settings.mute)$("voiceStatus").textContent="Greeting muted"}else{$("wakeText").textContent="What are we listening to today?";$("voiceStatus").textContent="Ready"}randomBlink()},2500)
  }
- function close(){opened=false;stop();stage.classList.remove("bloom");$("wakeText").textContent=""}
+ function close(){opened=false;stopBeat();stop();stage.classList.remove("bloom");$("wakeText").textContent=""}
  function startSpeech(){
   stop();if(!chat.open)return;
   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -54,10 +63,11 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
  field("Animation intensity","range",settings.intensity,v=>settings.intensity=v);
  field("Reduced motion","checkbox",settings.reduced,v=>settings.reduced=v);
  field("Mute greetings","checkbox",settings.mute,v=>settings.mute=v);
+ field("Speak text replies","checkbox",settings.speakReplies,v=>settings.speakReplies=v);
  const b=document.createElement("button");b.textContent="Done";b.className="primary";b.onclick=()=>d.close();d.append(b);d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
  $("voiceStart").onclick=startSpeech;$("voiceStop").onclick=()=>{stop();$("voiceStatus").textContent="Voice stopped."};$("voiceSettings").onclick=settingsDialog;
  $("findSong").onclick=()=>{stop();recognize()};
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
- audio.addEventListener("play",()=>{stage.classList.add("music-active");if(chat.open&&mode==="idle")emotion("happy")});audio.addEventListener("pause",()=>stage.classList.remove("music-active"));
- return {open,close,stop,settingsDialog,react(text){emotion(reaction(text))},thinking(){emotion("thinking");setMode("thinking")},reply(text,spoken){emotion(reaction(text));setMode("idle");if(spoken)say(text);},setMode,get mode(){return mode}};
+ audio.addEventListener("play",()=>{stage.classList.add("music-active");if(chat.open&&mode==="idle")emotion("happy");if(chat.open)startBeat()});audio.addEventListener("pause",()=>{stage.classList.remove("music-active");stopBeat()});audio.addEventListener("playing",()=>{if(chat.open)startBeat()});
+ return {open,close,stop,settingsDialog,get epoch(){return epoch},react(text){emotion(reaction(text))},thinking(){emotion("thinking");setMode("thinking")},reply(text,spoken){emotion(reaction(text));setMode("idle");if(spoken||settings.speakReplies)say(text);},setMode,get mode(){return mode}};
 }
