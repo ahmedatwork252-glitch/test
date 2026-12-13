@@ -32,12 +32,15 @@ jobs:
           node --check web/catalog-v4.js
           node web-tests/catalog-v4.mjs
           node --check web/provider-v6.js
+          node --check web/room-v6.js
           node web-tests/v6.mjs
           node --check web-tests/smoke.mjs
       - name: Install browser test runner
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium
+      - name: Prepare licensed floral photographs
+        run: python3 scripts/fetch-floral-v6.py
       - name: Run real browser tests
         run: |
           python3 -m http.server 8080 --bind 127.0.0.1 --directory web >/tmp/mahawi-http.log 2>&1 &
