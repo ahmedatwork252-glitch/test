@@ -40,6 +40,11 @@ def patch(root):
     s=s[:start]+"  void open(){if(expressive==null)expressive=new MahawiExpressive(this);expressive.open();}"+s[end:]
     companion.write_text(s)
     shutil.copy2(HERE/"patches/MahawiExpressive.java",companion.parent/"MahawiExpressive.java")
+    assets=root/"androidApp/src/main/assets/mahawi"
+    assets.mkdir(parents=True,exist_ok=True)
+    for name in ("floral-tulip.jpg","floral-rose.jpg","floral-credits.json"):
+        source=HERE/"web"/name
+        if source.is_file():shutil.copy2(source,assets/name)
     manifest=root/"androidApp/src/main/AndroidManifest.xml"
     m=manifest.read_text()
     if 'android.permission.RECORD_AUDIO' not in m:
@@ -57,8 +62,8 @@ def patch(root):
     # Version code increments without altering application id/signing.
     versions=root/"gradle/libs.versions.toml"
     v=versions.read_text()
-    v=once(v,'version-name = "2.8.0"','version-name = "8.3.0"')
-    v=once(v,'version-code = "65"','version-code = "67"')
+    v=once(v,'version-name = "2.8.0"','version-name = "8.4.0"')
+    v=once(v,'version-code = "65"','version-code = "68"')
     versions.write_text(v)
     for name in ("supabase","docs"):
         if (HERE/name).is_dir():shutil.copytree(HERE/name,root/("mahawiplay-"+name),dirs_exist_ok=True)
