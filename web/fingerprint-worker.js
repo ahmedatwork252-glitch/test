@@ -1,0 +1,2 @@
+import {fingerprints,matchFingerprints} from "./fingerprint-v7.js";
+self.onmessage=({data})=>{try{const result=data.kind==="index"?fingerprints(new Float32Array(data.pcm)):matchFingerprints(fingerprints(new Float32Array(data.pcm)),data.records);self.postMessage({result})}catch(e){self.postMessage({error:String(e.message)})}};
