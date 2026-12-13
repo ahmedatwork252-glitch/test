@@ -26,6 +26,7 @@ internal object MahawiCatalog {
         install(HttpTimeout) { requestTimeoutMillis = 16000; connectTimeoutMillis = 8000 }
     }
     private val mbLock = Mutex()
+    private val portraits = mutableMapOf<String, Pair<String,String>>()
     private val parser = Json { ignoreUnknownKeys = true }
     private val uuid = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
     private fun JsonObject.str(k: String) = (get(k) as? JsonPrimitive)?.contentOrNull.orEmpty()
@@ -96,6 +97,24 @@ internal object MahawiCatalog {
             }
             v?.takeIf { Regex("[A-Za-z0-9_-]{11}").matches(it) }
         }
+    }
+    suspend fun portrait(artistId:String): Pair<String,String>? {
+        if(!valid(artistId))return null
+        portraits[artistId]?.let{return it}
+        val a=mb("https://musicbrainz.org/ws/2/artist/"+artistId+"?inc=url-rels&fmt=json") as JsonObject
+        val q=a.arr("relations").mapNotNull{it as? JsonObject}.firstOrNull{it.str("type")=="wikidata"}?.obj("url")?.str("resource")?.substringAfterLast('/').orEmpty()
+        if(!Regex("Q[0-9]+").matches(q))return null
+        val entity=(request("https://www.wikidata.org/wiki/Special:EntityData/"+q+".json") as JsonObject).obj("entities").obj(q)
+        val filename=(entity.obj("claims").arr("P18").firstOrNull() as? JsonObject)?.obj("mainsnak")?.obj("datavalue")?.str("value").orEmpty()
+        if(filename.isBlank())return null
+        val commons=request("https://commons.wikimedia.org/w/api.php?action=query&titles="+("File:"+filename).encodeURLParameter()+"&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=240&format=json") as JsonObject
+        val info=(commons.obj("query").obj("pages").values.firstOrNull() as? JsonObject)?.arr("imageinfo")?.firstOrNull() as? JsonObject ?: return null
+        val meta=info.obj("extmetadata"); val license=meta.obj("LicenseShortName").str("value")
+        if(!(license.startsWith("CC BY")||license=="CC0"||license.equals("Public domain",true)))return null
+        val author=meta.obj("Artist").str("value").replace(Regex("<[^>]*>"),"").trim()
+        val image=info.str("thumburl"); val description=info.str("descriptionurl")
+        if(author.isBlank()||!image.startsWith("https://upload.wikimedia.org/")||!description.startsWith("https://commons.wikimedia.org/"))return null
+        return Pair(image,author+" · "+license+" · "+description).also{portraits[artistId]=it}
     }
     fun encode(items: List<CatalogItem>): String = buildJsonArray {
         items.forEach { i -> add(buildJsonObject {
