@@ -48,7 +48,16 @@ def restrict_provider(root):
     api.write_text(a)
     client.write_text(c)
 
+def use_installed_jdk(root):
+    # All explicit toolchains use JDK 21, already installed by setup-java.
+    path=root/"settings.gradle.kts"
+    block='''plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}'''
+    path.write_text(once(path.read_text(),block,"// MahawiPlay uses the installed JDK 21."))
+
 def patch(root):
+    use_installed_jdk(root)
     restrict_provider(root)
     folder=root/"composeApp/src/commonMain/kotlin/com/maxrave/simpmusic/ui/screen/home"
     home=folder/"HomeScreen.kt"

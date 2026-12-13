@@ -29,3 +29,4 @@ assert "extractor.init()" not in client and "extractor.newPipePlayer(" not in cl
 assert (scraper/"YouTube.kt").read_text().count('check(false) { "Unavailable in MahawiPlay" }')==6
 assert "MahawiStudio.valid(uri)" in service
 assert '"/api/catalog"' in (java/"MahawiStudio.java").read_text()
+assert "foojay-resolver" not in (root/"settings.gradle.kts").read_text()
