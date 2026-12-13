@@ -44,3 +44,19 @@ begin
 end $$;
 reset role;
 select 'RLS and room authorization tests passed' as result;
+
+-- Verify the quota function enforces a fixed daily allowance per authenticated account.
+set role authenticated;
+set request.jwt.claim.sub='00000000-0000-4000-8000-000000000001';
+do $$begin
+ for i in 1..25 loop
+  if not public.mahawiai_claim() then raise exception 'Quota denied too early';end if;
+ end loop;
+ if public.mahawiai_claim() then raise exception 'Quota exceeded';end if;
+end$$;
+set request.jwt.claim.sub='00000000-0000-4000-8000-000000000002';
+do $$begin
+ if not public.mahawiai_claim() then raise exception 'Quota leaked between accounts';end if;
+end$$;
+reset role;
+select 'AI rate-limit tests passed' as result;
