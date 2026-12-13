@@ -6,6 +6,7 @@ on:
     paths:
       - 'web/**'
       - 'web-tests/**'
+      - 'scripts/fetch-floral-v6.py'
       - '.github/workflows/web.yml'
 permissions:
   contents: read
