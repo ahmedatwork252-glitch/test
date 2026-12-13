@@ -37,6 +37,7 @@ jobs:
           node --check web/local-recognition.js
           node --check web/fingerprint-worker.js
           node web-tests/v7.mjs
+          node web-tests/provider-v7.mjs
           node --check web-tests/smoke.mjs
       - name: Install browser test runner
         run: |
@@ -70,6 +71,7 @@ jobs:
             /tmp/mahawi-mobile.png
             /tmp/mahawi-desktop.png
             /tmp/mahawi-companion.png
+            /tmp/mahawi-performance.json
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
