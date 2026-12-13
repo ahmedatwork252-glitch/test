@@ -26,29 +26,25 @@ import coil3.compose.AsyncImage
 import com.maxrave.domain.manager.DataStoreManager
 import com.maxrave.simpmusic.viewModel.SharedViewModel
 import com.maxrave.simpmusic.ui.navigation.destination.home.*
-import com.maxrave.simpmusic.ui.navigation.destination.search.SearchDestination
 import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPlaylistDestination
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
-import com.maxrave.domain.repository.SearchRepository
 import com.maxrave.domain.repository.SongRepository
 import com.maxrave.domain.repository.LocalPlaylistRepository
 import com.maxrave.domain.data.entities.SongEntity
 import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
-import com.maxrave.domain.utils.Resource
 import org.koin.compose.koinInject
 
-private val Pink=Color(0xFFFF4D94)
+private val Pink=Color(0xFFFFAFCE)
 private val Soft=Color(0xFFFFB6D5)
-private val Night=Color(0xFF121212)
-private val CardColor=Color(0xFF181818)
-private val Secondary=Color(0xFFB3B3B3)
+private val Night=Color(0xFF211225)
+private val CardColor=Color(0xFF301B32)
+private val Secondary=Color(0xFFD7BDCE)
 
 @Composable
 internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     val store: DataStoreManager = koinInject()
-    val searchProvider: SearchRepository = koinInject()
     val songs: SongRepository = koinInject()
     val playlists: LocalPlaylistRepository = koinInject()
     val localPlaylists by remember(playlists){playlists.getAllLocalPlaylists()}.collectAsStateWithLifecycle(initialValue=emptyList())
@@ -76,7 +72,6 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     var notice by remember { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf(false) }
-    var playJob by remember { mutableStateOf<Job?>(null) }
     suspend fun load(key:String)=MahawiCatalog.decode(store.getString("mahawi8_"+key).first())
     suspend fun save(key:String, list:List<CatalogItem>)=store.putString("mahawi8_"+key,MahawiCatalog.encode(list))
     LaunchedEffect(Unit) {
@@ -95,23 +90,17 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
             if(!tt.isNullOrEmpty()){tracks=tt;save("tracks",tt)}
             status=if(aa.isNullOrEmpty()||tt.isNullOrEmpty()) {
                 if(artists.isNotEmpty()||tracks.isNotEmpty())"Some catalog feeds are unavailable · showing saved data"
-                else "Catalog unavailable. Local library and native search are still available."
+                else "Catalog unavailable. Open the tulip to play a local audio file."
             } else ""
         };busy=false
     }
     LaunchedEffect(search,page,picking) {
         if(search.trim().length<2){matches=emptyList();songMatches=emptyList();searching=false;return@LaunchedEffect}
         if(page=="Songs"&&!picking){
-            searching=true;delay(450)
-            try{
-                val result=withTimeout(18000){searchProvider.getSearchDataSong(search.trim()).first{it is Resource.Success || it is Resource.Error}}
-                if(result is Resource.Success){
-                    songMatches=result.data.orEmpty().mapNotNull{t->val name=t.title.orEmpty();if(name.isBlank()||t.videoId.isBlank())null else CatalogItem("yt:"+t.videoId,name,t.artists.orEmpty().joinToString(", "){it.name},videoId=t.videoId,image=t.thumbnails?.lastOrNull()?.url.orEmpty())}.distinctBy{it.id}
-                    save("song_search",songMatches);notice=""
-                }else{songMatches=load("song_search").filter{(it.title+" "+it.artist).contains(search,true)};notice="Playback provider search unavailable; showing saved matching results."}
-            }catch(e:CancellationException){if(e is TimeoutCancellationException){notice="Search timed out";songMatches=load("song_search").filter{(it.title+" "+it.artist).contains(search,true)}}else throw e}
-            catch(e:Exception){songMatches=load("song_search").filter{(it.title+" "+it.artist).contains(search,true)};notice="Search unavailable; showing saved matching results."}
-            finally{searching=false}
+            songMatches=(tracks+saved+recent).distinctBy{it.key}.filter{
+                (it.title+" "+it.artist).contains(search.trim(),true)
+            }
+            searching=false
             return@LaunchedEffect
         }
         searching=true;delay(450)
@@ -136,22 +125,12 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
         val snapshot=saved;scope.launch{save("saved",snapshot)}
     }
     fun play(item:CatalogItem) {
-        playJob?.cancel();playJob=scope.launch {
-            notice="Checking a linked playback source…"
-            try {
-                val id=item.videoId.ifBlank{load("source_"+item.id).firstOrNull()?.videoId.orEmpty()}.ifBlank{MahawiCatalog.resolveVideo(item).orEmpty()}
-                if(id.isBlank()){selected=null;page="Songs";search=item.title+" "+item.artist;notice="No catalog-linked recording. Choose a matching provider result.";return@launch}
-                val resolved=item.copy(videoId=id);save("source_"+item.id,listOf(resolved))
-                recent=(listOf(resolved)+recent.filterNot{it.id==item.id}).take(80);save("recent",recent)
-                player.loadSharedMediaItem(id)
-                notice="Playback requested · availability depends on the music provider."
-            }catch(e:CancellationException){throw e}catch(e:Exception){if(item.videoId.isBlank()){selected=null;page="Songs";search=item.title+" "+item.artist};notice="Could not check the playback source. Try native Search or saved audio."}
-        }
+        notice=item.title+" · "+item.artist+" · Catalog information only. Tap the tulip to play an audio file."
     }
     val picks=MahawiCatalog.rank(tracks,favorites.map{it.id}.toSet(),hidden,recent.map{it.id})
     val scheme=MaterialTheme.colorScheme
     val dark=scheme.background.red+scheme.background.green+scheme.background.blue < 1.5f
-    MaterialTheme(colorScheme=if(dark) darkColorScheme(primary=Pink,onPrimary=Night,background=Night,surface=CardColor,onSurface=Color.White,onBackground=Color.White,surfaceVariant=CardColor,onSurfaceVariant=Secondary) else lightColorScheme(primary=Color(0xFFD92B71),onPrimary=Color.White,background=Color(0xFFFFFBFC),surface=Color(0xFFFFF0F5))) {
+    MaterialTheme(colorScheme=if(dark) darkColorScheme(primary=Pink,secondary=Color(0xFFA2DEBA),onPrimary=Night,background=Night,surface=CardColor,onSurface=Color.White,onBackground=Color.White,surfaceVariant=CardColor,onSurfaceVariant=Secondary) else lightColorScheme(primary=Color(0xFFD92B71),onPrimary=Color.White,background=Color(0xFFFFFBFC),surface=Color(0xFFFFF0F5))) {
         val colors=MaterialTheme.colorScheme
         LazyColumn(Modifier.fillMaxSize().background(colors.background),contentPadding=PaddingValues(start=16.dp,end=16.dp,top=16.dp,bottom=160.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             item {
@@ -200,15 +179,15 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                     }
                 }
                 items(localPlaylists,key={it.id}){p->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(colors.surface).clickable{navController.navigate(LocalPlaylistDestination(p.id))}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
-                        if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.size(54.dp).clip(RoundedCornerShape(6.dp)),contentScale=ContentScale.Crop)
-                        else Box(Modifier.size(54.dp).background(colors.surfaceVariant,RoundedCornerShape(6.dp)),contentAlignment=Alignment.Center){Text("♪",color=Pink)}
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.surface).clickable{navController.navigate(LocalPlaylistDestination(p.id))}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+                        if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.size(54.dp).clip(RoundedCornerShape(18.dp)),contentScale=ContentScale.Crop)
+                        else Box(Modifier.size(54.dp).background(colors.surfaceVariant,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){Text("♪",color=Pink)}
                         Spacer(Modifier.width(14.dp));Text(p.title,modifier=Modifier.weight(1f));Text("›",color=colors.onSurfaceVariant)
                     }
                 }
                 if(localPlaylists.isEmpty())item{Text("Create your first playlist, then add songs using the existing player or library controls.")}
             } else if(page=="Songs") {
-                item{OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("Search songs")})}
+                item{OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("Search catalog metadata")})}
                 items(songMatches,key={it.key}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}
                 if(searching)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                 if(!searching&&search.length>=2&&songMatches.isEmpty())item{Text("No matching songs returned.")}
@@ -228,7 +207,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                 if(recent.isNotEmpty()){
                     item{Text("Recently requested",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.ExtraBold)}
                     items(recent.take(8).chunked(2)){group->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                        group.forEach{t->Row(Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(6.dp)).background(colors.surfaceVariant).clickable{play(t)},verticalAlignment=Alignment.CenterVertically){
+                        group.forEach{t->Row(Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(18.dp)).background(colors.surfaceVariant).clickable{play(t)},verticalAlignment=Alignment.CenterVertically){
                             if(t.image.isNotBlank())AsyncImage(t.image,t.title,Modifier.size(60.dp),contentScale=ContentScale.Crop)
                             else Box(Modifier.size(60.dp).background(colors.surface),contentAlignment=Alignment.Center){Text("Audio",style=MaterialTheme.typography.labelSmall)}
                             Text(t.title,Modifier.padding(horizontal=8.dp),maxLines=2,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodySmall)
@@ -240,8 +219,8 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                         Text("Your playlists",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                         LazyRow(horizontalArrangement=Arrangement.spacedBy(12.dp)){
                             items(localPlaylists.take(12),key={it.id}){p->
-                                Column(Modifier.width(150.dp).clip(RoundedCornerShape(6.dp)).clickable{navController.navigate(LocalPlaylistDestination(p.id))},verticalArrangement=Arrangement.spacedBy(6.dp)){
-                                    Box(Modifier.size(150.dp).background(colors.surfaceVariant,RoundedCornerShape(6.dp)),contentAlignment=Alignment.Center){if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.headlineLarge)}
+                                Column(Modifier.width(150.dp).clip(RoundedCornerShape(18.dp)).clickable{navController.navigate(LocalPlaylistDestination(p.id))},verticalArrangement=Arrangement.spacedBy(6.dp)){
+                                    Box(Modifier.size(150.dp).background(colors.surfaceVariant,RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center){if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.headlineLarge)}
                                     Text(p.title,maxLines=2,overflow=TextOverflow.Ellipsis)
                                 }
                             }
@@ -259,7 +238,6 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
             if(busy)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
             if(status.isNotBlank())item{Text(status,color=colors.onSurfaceVariant);TextButton(onClick={refresh++}){Text("Refresh catalog")}}
             item{TextButton(onClick={navController.navigate(LibraryDynamicPlaylistDestination(type=LibraryDynamicPlaylistType.Downloaded.toStringParams()))}){Text("Open downloaded music")}}
-            item{TextButton(onClick={navController.navigate(SearchDestination)}){Text("Open native search")}}
         }
     }
 }
@@ -291,7 +269,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     }
 }
 @Composable private fun TrackRow(t:CatalogItem,saved:Boolean,play:()->Unit,save:()->Unit){
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick=play).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick=play).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
         Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.surfaceVariant),contentAlignment=Alignment.Center){if(t.image.isNotBlank())AsyncImage(model=t.image,contentDescription=t.title,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.titleLarge)}
         Column(Modifier.weight(1f)){Text(t.title,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Medium);Text(t.artist,style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis,color=MaterialTheme.colorScheme.onSurfaceVariant);Text(if(t.videoId.isBlank())"Check source" else "Linked recording",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         TextButton(onClick=save){Text(if(saved)"♥" else "♡",color=Pink)}

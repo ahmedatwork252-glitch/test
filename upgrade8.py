@@ -40,6 +40,19 @@ def patch(root):
     s=s[:start]+"  void open(){if(expressive==null)expressive=new MahawiExpressive(this);expressive.open();}"+s[end:]
     companion.write_text(s)
     shutil.copy2(HERE/"patches/MahawiExpressive.java",companion.parent/"MahawiExpressive.java")
+    shutil.copy2(HERE/"patches/MahawiLocalService.java",companion.parent/"MahawiLocalService.java")
+    activity=companion.parent/"MainActivity.kt"
+    activity.write_text(once(activity.read_text(),"    // MahawiPlay native customization","""    // MahawiPlay native customization
+    private val mahawiFile = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri?.scheme == "content") {
+            startForegroundService(Intent(this, MahawiLocalService::class.java)
+                .setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        }
+    }
+    fun chooseMahawiAudio() { mahawiFile.launch(arrayOf("audio/*")) }
+"""))
     assets=root/"androidApp/src/main/assets/mahawi"
     assets.mkdir(parents=True,exist_ok=True)
     for name in ("floral-tulip.jpg","floral-rose.jpg","floral-credits.json"):
@@ -53,6 +66,9 @@ def patch(root):
     if 'android.speech.RecognitionService' not in m:
         if '<queries>' in m: m=m.replace('<queries>','<queries><intent><action android:name="android.speech.RecognitionService" /></intent>',1)
         else: m=m.replace('<application','<queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application',1)
+    m=once(m,'<service android:name="com.maxrave.simpmusic.MahawiOverlay"','''<service android:name="com.maxrave.simpmusic.MahawiLocalService"
+            android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name="com.maxrave.simpmusic.MahawiOverlay"''')
     manifest.write_text(m)
     # Do not relabel a third-party chart as ours. Remove the call from Home;
     # other original screen functions and legal attribution stay intact.

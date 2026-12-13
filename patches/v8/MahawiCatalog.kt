@@ -82,22 +82,6 @@ internal object MahawiCatalog {
             if(!valid(id)||title.isBlank()) null else CatalogItem(id,title,artist.title,artist.id,release)
         }.distinctBy { it.id }
     }
-    suspend fun resolveVideo(item: CatalogItem): String? {
-        require(valid(item.id))
-        val raw=mb("https://musicbrainz.org/ws/2/recording/"+item.id+"?inc=url-rels&fmt=json") as JsonObject
-        return raw.arr("relations").firstNotNullOfOrNull { e ->
-            val rel=e as? JsonObject ?: return@firstNotNullOfOrNull null
-            val url=rel.obj("url").str("resource")
-            val u=runCatching { Url(url) }.getOrNull() ?: return@firstNotNullOfOrNull null
-            if(u.protocol != URLProtocol.HTTPS) return@firstNotNullOfOrNull null
-            val v=when(u.host) {
-                "youtube.com","www.youtube.com","music.youtube.com" -> if(u.encodedPath=="/watch")u.parameters["v"] else null
-                "youtu.be" -> u.encodedPath.removePrefix("/")
-                else -> null
-            }
-            v?.takeIf { Regex("[A-Za-z0-9_-]{11}").matches(it) }
-        }
-    }
     suspend fun portrait(artistId:String): Pair<String,String>? {
         if(!valid(artistId))return null
         portraits[artistId]?.let{return it}
