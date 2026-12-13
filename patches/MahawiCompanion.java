@@ -23,7 +23,7 @@ public final class MahawiCompanion {
   static final Handler UI=new Handler(Looper.getMainLooper());
   static final String PREF="mahawiplay_companion";
   final Activity activity; final SharedPreferences prefs; FrameLayout parent; Flower flower; TextView notice; ObjectAnimator bob; boolean active; long lastGreeting; AlertDialog dialog;
-  final Runnable checkin=new Runnable(){public void run(){if(!active)return;if(prefs.getBoolean("checkins",true))hint("How are you feeling? 🌷");UI.postDelayed(this,20*60*1000L);}};
+  final Runnable checkin=new Runnable(){public void run(){if(!active)return;UI.postDelayed(this,20*60*1000L);}};
   public MahawiCompanion(Activity activity){this.activity=activity;prefs=activity.getSharedPreferences(PREF,0);}
   public void resume(){active=true;UI.removeCallbacks(checkin);UI.postDelayed(checkin,20*60*1000L); if(flower==null)activity.getWindow().getDecorView().post(()->{if(active)attach();});else{if(!prefs.getBoolean("hidden",false)){flower.setVisibility(View.VISIBLE);greet();}}}
   public void pause(){active=false;UI.removeCallbacks(checkin);if(flower!=null)flower.setVisibility(View.GONE);if(notice!=null)notice.setVisibility(View.GONE);if(dialog!=null)dialog.dismiss();}
@@ -37,7 +37,7 @@ public final class MahawiCompanion {
     flower.setOnClickListener(v->open());flower.setOnTouchListener(new View.OnTouchListener(){float x,y,tx,ty;boolean moved;public boolean onTouch(View v,android.view.MotionEvent e){switch(e.getActionMasked()){case MotionEvent.ACTION_DOWN:x=e.getRawX();y=e.getRawY();tx=v.getTranslationX();ty=v.getTranslationY();moved=false;return true;case MotionEvent.ACTION_MOVE:float dx=e.getRawX()-x,dy=e.getRawY()-y;if(Math.abs(dx)+Math.abs(dy)>d(8))moved=true;if(moved){v.setTranslationX(Math.max(-v.getLeft(),Math.min(parent.getWidth()-v.getRight(),tx+dx)));v.setTranslationY(Math.max(-v.getTop(),Math.min(parent.getHeight()-v.getBottom(),ty+dy)));}return true;case MotionEvent.ACTION_UP:if(!moved)v.performClick();return true;case MotionEvent.ACTION_CANCEL:return true;}return false;}});
     bob=ObjectAnimator.ofFloat(flower,"rotation",-4f,4f);bob.setDuration(1800);bob.setRepeatCount(ValueAnimator.INFINITE);bob.setRepeatMode(ValueAnimator.REVERSE);bob.start();greet();if(prefs.getBoolean("hidden",false))flower.setVisibility(View.GONE);if(!prefs.getBoolean("onboarded_v7",false))UI.postDelayed(()->{if(active&&dialog==null)catalog(true);},1800);
   }
-  void greet(){if(SystemClock.elapsedRealtime()-lastGreeting<60000&&lastGreeting!=0)return;lastGreeting=SystemClock.elapsedRealtime();int hour=Calendar.getInstance().get(Calendar.HOUR_OF_DAY);hint((hour<12?"Good morning":hour<18?"Good afternoon":"Good evening")+"! How are you feeling?");}
+  void greet(){}
   void hint(String text){if(!active||notice==null||prefs.getBoolean("hidden",false))return;notice.setText(text);notice.setVisibility(View.VISIBLE);notice.postDelayed(()->{if(notice!=null&&notice.getText().toString().equals(text))notice.setVisibility(View.GONE);},5500);}
   LinearLayout column(){LinearLayout l=new LinearLayout(activity);l.setOrientation(1);l.setPadding(d(16),d(10),d(16),d(12));return l;}
   TextView text(String s){TextView t=new TextView(activity);t.setText(s);t.setTextSize(15);t.setPadding(0,d(8),0,d(8));t.setTextColor(INK);return t;}
