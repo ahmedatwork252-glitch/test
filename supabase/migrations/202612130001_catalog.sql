@@ -30,9 +30,9 @@ create table public.track_artists (track_id uuid references public.tracks on del
 create table public.track_sources (
  id uuid primary key default gen_random_uuid(), track_id uuid not null references public.tracks on delete cascade,
  provider text not null, provider_id text not null, capability text not null check(capability in ('metadata','preview','full','local')),
- authorization text not null check(authorization in ('unknown','public_license','user_owned','provider_entitlement')),
+ rights_basis text not null check(rights_basis in ('unknown','public_license','user_owned','provider_entitlement')),
  offline_permitted boolean not null default false, verified_at timestamptz, unique(provider,provider_id),
- check(not offline_permitted or authorization in ('public_license','user_owned','provider_entitlement'))
+ check(not offline_permitted or rights_basis in ('public_license','user_owned','provider_entitlement'))
 );
 create table public.track_availability (source_id uuid references public.track_sources on delete cascade, territory text not null, available boolean not null, checked_at timestamptz not null default now(), primary key(source_id,territory));
 create table public.genres (id uuid primary key default gen_random_uuid(), name text unique not null);
@@ -99,7 +99,7 @@ begin
  end loop;
  -- Source IDs remain read-only and restricted to authenticated users; no secrets are stored here.
  grant select on public.track_sources to authenticated;
- create policy source_read on public.track_sources for select to authenticated using (capability <> 'local' and authorization <> 'user_owned');
+ create policy source_read on public.track_sources for select to authenticated using (capability <> 'local' and rights_basis <> 'user_owned');
  grant select,insert,update,delete on public.profiles to authenticated;
  create policy own_profile on public.profiles for all to authenticated using ((select auth.uid())=id) with check ((select auth.uid())=id);
  foreach t in array array['artist_followers','liked_tracks','saved_albums','listening_history','listening_events','search_history','user_preferences','connected_devices','provider_connections'] loop
