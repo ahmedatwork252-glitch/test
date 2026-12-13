@@ -41,9 +41,9 @@ import org.koin.compose.koinInject
 
 private val Pink=Color(0xFFFF4D94)
 private val Soft=Color(0xFFFFB6D5)
-private val Night=Color(0xFF0B0B0F)
-private val CardColor=Color(0xFF1C1C24)
-private val Secondary=Color(0xFFA3A3B0)
+private val Night=Color(0xFF121212)
+private val CardColor=Color(0xFF181818)
+private val Secondary=Color(0xFFB3B3B3)
 
 @Composable
 internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
@@ -153,12 +153,11 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     val dark=scheme.background.red+scheme.background.green+scheme.background.blue < 1.5f
     MaterialTheme(colorScheme=if(dark) darkColorScheme(primary=Pink,onPrimary=Night,background=Night,surface=CardColor,onSurface=Color.White,onBackground=Color.White,surfaceVariant=CardColor,onSurfaceVariant=Secondary) else lightColorScheme(primary=Color(0xFFD92B71),onPrimary=Color.White,background=Color(0xFFFFFBFC),surface=Color(0xFFFFF0F5))) {
         val colors=MaterialTheme.colorScheme
-        LazyColumn(Modifier.fillMaxSize().background(colors.background),contentPadding=PaddingValues(start=20.dp,end=20.dp,top=18.dp,bottom=160.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        LazyColumn(Modifier.fillMaxSize().background(colors.background),contentPadding=PaddingValues(start=16.dp,end=16.dp,top=16.dp,bottom=160.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             item {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("MahawiPlay",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
-                        Text("Music that feels like you.",color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)
+                        Text("MahawiPlay",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.ExtraBold)
                     }
                     TextButton(onClick={navController.navigate(NotificationDestination)}){Text("Inbox")}
                     TextButton(onClick={navController.navigate(SettingsDestination)}){Text("Settings")}
@@ -201,9 +200,9 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                     }
                 }
                 items(localPlaylists,key={it.id}){p->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surface).clickable{navController.navigate(LocalPlaylistDestination(p.id))}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
-                        if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.size(54.dp).clip(RoundedCornerShape(8.dp)),contentScale=ContentScale.Crop)
-                        else Box(Modifier.size(54.dp).background(colors.surfaceVariant,RoundedCornerShape(8.dp)),contentAlignment=Alignment.Center){Text("♪",color=Pink)}
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(colors.surface).clickable{navController.navigate(LocalPlaylistDestination(p.id))}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+                        if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.size(54.dp).clip(RoundedCornerShape(6.dp)),contentScale=ContentScale.Crop)
+                        else Box(Modifier.size(54.dp).background(colors.surfaceVariant,RoundedCornerShape(6.dp)),contentAlignment=Alignment.Center){Text("♪",color=Pink)}
                         Spacer(Modifier.width(14.dp));Text(p.title,modifier=Modifier.weight(1f));Text("›",color=colors.onSurfaceVariant)
                     }
                 }
@@ -226,14 +225,23 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                     FilledTonalButton(onClick={page="Songs"},modifier=Modifier.weight(1f)){Text("Search music")}
                     FilledTonalButton(onClick={navController.navigate(ListenTogetherDestination)},modifier=Modifier.weight(1f)){Text("Mahawi Jam")}
                 }}
-                if(recent.isNotEmpty()){item{Text("Recently requested",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)};items(recent.take(4),key={"recent:"+it.id}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}}
+                if(recent.isNotEmpty()){
+                    item{Text("Recently requested",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.ExtraBold)}
+                    items(recent.take(8).chunked(2)){group->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        group.forEach{t->Row(Modifier.weight(1f).height(60.dp).clip(RoundedCornerShape(6.dp)).background(colors.surfaceVariant).clickable{play(t)},verticalAlignment=Alignment.CenterVertically){
+                            if(t.image.isNotBlank())AsyncImage(t.image,t.title,Modifier.size(60.dp),contentScale=ContentScale.Crop)
+                            else Box(Modifier.size(60.dp).background(colors.surface),contentAlignment=Alignment.Center){Text("Audio",style=MaterialTheme.typography.labelSmall)}
+                            Text(t.title,Modifier.padding(horizontal=8.dp),maxLines=2,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold,style=MaterialTheme.typography.bodySmall)
+                        }};if(group.size==1)Spacer(Modifier.weight(1f))
+                    }}
+                }
                 if(localPlaylists.isNotEmpty())item{
                     Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
                         Text("Your playlists",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
                         LazyRow(horizontalArrangement=Arrangement.spacedBy(12.dp)){
                             items(localPlaylists.take(12),key={it.id}){p->
-                                Column(Modifier.width(136.dp).clip(RoundedCornerShape(12.dp)).clickable{navController.navigate(LocalPlaylistDestination(p.id))},verticalArrangement=Arrangement.spacedBy(6.dp)){
-                                    Box(Modifier.size(136.dp).background(colors.surfaceVariant,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.headlineLarge)}
+                                Column(Modifier.width(150.dp).clip(RoundedCornerShape(6.dp)).clickable{navController.navigate(LocalPlaylistDestination(p.id))},verticalArrangement=Arrangement.spacedBy(6.dp)){
+                                    Box(Modifier.size(150.dp).background(colors.surfaceVariant,RoundedCornerShape(6.dp)),contentAlignment=Alignment.Center){if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.headlineLarge)}
                                     Text(p.title,maxLines=2,overflow=TextOverflow.Ellipsis)
                                 }
                             }
@@ -283,7 +291,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     }
 }
 @Composable private fun TrackRow(t:CatalogItem,saved:Boolean,play:()->Unit,save:()->Unit){
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick=play).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick=play).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
         Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.surfaceVariant),contentAlignment=Alignment.Center){if(t.image.isNotBlank())AsyncImage(model=t.image,contentDescription=t.title,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.titleLarge)}
         Column(Modifier.weight(1f)){Text(t.title,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Medium);Text(t.artist,style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis,color=MaterialTheme.colorScheme.onSurfaceVariant);Text(if(t.videoId.isBlank())"Check source" else "Linked recording",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         TextButton(onClick=save){Text(if(saved)"♥" else "♡",color=Pink)}
