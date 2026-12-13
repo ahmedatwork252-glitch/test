@@ -7,7 +7,7 @@ try{
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem("mp8:onboarded","true"));
  await page.goto("http://127.0.0.1:8080/",{waitUntil:"domcontentloaded"});
- await page.getByRole("heading",{name:"Listen to what moves you."}).waitFor();
+ await page.getByRole("heading",{name:"MahawiPlay",exact:true}).waitFor();
  await page.getByRole("textbox",{name:"Search music from home"}).waitFor();
  await page.getByRole("button",{name:"Your library"}).click();
  // Real generated WAV fixture, used only by this test; never published as catalog content.
@@ -24,6 +24,8 @@ try{
  await page.waitForFunction(()=>document.querySelector("#audio").currentTime>0.1);
  await page.locator("#now").click();
  await page.locator("#details.immersive").waitFor();
+ await page.screenshot({path:"/tmp/mahawi-v9-player-desktop.png"});
+ await page.locator("#lyricsCard").waitFor();
  await page.locator("#detailPlay").click();
  await page.waitForFunction(()=>document.querySelector("#audio").paused);
  await page.locator("#detailPlay").click();
@@ -33,6 +35,7 @@ try{
  await page.locator("#closeDetails").click();
  const row=page.locator(".trackrow").filter({hasText:"QA audio fixture"}).first();
  await row.getByRole("button",{name:"Track options"}).click();
+ await page.screenshot({path:"/tmp/mahawi-v9-track-menu.png"});
  await page.getByRole("button",{name:"Edit recording information"}).click();
  const cover=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.fillStyle="#e52138";x.fillRect(0,0,64,64);return c.toDataURL("image/png").split(",")[1]});
  await page.locator("#localCoverFile").setInputFiles({name:"red-qa-cover.png",mimeType:"image/png",buffer:Buffer.from(cover,"base64")});
@@ -102,6 +105,7 @@ try{
  writeFileSync("/tmp/mahawi-performance.json",JSON.stringify(performanceSample,null,2));console.log("V7 measured performance:",JSON.stringify(performanceSample));
  await page.screenshot({path:"/tmp/mahawi-companion.png",fullPage:true});
  await page.locator("#findSong").click();
+ await page.screenshot({path:"/tmp/mahawi-v9-recognition.png"});
  await page.locator("#recognitionStart").click();
  await page.waitForFunction(()=>document.querySelector("#recognitionStatus").textContent.includes("Index your imported music first"));
  // Distinct, time-varying authorized synthetic audio fixture for local fingerprint QA.
@@ -125,6 +129,17 @@ try{
  await page.getByRole("button",{name:"Home",exact:true}).click();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile home overflows");
  await page.screenshot({path:"/tmp/mahawi-mobile.png",fullPage:true});
+ await page.getByRole("button",{name:"Search",exact:true}).first().click();
+ await page.locator(".browse-grid").waitFor();
+ await page.screenshot({path:"/tmp/mahawi-v9-search.png",fullPage:true});
+ await page.getByRole("button",{name:"Your library"}).click();
+ await page.screenshot({path:"/tmp/mahawi-v9-library.png",fullPage:true});
+ await page.locator("#now").click();
+ await page.screenshot({path:"/tmp/mahawi-v9-player-mobile.png"});
+ await page.locator("#closeDetails").click();
+ await page.getByRole("button",{name:"Home",exact:true}).click();
+ for(const width of [320,360,390,412,430,768,1024,1440,1920]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Home overflow at "+width);await page.getByRole("button",{name:"Search",exact:true}).first().click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Search overflow at "+width);await page.getByRole("button",{name:"Your library"}).click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Library overflow at "+width);await page.getByRole("button",{name:"Home",exact:true}).click()}
+ console.log("V9 home/search/library width checks passed at 320–1920px.");
  await page.setViewportSize({width:1440,height:900});
  await page.screenshot({path:"/tmp/mahawi-desktop.png",fullPage:true});
  await page.evaluate(()=>navigator.serviceWorker.ready);
