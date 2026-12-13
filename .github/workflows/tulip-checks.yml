@@ -1,7 +1,7 @@
 name: Tulip preview checks
 on:
   push:
-    branches: [feature/mahawi-tulip]
+    branches-ignore: [main]
     paths:
       - 'patches/**'
       - 'apply_patch.py'
@@ -49,8 +49,8 @@ jobs:
           node-version: "24"
       - run: node web-tests/browser-pair.mjs
   android-check:
-    # Native inputs are unchanged by web-only pushes. Other PRs still run a full check.
-    if: github.event_name == 'push' || github.head_ref != 'feature/mahawi-tulip'
+    # Native inputs are unchanged by web-only pushes. Fork PRs also need the check here.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
