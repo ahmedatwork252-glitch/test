@@ -62,8 +62,8 @@ def patch(root):
     # Version code increments without altering application id/signing.
     versions=root/"gradle/libs.versions.toml"
     v=versions.read_text()
-    v=once(v,'version-name = "2.8.0"','version-name = "8.4.0"')
-    v=once(v,'version-code = "65"','version-code = "68"')
+    v=once(v,'version-name = "2.8.0"','version-name = "9.0.0"')
+    v=once(v,'version-code = "65"','version-code = "69"')
     versions.write_text(v)
     for name in ("supabase","docs"):
         if (HERE/name).is_dir():shutil.copytree(HERE/name,root/("mahawiplay-"+name),dirs_exist_ok=True)
