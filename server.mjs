@@ -155,5 +155,5 @@ const listener=(req,res)=>handle(req,res).catch(e=>{
  if(!res.headersSent)res.writeHead(e.status||500)
  res.end('Request rejected')
 })
-const server=secure?https.createServer({key:fs.readFileSync(env.TLS_KEY),cert:fs.readFileSync(env.TLS_CERT)},listener):http.createServer(listener)
+export const server=secure?https.createServer({key:fs.readFileSync(env.TLS_KEY),cert:fs.readFileSync(env.TLS_CERT)},listener):http.createServer(listener)
 server.listen(port,secure?'0.0.0.0':'127.0.0.1',()=>console.log(origin))

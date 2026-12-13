@@ -15,3 +15,7 @@
 - Browser verification is outstanding. The connected browser refused the test origin and the workspace browser could not load it. Use two independent browser profiles on the same HTTPS origin. Skip onboarding, sign in as owner, upload two permitted recordings, feature a playlist and create a room. Join by code in the other profile. Check pause, seek, reaction and suggestion on both screens. Close and recreate the room, check the old code fails. Test LRC import, RTL, mobile navigation, drag controls, reduced motion, local backup, crossfade and airplane mode after saving an authorized copy. Check YouTube visibility and page hiding only with an authorized server key.
 - Audit upstream Android provider entry points, dependency notices and source coverage before release. Verify local picker playback with screen locked, media controls, audio focus loss and headset unplug on a phone. Native Home and web are separate. Android lacks the new shared catalog, dashboard, room and recommendation integration.
 - Finish translating dynamic English messages and dialogs, review Arabic with a fluent speaker, then consider checked Somali. No Jamendo, Internet Archive or ccMixter integration. No external AI model. Keep the existing license and distribution checks intact.
+
+## V10–16 follow-up
+
+- V10. Extract the full ZIP, then double-click Start-MahawiPlay.cmd on Windows. Node 24+ required. Temporary owner password printed only in the local window. Tested the launcher from an unrelated folder with node web-tests/start.mjs. Windows shell opening requires a Windows check.
