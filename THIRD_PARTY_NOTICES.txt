@@ -1,0 +1,21 @@
+MAHAWIPLAY THIRD-PARTY NOTICES — PRELIMINARY INVENTORY
+
+This is an attribution index, not a substitute for full license texts and notices.
+Existing COPYING (GNU GPL v3) and all upstream notices must be retained.
+
+SimpMusic — maxrave-dev and contributors, GPL-3.0, v2.8.0.
+https://github.com/maxrave-dev/SimpMusic/tree/v2.8.0
+Core — maxrave-dev and contributors, GPL-3.0.
+https://github.com/maxrave-dev/core
+NewPipeExtractor — NewPipe contributors, GPL-3.0-or-later; exact artifact review pending.
+https://github.com/TeamNewPipe/NewPipeExtractor
+
+music-metadata — Borewit and contributors, MIT (exact installed text to be attached).
+esbuild — Evan Wallace and contributors, MIT (build tool).
+Playwright — Microsoft and contributors, Apache-2.0 (test tool).
+
+The build must collect the complete copyright/license/NOTICE files of resolved packages, including transitive packages, and retain them in the applicable distribution. Upstream Android packaging excludes some META-INF notices; this is a compliance blocker until equivalent notices are collected and included. Do not remove or overwrite existing notices.
+
+Artwork: Pink tulip 2025.jpg (CC0); Pink Rose Closeup With Black Background.jpg (CC BY 4.0). Build-generated floral-credits.json records actual authors, source URLs and licenses. For CC BY include attribution and indicate cropping/masking. External album/artist art has separate rights. No Spotify branding or Figma sample images approved for shipping.
+
+No approval of FFmpeg variant, proprietary SDKs, font files, model weights, or hosted content is implied. See DEPENDENCY_LICENSE_REPORT.md and generated CI inventory.
