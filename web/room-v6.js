@@ -1,0 +1,18 @@
+/* Server-authoritative room client. No audio transfer or local-file sharing. */
+export function targetPosition(room,serverNow){return Math.max(0,Number(room.position_ms)/1000+(room.playing?Math.max(0,serverNow-Date.parse(room.state_at))/1000:0))}
+export function createRoomSync({cloud,audio,getTrack,resolveTrack,loadTrack,status,onState}){
+ let room=null,offset=0,clockReady=false,timer=0,busy=false,generation=0,active=false,applied=null,publishTimer=0;
+ const member=()=>cloud.user()?.id;
+ const host=()=>room?.host_id===member();
+ function stop(){generation++;clearInterval(timer);clearTimeout(publishTimer);room=null;active=false;applied=null}
+ async function calibrate(){const a=Date.now(),server=await cloud.rpc("mahawijam_clock",{}),b=Date.now();const t=Date.parse(server);if(!Number.isFinite(t))throw Error("Server clock unavailable");offset=t-(a+b)/2;clockReady=true}
+ async function tick(){if(busy||!room)return;const g=generation;busy=true;try{if(!clockReady)await calibrate();const next=await cloud.getRoom(room.id);if(g!==generation)return;if(!next){stop();status("Room ended or access revoked.");return}if(Number(next.revision)<Number(room.revision))return;room=next;onState?.(room);if(host()||!active)return;if(!next.track_id){audio.pause();applied=null;return}if(applied!==next.track_id){audio.pause();const t=await resolveTrack(next.track_id);if(g!==generation)return;if(!t){status("This recording has no shared playable source.");return}const ok=await loadTrack(t,targetPosition(next,Date.now()+offset));if(g!==generation)return;if(!ok){status("Unable to load this recording.");return}applied=next.track_id}
+ if(audio.readyState<1)return;const target=Math.min(Number.isFinite(audio.duration)?audio.duration:Infinity,targetPosition(next,Date.now()+offset));if(Math.abs(audio.currentTime-target)>.18)audio.currentTime=target;if(next.playing&&audio.paused){try{await audio.play()}catch{status("Tap Enable sync to authorize playback.");return}}else if(!next.playing&&!audio.paused)audio.pause();status("Connected · estimated position difference "+Math.round(Math.abs(audio.currentTime-target)*1000)+" ms");
+ }catch(e){if(g===generation)status("Connection interrupted. Retrying…")}finally{busy=false}}
+ async function publish(){if(!room||!host()||!active||busy)return;const g=generation;busy=true;try{const t=getTrack();if(!t||t.source!=="audius"||t.blocked){status("Choose a shared catalog recording before publishing.");return}const id=await cloud.cloudTrack(t.id);if(g!==generation)return;if(!id){status("Recording not in the shared catalog. Ask the owner to import it.");return}const next=await cloud.rpc("mahawijam_state",{p_room:room.id,p_expected_revision:room.revision,p_track:id,p_position_ms:Math.max(0,Math.round(audio.currentTime*1000)),p_playing:!audio.paused});if(g!==generation)return;room=next;onState?.(room);status("Playback state published.");}catch{if(g===generation)status("Could not publish. Refreshing room state.")}finally{busy=false}}
+ function changed(){if(!room||!host()||!active)return;clearTimeout(publishTimer);publishTimer=setTimeout(publish,250)}
+ for(const e of ["playing","pause","seeked","ended"])audio.addEventListener(e,changed);
+ async function connect(id){stop();const g=generation;const next=await cloud.getRoom(id);if(!next)throw Error("Room not accessible");if(g!==generation)return;room=next;clockReady=false;onState?.(room);timer=setInterval(tick,1200);await tick()}
+ async function enable(){if(!room)return;active=true;if(host())await publish();else await tick()}
+ return {connect,enable,publish,stop,get room(){return room},get active(){return active}}
+}
