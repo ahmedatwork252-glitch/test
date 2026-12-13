@@ -1,3 +1,4 @@
+import {language} from './language.js'
 import {studio,request,reload,dashboard} from './studio.js'
 import {transport} from './transport.js'
 import {readMusicTags,optimizeCover} from "./local-tags-v8.js";
@@ -69,6 +70,9 @@ const moodWords={Romantic:/romantic|love|jacayl|romance/i,Chill:/chill|calm|rela
 function collection(title,tracks){state.page="home";state.subpage={title,tracks};render();window.scrollTo(0,0)}
 function renderDiscovery(v){
  if(homeFilter==="All"){
+ const garden=el("section","garden")
+ garden.append(el("h2","","A little music for today"),btn("Choose a mood",openMood),el("i"),el("i"))
+ v.append(garden)
  section(v,"Featured",studio.featured,p=>tile(p.name,"Owner selection","",()=>collection(p.name,p.keys.map(findTrack).filter(Boolean))))
  section(v,"From the studio",studio.songs,t=>trackTile(t,studio.songs))
  }
@@ -173,7 +177,7 @@ function aiOptions(){const v=modal("Mahawi intelligence");v.append(el("p","sub",
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b){if(b.dataset.page==="mahawi")openMood();else if(b.dataset.page==="profile")$("profile").click();else setPage(b.dataset.page)}});
 $("import").onclick=()=>$("files").click();
 $("files").onchange=async e=>{let count=0;for(const f of e.target.files){try{const id=crypto.randomUUID();const tags=await readMusicTags(f);const t={id,key:"l:"+id,title:f.name.replace(/\.[^.]+$/,""),artist:"Imported audio",artistId:"",art:"",duration:0,genre:"",...tags,source:"local",blocked:false,blob:f};await dbOperation("readwrite",s=>s.put(t));count++}catch{notice("Could not store "+f.name+"; check available browser storage.")}}e.target.value="";await loadLocal();setPage("library");notice("Imported "+count+" audio file(s) into this browser.")};
-$("profile").onclick=()=>{const v=modal("Profile & settings");v.append(btn("Playback",playbackSettings),btn("Owner dashboard",ownerPanel),btn("Listen Together",()=>rooms("jam")),btn("Just Us",()=>rooms("just_us")),btn("Music preferences",onboarding),btn("Saved preferences & privacy",privacySettings),btn("System status",systemStatus),btn("Personal music server (optional)",personalSettings),btn("Favorite artists",()=>preferences(false)),btn("Account",account),btn("Mahawi settings",()=>{$("modal").close();openMood();$("voiceSettings").click()}),btn("Music encyclopedia",()=>{$("modal").close();setPage("artists")}),btn("Mahawi Chart",()=>{$("modal").close();setPage("chart")}),btn("Find a Song",()=>{$("modal").close();recognition.open()}),btn(read("autoLyrics",true)?"Disable automatic lyrics":"Enable automatic lyrics",()=>{write("autoLyrics",!read("autoLyrics",true));$("profile").click()}),btn("Clear conversation history",()=>{if(confirm("Delete Mahawi's saved conversation history from this browser?")){write("conversation",[]);$("messages").replaceChildren();chatHistory.splice(0)}}))};
+$("profile").onclick=()=>{const v=modal("Profile & settings");v.append(btn("Playback",playbackSettings),btn(read("arabic",false)?"English":"العربية",()=>{write("arabic",!read("arabic",false));location.reload()}),btn(read("reduce",false)?"Enable motion":"Reduce motion",()=>{write("reduce",!read("reduce",false));document.body.classList.toggle("reduce",read("reduce",false));$("profile").click()}),btn("Owner dashboard",ownerPanel),btn("Listen Together",()=>rooms("jam")),btn("Just Us",()=>rooms("just_us")),btn("Music preferences",onboarding),btn("Saved preferences & privacy",privacySettings),btn("System status",systemStatus),btn("Personal music server (optional)",personalSettings),btn("Favorite artists",()=>preferences(false)),btn("Account",account),btn("Mahawi settings",()=>{$("modal").close();openMood();$("voiceSettings").click()}),btn("Music encyclopedia",()=>{$("modal").close();setPage("artists")}),btn("Mahawi Chart",()=>{$("modal").close();setPage("chart")}),btn("Find a Song",()=>{$("modal").close();recognition.open()}),btn(read("autoLyrics",true)?"Disable automatic lyrics":"Enable automatic lyrics",()=>{write("autoLyrics",!read("autoLyrics",true));$("profile").click()}),btn("Clear conversation history",()=>{if(confirm("Delete Mahawi's saved conversation history from this browser?")){write("conversation",[]);$("messages").replaceChildren();chatHistory.splice(0)}}))};
 $("play").onclick=async()=>{if(!state.current){setPage("search");return}try{if(audio.paused)await audio.play();else audio.pause()}catch{notice("This recording is unavailable.")}};
 $("prev").onclick=()=>audio.currentTime>3?audio.currentTime=0:step(-1);
 $("next").onclick=()=>step(1);
@@ -272,3 +276,5 @@ const initial=location.hash.slice(1);if(["home","search","chart","artists","libr
 render();Promise.all([loadLocal(),loadCatalog()]).then(async()=>{await restorePlayback();if(state.page!=="search")render()});refreshHome();updatePlayer();if(!read("onboarded",false))onboarding();
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(initial.startsWith("room="))rooms(new URLSearchParams(initial).get("mode")==="just_us"?"just_us":"jam");
+
+language(read)

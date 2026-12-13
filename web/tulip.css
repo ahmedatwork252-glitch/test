@@ -1,0 +1,31 @@
+:root{--pink:#ffafce;--soft:#ffdae8;--bg:#211225;--panel:#301b32;--card:#442542;--muted:#d7bdce;--leaf:#a2deba;accent-color:var(--pink)}
+body,main{background:var(--bg)}
+main{background:radial-gradient(ellipse at 28% 0,#482342,transparent 480px),var(--bg)}
+aside,.side,.player,dialog,#nav,header,.library-entry,.tile,.trackrow:hover{background:var(--panel);color:#fff1f7}
+header{background:transparent}.desktop-history,#mobileDevice{display:none}
+#nav button.active,.chips button.active,.primary{background:var(--pink);color:#30172c}
+.logo{background:transparent url(floral.svg) center/contain no-repeat;color:transparent;width:36px;height:48px}.logo span{display:none}
+.player{border-top:1px solid #ffffff18}.player-track-heading,.detail-actions,.library-entry{display:flex;align-items:center;gap:12px}
+.player-track-heading>div,.library-copy{min-width:0;flex:1}.library-copy{display:grid;text-align:start}
+.detail-actions{justify-content:space-around}.detail-progress{display:grid;grid-template-columns:1fr auto}.detail-progress input{grid-area:1/1/2/3;width:100%}
+.library-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:18px 0}
+.library-entry .cover,.library-entry .portrait{width:58px;height:58px}
+.field{display:grid;gap:6px;text-transform:capitalize;color:var(--soft);margin-block:12px}
+.field input,dialog input,dialog select{max-width:100%;background:#251326;color:white;border:1px solid #82506d;padding:10px;border-radius:12px}
+.field input[type=checkbox]{width:22px;height:22px}
+.garden{position:relative;isolation:isolate;overflow:hidden;padding:clamp(20px,4vw,42px);border-radius:36px 100px 36px 36px;background:linear-gradient(115deg,#ffe4ed,#f8accc);color:#39182e;margin:12px 0 24px}
+.garden h2{font:500 clamp(28px,4vw,56px)/1.05 Georgia,serif;letter-spacing:-.04em;max-width:72%;margin:0 0 20px}
+.garden button{background:#254939;color:#fff;border-radius:50px;padding:12px 19px;font-weight:650}
+.garden:after,.garden:before{content:"";position:absolute;inset:5% 0 -16% 64%;background:url(floral.svg) center/contain no-repeat;transform:rotate(15deg);z-index:-1}
+.garden:before{inset:31% 15% -22% 52%;transform:rotate(-13deg)}
+.garden i{position:absolute;left:54%;top:15%;width:14px;height:22px;border-radius:100% 0;background:#ce548547;animation:float 6s ease-in-out infinite alternate;z-index:-1}
+.garden i+i{left:91%;top:70%;animation-delay:-3s}
+@keyframes float{to{transform:translate(15px,42px) rotate(110deg)}}
+.eyebrow,.section-head button,.follow{color:var(--leaf)}
+.tile .cover,.big-art,.artist-photo,.tile{border-radius:26px 26px 26px 8px}
+.cover:empty,.cover:not(:has(img)){background:linear-gradient(145deg,#6f3858,#392443);color:var(--pink)}
+button:focus-visible{outline:3px solid var(--leaf)}
+@media(min-width:1200px){.shell{gap:15px;padding:14px 14px 105px;grid-template-columns:195px minmax(0,1fr) 300px}aside,main,.side{border-radius:28px}.side{background:linear-gradient(#45243e,#321d32)}}
+@media(max-width:700px){.player,#nav,aside{background:#391e36}.garden h2{max-width:65%}.garden{border-radius:26px 64px 26px 26px}.brand{display:none}}
+.reduce *,.reduce *::before,.reduce *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){.garden i{animation:none}}
