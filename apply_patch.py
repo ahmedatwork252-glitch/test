@@ -55,7 +55,7 @@ def patch(root):
             for p in folder.glob('values*/strings.xml'):
                 old=p.read_text(); new=re.sub(r'(<string\s+name="app_name"[^>]*>)[^<]*(</string>)',r'\g<1>MahawiPlay\g<2>',old)
                 if old!=new: p.write_text(new)
-    for n in ['MahawiCompanion.java','MahawiOverlay.java']:shutil.copy2(HERE/'patches'/n,java/n)
+    for n in ['MahawiCompanion.java','MahawiOverlay.java','MahawiPortrait.java']:shutil.copy2(HERE/'patches'/n,java/n)
     drawable=main/'res/drawable';drawable.mkdir(parents=True,exist_ok=True);shutil.copy2(HERE/'patches/mahawiplay_icon.xml',drawable/'mahawiplay_icon.xml')
     (root/'MAHAWIPLAY-CHANGES.md').write_text((HERE/'CHANGES.md').read_text())
     print('MahawiPlay patch applied. Upstream player and license retained.')
