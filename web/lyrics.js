@@ -6,9 +6,9 @@ export function validateTimedLines(input){
  return input.slice(0,10000).map(l=>{
  const at=l.lineStart??l.at,end=l.lineEnd??l.end??null;
  if(!finite(at)||end!==null&&(!finite(end)||end<at))throw Error("Invalid line timestamp");
- const words=Array.isArray(l.words)?l.words.map(w=>{if(!finite(w.start)||w.start<at||w.end!=null&&(!finite(w.end)||w.end<w.start||end!==null&&w.end>end)||typeof(w.word??w.text)!=="string")throw Error("Invalid word timing");return {text:w.word??w.text,start:w.start,end:w.end??null}}):[];
+ const words=Array.isArray(l.words)?l.words.map(w=>{if(!finite(w.start)||w.start<at||w.end!=null&&(!finite(w.end)||w.end<w.start||end!==null&&w.end>end)||typeof(w.word??w.text)!=="string")throw Error("Invalid word timing");return {text:w.word??w.text,start:w.start,end:w.end??null,...(Number.isFinite(w.confidence)&&w.confidence>=0&&w.confidence<=1?{confidence:w.confidence}:{})}}):[];
  if(words.some((w,i)=>i&&w.start<words[i-1].start))throw Error("Unordered word timing");
- return {at,end,text:String(l.text??words.map(w=>w.text).join(" ")),words};
+ return {at,end,text:String(l.text??words.map(w=>w.text).join(" ")),words,...(Number.isFinite(l.confidence)&&l.confidence>=0&&l.confidence<=1?{confidence:l.confidence}:{}),...(l.background===true?{background:true}:{})};
  }).sort((a,b)=>a.at-b.at)
 }
 export function parseLRC(raw){
