@@ -5,19 +5,19 @@ export const capabilities=Object.freeze({
 });
 export const health={};
 const base="https://api.audius.co/v1";
-let blockedUntil=0;
+let globalBlockedUntil=0;const endpointBlocks=new Map();const blockedUntil=path=>Math.max(globalBlockedUntil,endpointBlocks.get(path)||0);
 export async function audiusRequest(path,params={},signal){
  if(!/^\/(?:tracks|users|playlists)(?:\/[A-Za-z0-9_-]+)*$/.test(path))throw Error("Unsupported catalog request");
- if(signal?.aborted)throw signal.reason||Error("Cancelled");if(Date.now()<blockedUntil)throw Error("Audius temporarily unavailable");
+ if(signal?.aborted)throw signal.reason||Error("Cancelled");if(Date.now()<blockedUntil(path))throw Error("Audius temporarily unavailable");
  const u=new URL(base+path);for(const [k,v] of Object.entries({...params,app_name:"MahawiPlay"}))u.searchParams.set(k,String(v));
  let error;
  for(let attempt=0;attempt<2;attempt++){
  try{const timeout=AbortSignal.timeout(8000),res=await fetch(u,{signal:signal?AbortSignal.any([signal,timeout]):timeout,headers:{Accept:"application/json"}});
- if(!res.ok){error=Error("HTTP "+res.status);if([401,403,429].includes(res.status)){const header=res.headers.get("Retry-After"),seconds=Number(header),date=Date.parse(header||"");const wait=header?(Number.isFinite(seconds)?seconds*1000:Number.isFinite(date)?date-Date.now():30000):30000;blockedUntil=Date.now()+Math.max(30000,wait);throw error}if(res.status<500)throw error;await res.body?.cancel();if(attempt===0){await new Promise(r=>setTimeout(r,500*2**attempt));continue}throw error}
+ if(!res.ok){error=Error("HTTP "+res.status);if([401,403,429].includes(res.status)){const header=res.headers.get("Retry-After"),seconds=Number(header),date=Date.parse(header||"");const wait=header?(Number.isFinite(seconds)?seconds*1000:Number.isFinite(date)?date-Date.now():30000):30000;const until=Date.now()+Math.max(30000,wait);if(res.status===429)globalBlockedUntil=until;else endpointBlocks.set(path,until);throw error}if(res.status<500)throw error;await res.body?.cancel();if(attempt===0){await new Promise(r=>setTimeout(r,500*2**attempt));continue}throw error}
  const j=await res.json();if(j.data===null||typeof j.data!=="object")throw Error("Invalid catalog response");health.Audius={status:"Connected",at:Date.now()};return j.data;
- }catch(e){error=e;if(signal?.aborted||blockedUntil>Date.now()||attempt||/^HTTP 4/.test(e.message))break;await new Promise(r=>setTimeout(r,500*2**attempt))}
+ }catch(e){error=e;if(signal?.aborted||blockedUntil(path)>Date.now()||attempt||/^HTTP 4/.test(e.message))break;await new Promise(r=>setTimeout(r,500*2**attempt))}
  }
- if(!signal?.aborted)health.Audius={status:"Unavailable",detail:String(error?.message),at:Date.now(),retryAfter:blockedUntil||null};throw error||Error("Provider unavailable");
+ if(!signal?.aborted)health.Audius={status:"Unavailable",detail:String(error?.message),at:Date.now(),retryAfter:blockedUntil(path)||null,endpoint:path};throw error||Error("Provider unavailable");
 }
 export function canonicalKey(t){
  if(t.mbid&&/^[a-f0-9-]{36}$/i.test(t.mbid))return "mb:"+t.mbid.toLowerCase();
