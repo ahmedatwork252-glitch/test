@@ -121,7 +121,20 @@ async function handle(req,res){
   const {items}=await response.json()
   return json(items.filter(i=>/^[a-zA-Z0-9_-]{11}$/.test(i.id.videoId)).map(i=>({id:i.id.videoId,title:i.snippet.title,artist:i.snippet.channelTitle})))
  }
- if(path.startsWith('/api/room/'))return json(roomRequest(path.slice(10),data,owner,catalog.songs,check))
+ if(path.startsWith('/api/room/')){
+  const action=path.slice(10)
+  const key=secure?'__Host-guest':'guest'
+  let device=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(key+'='))?.slice(key.length+1)
+  if(action==='join'){
+   limit('join'+ip,15)
+   if(!/^[a-f0-9]{48}$/.test(device||'')){
+    device=token(24)
+    res.setHeader('Set-Cookie',key+'='+device+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=18000'+(secure?'; Secure':''))
+   }
+  }
+  if(['chat','suggest','vote','react'].includes(action))limit('activity'+ip,45)
+  return json(roomRequest(action,data,owner,catalog.songs,check,device))
+ }
  check(owner,403)
  const {songs,featured}=catalog
  if(path==='/api/logout')sessions.delete(sid)

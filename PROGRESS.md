@@ -22,3 +22,4 @@
 - V11. Added theme and home controls, tulip garden, local time summaries, time capsule and swipe. Month and annual aggregation tests passed.
 - V12. Optional Web Audio EQ, bass, dynamic leveling and spectrum. Local matching PCM WAV gapless timeline only. Added timing editor, user translations, rights-confirmed local lyric card export and artwork blur. Timing and WAV fixtures passed.
 - V13. Daily mixes, smart queue additions, recommendation explanations, local exact voice commands, saved lyric phrase lookup and studio music letters. Verified catalog identity and daily rotation.
+- V14. Shared studio playlist with voting, chat, guest permissions, removal, room-scoped browser blocks, QR invites and round-trip drift correction. QR fixture matched an independent encoder cell for cell. HTTP tests covered voting, chat, disabling chat, block and rejoin.

@@ -8,11 +8,14 @@ import {fileURLToPath} from 'node:url'
 const cwd=mkdtempSync(tmpdir()+'/mahawi-'),password=randomUUID()
 const server=spawn(process.execPath,[fileURLToPath(new URL('../server.mjs',import.meta.url))],{cwd,env:{PORT:'18742',OWNER_PASSWORD:password},stdio:['ignore','pipe','inherit']})
 const origin='http://127.0.0.1:18742'
-let cookie=''
+let cookie='',guest=''
 async function post(route,data={},owner=false,status=200,headers={}){
- const r=await fetch(origin+'/api/'+route,{method:'POST',headers:{origin,'x-mahawi':'1',cookie:owner?cookie:'',...headers},body:Buffer.isBuffer(data)?data:JSON.stringify(data)})
+ const r=await fetch(origin+'/api/'+route,{method:'POST',headers:{origin,'x-mahawi':'1',cookie:owner?cookie:guest,...headers},body:Buffer.isBuffer(data)?data:JSON.stringify(data)})
  assert.equal(r.status,status,route)
- if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
+ if(r.headers.has('set-cookie')){
+  const value=r.headers.get('set-cookie').split(';')[0]
+  if(value.startsWith('guest='))guest=value;else cookie=value
+ }
  if(r.ok)return r.json()
 }
 try{
@@ -45,6 +48,15 @@ try{
  await post('room/react',{member,emoji:'🌷'})
  const r=await post('room/suggest',{member,key})
  assert.equal(r.track.position,12);assert.equal(r.events.length,2);assert.deepEqual(r.people,['A'])
+ assert.equal(r.playlist[0].count,1)
+ assert.equal((await post('room/vote',{member,key})).playlist[0].count,0)
+ await post('room/chat',{member,text:'Hello'})
+ await post('room/permissions',{member,code,feature:'chat',enabled:false},false,403)
+ const host=await post('room/permissions',{code,feature:'chat',enabled:false},true)
+ await post('room/chat',{member,text:'blocked'},false,403)
+ await post('room/block',{code,id:host.guests[0].id},true)
+ await post('room/poll',{member},false,403)
+ await post('room/join',{name:'A',code},false,403)
  await post('room/end',{code},true)
  await post('room/poll',{member},false,410)
  await post('delete',{id},true)

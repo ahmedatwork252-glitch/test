@@ -327,7 +327,7 @@ function sharedQueue(room){const v=modal("Shared queue"),list=el("div"),status=e
  v.append(btn("Refresh queue",refresh),btn("Back to room",()=>rooms(room.mode)));refresh()}
 function sharedFavorites(room){const v=modal("Shared favorites"),list=el("div"),status=el("p","sub","Loading favorites…");v.append(status,list);async function refresh(){try{const rows=await cloud.getRoomFavorites(room.id);list.replaceChildren();const ids=new Set();for(const row of rows){if(ids.has(row.track_id))continue;ids.add(row.track_id);list.append(el("p","",row.tracks?.title||"Shared recording"))}status.textContent=ids.size+" shared favorites"}catch{status.textContent="Shared favorites unavailable."}}
  v.append(btn("Save current recording",async()=>{try{const t=state.current;if(!t)throw Error("Choose a song first");const id=await cloud.cloudTrack(t.id,t.source);if(!id)throw Error("Recording is not mapped in the shared catalog");await cloud.saveRoomFavorite(room.id,id);await refresh()}catch(e){status.textContent=e.message}},"primary"),btn("Refresh favorites",refresh),btn("Back to room",()=>rooms(room.mode)));refresh()}
-const rooms=listen({modal,btn,el,audio,state,playTrack,notice})
+const rooms=listen({modal,btn,el,audio,state,playTrack,notice,saveState,render})
 function legacyRooms(mode="jam"){
  const v=modal(mode==="just_us"?"Just Us":"Listen Together");v.classList.toggle("just-us",mode==="just_us");
  if(!cloud.configured||!cloud.user()){v.append(el("p","sub","Shared listening requires a connected cloud service and a signed-in account."),btn("Account",account));return}
@@ -352,6 +352,7 @@ verses({state,audio,btn,el,modal,showLyrics,storeLyrics,read,write,jumpLyric})
 const initial=location.hash.slice(1);if(["home","search","chart","artists","library"].includes(initial))state.page=initial;
 render();Promise.all([loadLocal(),loadCatalog()]).then(async()=>{await restorePlayback();if(state.page!=="search")render()});refreshHome();updatePlayer();if(!read("onboarded",false))onboarding();
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(/^join=[a-f0-9]{10}$/.test(initial)){$("modal").close();rooms()}
 if(initial.startsWith("room="))rooms(new URLSearchParams(initial).get("mode")==="just_us"?"just_us":"jam");
 
 language(read)
