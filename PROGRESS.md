@@ -19,3 +19,4 @@
 ## V10–16 follow-up
 
 - V10. Extract the full ZIP, then double-click Start-MahawiPlay.cmd on Windows. Node 24+ required. Temporary owner password printed only in the local window. Tested the launcher from an unrelated folder with node web-tests/start.mjs. Windows shell opening requires a Windows check.
+- V11. Added theme and home controls, tulip garden, local time summaries, time capsule and swipe. Month and annual aggregation tests passed.

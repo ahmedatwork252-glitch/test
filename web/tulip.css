@@ -29,3 +29,27 @@ button:focus-visible{outline:3px solid var(--leaf)}
 @media(max-width:700px){.player,#nav,aside{background:#391e36}.garden h2{max-width:65%}.garden{border-radius:26px 64px 26px 26px}.brand{display:none}}
 .reduce *,.reduce *::before,.reduce *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){.garden i{animation:none}}
+body[data-theme=Midnight]{--bg:#0f1022;--panel:#181931;--card:#292b47;--pink:#c9b8ff;--leaf:#b8e3dd;--halo:#25283f}
+body[data-theme=Midnight] .garden{background:linear-gradient(140deg,#302f52,#222942);color:#efddff}
+body[data-theme=Petal]{--bg:#ffe7ef;--halo:#fff8f8;--panel:#ffeef4;--card:#ffdae7;--muted:#70475e;--leaf:#146043;color:#33182f}
+body[data-theme=Petal] :is(aside,#nav,main,main h1,main h2,main .tile,main .tile strong,main .trackrow .meta,main .trackrow .meta strong,.library-entry,.brand,#nav button,.header-actions button,.player,#miniTitle,.side-title,.player-track-heading){color:#371b30}
+body[data-theme=Petal] :is(.side,.player,dialog,.side-title,.player-track-heading,#miniTitle){--panel:#381b34;--muted:#efd0df;--leaf:#a2deba;color:white}
+body[data-theme=Artwork]{--halo:var(--player-top,#512c47)}
+main{background:radial-gradient(ellipse at 26% 0,var(--halo,#482342),transparent 500px),var(--bg)}
+.player{background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(24px) saturate(1.3);box-shadow:0 -8px 44px #0d061325}
+dialog#modal{border-radius:24px;background:var(--panel);border:1px solid #ffffff24}
+#modalBody{overflow-wrap:anywhere}
+#modalBody textarea,#modalBody select,#modalBody input:not([type=checkbox]){width:100%;min-width:0;box-sizing:border-box;padding:12px;border-radius:14px;background:#241427;border:1px solid #ffffff35;color:white}
+.switch{display:flex;gap:12px;align-items:center;padding:10px 0}
+.switch input{width:20px;height:20px}
+.bed,.quick{display:flex;flex-wrap:wrap;gap:8px;margin-block:14px}
+.bed i{width:36px;height:66px;background:url(floral.svg) center/contain no-repeat}
+.quick button{background:var(--card);color:inherit;border-radius:16px;padding:10px 15px}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduce) #view{animation:arrive .26s ease-out}
+ body:not(.reduce) .garden:after{animation:bloom .95s cubic-bezier(.2,.8,.2,1);transform-origin:bottom}
+ body:not(.reduce) .bed i{animation:arrive .5s ease-out}
+}
+@keyframes arrive{from{opacity:.3;transform:translateY(9px)}}
+@keyframes bloom{from{opacity:0;transform:rotate(-25deg) scale(.25)}}
+@media(max-width:700px){.quick{flex-wrap:nowrap;overflow:auto;scrollbar-width:none}.quick button{white-space:nowrap}.garden h2{font-size:30px}.side.open{max-width:100vw}.player-track-heading{min-width:0}#modal{max-width:96vw}}
