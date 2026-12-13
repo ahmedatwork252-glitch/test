@@ -191,3 +191,9 @@ button{transition:background .18s,color .18s,transform .12s}button:active:not(:d
 .word-timed.current-line .timed-word{color:transparent;background:linear-gradient(90deg,#fff 0 var(--sung,0%),#ffffff4d var(--sung,0%) 100%);background-clip:text;-webkit-background-clip:text}
 #fullLyricsLines .word-timed{font-size:calc(var(--lyric-font,18px)*1.35);font-weight:650;line-height:1.55}
 @media(max-width:700px){#chat .voice-toolbar{grid-template-columns:1fr 1fr}#chat .mood-intro{min-height:190px}#chat #findSong{width:94px;height:94px}#chat .voice-toolbar button{padding:10px}}
+
+/* Photo layers use licensed build assets only; absent assets leave clean black space. */
+#chat::before,#recognition::before{background-image:var(--photo-tulip,none);background-size:cover;background-position:center;mask-image:linear-gradient(90deg,#000 45%,transparent 98%);width:46%;height:43%;opacity:.8;transform:none;left:0;top:9%}
+#chat::after,#recognition::after{background-image:var(--photo-rose,none);background-size:cover;background-position:center;mask-image:linear-gradient(270deg,#000 52%,transparent 100%);width:48%;height:36%;opacity:.82;right:0;bottom:13%;transform:none}
+#chat .companion-stage .floral-edge{display:none}#chat:has(.waking)::before,#chat:has(.waking)::after{opacity:.05}#chat:has(.bloom)::before,#chat:has(.bloom)::after{opacity:.8}
+#chat .petal-field{display:none}.just-us{background:radial-gradient(ellipse at top,#ac245822,transparent 70%)}.room-actions{display:flex;flex-direction:column;gap:9px}.room-messages{max-height:180px;overflow:auto;color:#dfd4da;font-size:13px}.room-messages p{overflow-wrap:anywhere}
