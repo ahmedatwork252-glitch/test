@@ -18,6 +18,9 @@ on:
       - 'test_upgrade7.py'
       - 'patches/**'
       - 'scripts/fetch-floral-v6.py'
+      - 'licensing/**'
+      - 'scripts/license_audit.py'
+      - 'THIRD_PARTY_NOTICES.txt'
 permissions:
   contents: read
 concurrency:
@@ -81,9 +84,33 @@ jobs:
       - name: KMP catalog unit tests
         working-directory: upstream
         run: ./gradlew :composeApp:jvmTest --stacktrace --no-daemon
+      - name: Capture native dependency graphs
+        working-directory: upstream
+        run: |
+          mkdir -p ../license-evidence/native
+          ./gradlew :androidApp:dependencies --configuration debugRuntimeClasspath --no-daemon > ../license-evidence/native/android-debug.txt
+          ./gradlew :androidApp:dependencies --configuration releaseRuntimeClasspath --no-daemon > ../license-evidence/native/android-release.txt
+      - name: Inventory native licenses and source assets
+        run: python3 scripts/license_audit.py native --graph license-evidence/native/android-debug.txt --graph license-evidence/native/android-release.txt --out license-evidence/native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-license-evidence
+          path: license-evidence/native/
+          if-no-files-found: ignore
+      - name: Enforce native release policy
+        run: |
+          python3 scripts/license_audit.py native --graph license-evidence/native/android-debug.txt --graph license-evidence/native/android-release.txt --out license-evidence/native --enforce
+          python3 scripts/license_audit.py release --target legacyNative
       - name: Collect APK and corresponding source
         run: |
           mkdir -p dist
+          cp license-evidence/native/THIRD_PARTY_NOTICES.txt dist/
+          cp COPYING DEPENDENCY_LICENSE_REPORT.md COST_AND_CREDENTIAL_REPORT.md SOFTWARE_BILL_OF_MATERIALS.json dist/
+          cp license-evidence/native/inventory.json dist/native-resolved-inventory.json
+          mkdir -p upstream/mahawiplay-build-scripts
+          cp apply_patch.py upgrade7.py upgrade8.py upstream/mahawiplay-build-scripts/
+          cp -r patches upstream/mahawiplay-build-scripts/
           find upstream/androidApp/build/outputs/apk/debug -type f -name '*.apk' -exec cp {} dist/ \;
           test -n "$(find dist -name '*.apk' -print -quit)"
           find upstream/androidApp/build/outputs/bundle -type f -name '*.aab' -exec cp {} dist/ \;
@@ -105,6 +132,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Block unreviewed Windows distribution
+        run: python scripts/license_audit.py release --target proprietary
       - name: Fetch pinned upstream and apply patches
         shell: bash
         run: |
