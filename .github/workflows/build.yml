@@ -1,4 +1,4 @@
-name: Build MahawiPlay Android preview
+name: Build MahawiPlay 7 targeted preview
 on:
   workflow_dispatch:
 permissions:
@@ -18,8 +18,12 @@ jobs:
           git clone --depth 1 --branch v2.8.0 --recurse-submodules https://github.com/maxrave-dev/SimpMusic.git upstream
           git -C upstream rev-parse HEAD
           git -C upstream submodule status --recursive
+      - name: Verify source patch fixtures
+        run: python3 test_upgrade7.py
       - name: Apply MahawiPlay changes
-        run: python3 apply_patch.py upstream
+        run: |
+          python3 apply_patch.py upstream
+          python3 upgrade7.py upstream
       - name: Install Android platform if missing
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -39,8 +43,8 @@ jobs:
           test -n "$(find dist -name '*.apk' -print -quit)"
           git -C upstream rev-parse HEAD > dist/UPSTREAM-COMMIT.txt
           git -C upstream submodule status --recursive > dist/SUBMODULES.txt
-          tar --exclude=.git --exclude=.gradle --exclude=build --exclude=local.properties -czf dist/MahawiPlay-6-corresponding-source.tar.gz -C upstream .
+          tar --exclude=.git --exclude=.gradle --exclude=build --exclude=local.properties -czf dist/MahawiPlay-7-corresponding-source.tar.gz -C upstream .
       - uses: actions/upload-artifact@v4
         with:
-          name: MahawiPlay-6-preview-and-source
+          name: MahawiPlay-7-preview-and-source
           path: dist/
