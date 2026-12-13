@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b=await chromium.launch({headless:true});
 try{
- const page=await b.newPage({viewport:{width:1440,height:900}});
+ const page=await b.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem("mp8:onboarded","true"));
  await page.goto("http://127.0.0.1:8080/",{waitUntil:"domcontentloaded"});
