@@ -129,11 +129,14 @@ try{
  await page.getByRole("button",{name:"Home",exact:true}).click();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile home overflows");
  await page.screenshot({path:"/tmp/mahawi-mobile.png",fullPage:true});
+ assert.equal(await page.locator(".recent-section .jump-grid").evaluate(x=>getComputedStyle(x).gridAutoFlow),"column");
+ assert.equal(await page.locator("#mobileDevice").isVisible(),true);
  await page.getByRole("button",{name:"Search",exact:true}).first().click();
  await page.locator(".browse-grid").waitFor();
  await page.screenshot({path:"/tmp/mahawi-v9-search.png",fullPage:true});
  await page.getByRole("button",{name:"Your library"}).click();
  await page.screenshot({path:"/tmp/mahawi-v9-library.png",fullPage:true});
+ assert.equal(await page.locator(".library-overview").evaluate(x=>getComputedStyle(x).flexDirection),"column");
  await page.locator("#now").click();
  await page.screenshot({path:"/tmp/mahawi-v9-player-mobile.png"});
  await page.locator("#closeDetails").click();
@@ -141,6 +144,8 @@ try{
  for(const width of [320,360,390,412,430,768,1024,1440,1920]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Home overflow at "+width);await page.getByRole("button",{name:"Search",exact:true}).first().click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Search overflow at "+width);await page.getByRole("button",{name:"Your library"}).click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Library overflow at "+width);await page.getByRole("button",{name:"Home",exact:true}).click()}
  console.log("V9 home/search/library width checks passed at 320–1920px.");
  await page.setViewportSize({width:1440,height:900});
+ assert.equal(await page.locator("aside").evaluate(x=>Math.round(x.getBoundingClientRect().width)),241);
+ assert.equal(await page.locator(".jump-grid").evaluate(x=>getComputedStyle(x).gridTemplateColumns.split(" ").length),3);
  await page.screenshot({path:"/tmp/mahawi-desktop.png",fullPage:true});
  await page.evaluate(()=>navigator.serviceWorker.ready);
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
