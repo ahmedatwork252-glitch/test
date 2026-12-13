@@ -10,7 +10,7 @@ try{
  await page.getByRole("textbox",{name:"Search music from home"}).waitFor();
  await page.getByRole("button",{name:"Your library"}).click();
  // Real generated WAV fixture, used only by this test; never published as catalog content.
- const rate=8000,samples=rate*2,wav=Buffer.alloc(44+samples*2);
+ const rate=8000,samples=rate*8,wav=Buffer.alloc(44+samples*2);
  wav.write("RIFF",0);wav.writeUInt32LE(wav.length-8,4);wav.write("WAVEfmt ",8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate*2,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write("data",36);wav.writeUInt32LE(samples*2,40);
  for(let i=0;i<samples;i++)wav.writeInt16LE(Math.round(500*Math.sin(i*2*Math.PI*440/rate)),44+i*2);
  await page.locator("#files").setInputFiles({name:"QA audio fixture.wav",mimeType:"audio/wav",buffer:wav});
