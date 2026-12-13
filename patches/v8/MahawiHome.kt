@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -220,13 +221,24 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     }
 }
 @Composable private fun ArtistCard(a:CatalogItem,chosen:Boolean,onClick:()->Unit){
+    val store:DataStoreManager=koinInject()
+    val uriHandler=LocalUriHandler.current
+    var image by remember(a.id){mutableStateOf(a.image)}
+    var credit by remember(a.id){mutableStateOf("")}
+    LaunchedEffect(a.id){
+        val key="mahawi8_photo_"+a.id
+        val cached=store.getString(key).first().orEmpty().split("\n",limit=2)
+        if(cached.size==2&&cached[0].startsWith("https://upload.wikimedia.org/")){image=cached[0];credit=cached[1]}
+        else try{MahawiCatalog.portrait(a.id)?.let{(url,attribution)->image=url;credit=attribution;store.putString(key,url+"\n"+attribution)}}catch(e:CancellationException){throw e}catch(e:Exception){}
+    }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick=onClick).padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)){
         Box(Modifier.size(88.dp).clip(CircleShape).background(if(chosen)Pink else MaterialTheme.colorScheme.surfaceVariant),contentAlignment=Alignment.Center){
-            if(a.image.isNotBlank())AsyncImage(model=a.image,contentDescription=a.title,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
+            if(image.isNotBlank())AsyncImage(model=image,contentDescription=a.title,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
             else Text(a.title.take(1).uppercase(),style=MaterialTheme.typography.headlineMedium,color=if(chosen)Night else MaterialTheme.colorScheme.onSurface)
         }
         Text(a.title,maxLines=2,overflow=TextOverflow.Ellipsis,style=MaterialTheme.typography.bodyMedium,fontWeight=FontWeight.Medium)
         if(chosen)Text("Selected",color=Pink,style=MaterialTheme.typography.labelSmall)
+        if(credit.isNotBlank())Text(credit.substringBeforeLast(" · "),style=MaterialTheme.typography.labelSmall,maxLines=3,overflow=TextOverflow.Ellipsis,modifier=Modifier.clickable{val url=credit.substringAfterLast(" · ");if(url.startsWith("https://commons.wikimedia.org/"))runCatching{uriHandler.openUri(url)}})
     }
 }
 @Composable private fun TrackRow(t:CatalogItem,saved:Boolean,play:()->Unit,save:()->Unit){
