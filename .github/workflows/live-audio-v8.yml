@@ -1,0 +1,36 @@
+name: MahawiPlay V8 live audio diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-audio-v8.yml'
+      - 'web-tests/live-audio-v8.mjs'
+permissions:
+  contents: read
+jobs:
+  live-audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Probe actual provider audio
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory web >/tmp/mahawi-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill $SERVER || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node web-tests/live-audio-v8.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V8-live-audio-evidence
+          path: /tmp/mahawi-live-audio.json
+          if-no-files-found: error
