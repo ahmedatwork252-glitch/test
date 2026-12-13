@@ -14,6 +14,13 @@ class LicenseGate(unittest.TestCase):
             self.assertTrue(m.check(key,"MIT",[("LICENSE","changed")])[0])
             self.assertTrue(m.check("npm:fixture@2","MIT",n)[0])
         finally:m.POLICY["exactPackageApprovals"].pop(key,None)
+    def test_tagged_notice_is_not_approval(self):
+        for key in m.TAGGED_NOTICES:
+            texts=m.tagged_notice(key,"MIT")
+            self.assertIn("Permission is hereby granted",texts[0][1])
+            self.assertFalse(m.tagged_notice(key+"0","MIT"))
+            self.assertFalse(m.tagged_notice(key,"NOASSERTION"))
+            self.assertTrue(m.check(key,"MIT",texts)[0])
     def test_nested_and_scoped(self):
         with tempfile.TemporaryDirectory() as t:
             root=pathlib.Path(t)

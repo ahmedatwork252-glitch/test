@@ -20,6 +20,22 @@ def check(key,license,notices):
     if not all(approval.get(x) for x in ("reviewer","evidence","scope","reviewDate")) or approval.get("license")!=license or approval.get("noticeSha256")!=digest:
         reasons.append("exact version/evidence/notice hash not approved")
     return reasons,digest
+# Tagged upstream texts supplement a missing file only for the exact MIT package.
+# The separate reviewer, notice digest and release approvals are still mandatory.
+TAGGED_NOTICES = {
+    'npm:@esbuild/linux-x64@0.25.12': ('esbuild-linux-x64-0.25.12.txt', '264215489d59e2819f0b84cf5e7aa2595aa24a02a43c8eefc9bacd78dad8d61d'),
+    'npm:@tokenizer/token@0.3.0': ('tokenizer-token-0.3.0.txt', '4e05bdde07d67e88dd57215529e85caf628a49464b5935ba972426a7b362fbdb'),
+}
+
+def tagged_notice(key,lic):
+    if lic!="MIT" or key not in TAGGED_NOTICES:
+        return []
+    name,digest=TAGGED_NOTICES[key]
+    path=ROOT/"licensing"/"notices"/name
+    if not path.is_file() or sha(path)!=digest:
+        return []
+    return [("upstream/"+name,path.read_text(encoding="utf-8"))]
+
 def npm(root):
     rows=[];texts=[]
     if not root.is_dir():return rows,texts,["node_modules missing"]
@@ -34,7 +50,9 @@ def npm(root):
         try:
             j=json.loads(p.read_text());name=str(j["name"]);v=str(j["version"])
             lic=j.get("license");lic=lic if isinstance(lic,str) else "NOASSERTION"
-            n=notices_at(p.parent);key="npm:"+name+"@"+v;reasons,digest=check(key,lic,n)
+            key="npm:"+name+"@"+v
+            n=notices_at(p.parent) or tagged_notice(key,lic)
+            reasons,digest=check(key,lic,n)
             rows.append(dict(name=name,version=v,license=lic,key=key,path=str(p.relative_to(root)),noticeSha256=digest,manifestSha256=sha(p),issues=reasons))
             for filename,t in n:texts.append("\n=== "+key+" / "+filename+" ===\n"+t)
         except Exception as e:rows.append(dict(name=str(p.relative_to(root)),version="unknown",license="NOASSERTION",issues=["manifest parse failed: "+str(e)]))
