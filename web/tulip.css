@@ -81,3 +81,4 @@ dialog#modal{border-radius:24px;background:var(--panel);border:1px solid #ffffff
 body[data-theme=Petal] .bulletin{background:#ffdae7}
 body[data-theme=Petal] main .quick button{background:#f5c3d8}
 [dir=rtl] .timeline,[dir=rtl] .detail-progress,[dir=rtl] .detail-controls,[dir=rtl] .controls,[dir=rtl] .lyric-transport{direction:ltr}
+#modalBody progress{width:100%;accent-color:var(--leaf)}

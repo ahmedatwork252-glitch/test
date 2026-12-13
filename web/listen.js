@@ -5,9 +5,12 @@ export function listen({modal,btn,el,audio,state,playTrack,notice,saveState,rend
  const call=(action,data={})=>request('room/'+action,{member:current?.member,code:current?.code,...data})
  function stop(){
   if(following)audio.pause()
-  clearInterval(timer);current=null;following=false;dirty=false
+  clearInterval(timer);current=null;state.following=following=false;dirty=false
   audio.playbackRate=audio.defaultPlaybackRate
  }
+ window.addEventListener('mahawi-sleep',()=>{
+  if(following){call('leave').catch(()=>{});stop()}
+ })
  function show(){
   if(!box?.isConnected||!current)return
   const signature=JSON.stringify([current.people,current.events,current.permissions,current.playlist,current.guests])
@@ -57,7 +60,7 @@ export function listen({modal,btn,el,audio,state,playTrack,notice,saveState,rend
    dirty=false
    const next=await (publish?call('control',{key:state.current?.source==='upload'?state.current.key:null,playing:!audio.paused,position:audio.currentTime,speed:audio.playbackRate}):call('poll'))
    if(current!==before)return
-   if(next.code!==before.code){stop();return}
+   if(next.code!==before.code||before.host&&!next.host){stop();return}
    current=next;show()
    if(!following)return
    const t=current.track
@@ -75,8 +78,8 @@ export function listen({modal,btn,el,audio,state,playTrack,notice,saveState,rend
    if(!t.playing)audio.pause()
    else if(audio.paused&&!audio.ended)await audio.play().catch(()=>notice('Tap Play to follow the room.'))
   }catch(e){
-   if(current===before){
-    if([403,410].includes(e.status)){stop();box?.replaceChildren(el('p','','Room ended or membership expired.'));notice('Room disconnected')}
+   if(current===before||current?.member===before.member&&current?.code===before.code){
+    if([403,410].includes(e.status)){studio.room=null;if(e.status===403&&current.host)studio.owner=false;stop();box?.replaceChildren(el('p','','Room ended or membership expired.'));notice('Room disconnected')}
     else {dirty=true;notice('Reconnecting to room…')}
    }
   }finally{busy=false}
@@ -85,7 +88,7 @@ export function listen({modal,btn,el,audio,state,playTrack,notice,saveState,rend
  async function enter(action,data){
   await reload()
   const next=await call(action,data)
-  stop();current=next;dirty=current.host;following=!current.host
+  stop();current=next;dirty=current.host;state.following=following=!current.host
   timer=setInterval(tick,1800);open();tick()
  }
  function open(){

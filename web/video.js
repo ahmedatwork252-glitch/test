@@ -7,6 +7,7 @@ export function video({modal,el,btn,audio}){
  const options={signal:controller.signal}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},options)
  window.addEventListener('offline',stop,options)
+ window.addEventListener('mahawi-sleep',stop,options)
  window.addEventListener('pagehide',stop,options)
  audio.addEventListener('play',stop,options)
  root.closest('dialog').addEventListener('close',()=>{stop();controller.abort()},{once:true})

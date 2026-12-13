@@ -64,8 +64,12 @@ function stream(req,res,path,type){
  const size=fs.statSync(path).size
  let start=0,end=size-1
  if(req.headers.range){
-  const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range)
-  check(m,416);start=Number(m[1]);if(m[2])end=Math.min(end,Number(m[2]))
+  const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range)
+  check(m&&(m[1]||m[2]),416)
+  if(m[1]){
+   start=Number(m[1])
+   if(m[2])end=Math.min(end,Number(m[2]))
+  }else start=Math.max(0,size-Number(m[2]))
   check(start<=end,416)
   res.statusCode=206
   res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`)
@@ -73,6 +77,7 @@ function stream(req,res,path,type){
  res.setHeader('Content-Type',type)
  res.setHeader('Accept-Ranges','bytes')
  res.setHeader('Content-Length',end-start+1)
+ if(req.method==='HEAD')return res.end()
  const input=fs.createReadStream(path,{start,end})
  input.on('error',()=>res.destroy()).pipe(res)
  res.on('close',()=>input.destroy())
@@ -86,7 +91,9 @@ async function handle(req,res){
  const json=value=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(value))}
  const path=req.url.split('?')[0], ip=req.socket.remoteAddress
  check(req.headers.host===new URL(origin).host,403)
- limit(ip,600)
+ // A household can share one address. Bound polls separately from writes.
+ const poll=path==='/api/room/poll'
+ limit(poll?'poll:'+ip:ip,poll?1250:600)
  const sid=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
  const session=sessions.get(sid)
  const owner=!!session&&session.until>Date.now()
@@ -103,7 +110,7 @@ async function handle(req,res){
   return stream(req,res,web+name,type)
  }
  check(req.method==='POST'&&req.headers.origin===origin&&req.headers['x-mahawi']==='1',403)
- limit('post'+ip,120)
+ if(!poll)limit('post'+ip,180)
  const upload=path==='/api/upload'
  if(upload){check(owner,403);limit('uploads',12)}
  let data={}
@@ -113,6 +120,7 @@ async function handle(req,res){
   limit('login'+ip,6)
   check(env.OWNER_PASSWORD?.length>=16&&typeof data.password==='string'&&timingSafeEqual(hash(data.password),hash(env.OWNER_PASSWORD)),403)
   const key=token()
+  sessions.delete(sid)
   sessions.set(key,{until:Date.now()+28800000})
   res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(secure?'; Secure':''))
   return json(true)
@@ -134,6 +142,7 @@ async function handle(req,res){
   return json(items.filter(i=>/^[a-zA-Z0-9_-]{11}$/.test(i.id.videoId)).map(i=>({id:i.id.videoId,title:i.snippet.title,artist:i.snippet.channelTitle})))
  }
  if(path.startsWith('/api/room/')){
+  if(poll)limit('member:'+ip+':'+String(data.member||'host').slice(0,48),75)
   const action=path.slice(10)
   const key=secure?'__Host-guest':'guest'
   let device=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(key+'='))?.slice(key.length+1)
@@ -149,7 +158,10 @@ async function handle(req,res){
  }
  check(owner,403)
  const {songs,featured}=catalog
- if(path==='/api/logout')sessions.delete(sid)
+ if(path==='/api/logout'){
+  sessions.delete(sid)
+  res.setHeader('Set-Cookie',cookie+'=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'+(secure?'; Secure':''))
+ }
  else if(upload){
   let meta
   try{meta=tags(JSON.parse(decodeURIComponent(req.headers['x-tags'])))}catch{check(false)}
@@ -157,6 +169,7 @@ async function handle(req,res){
   const b=await body(req,32*1024*1024)
   const id=token(16),type=audioType(b)
   check(sessions.get(sid)?.until>Date.now(),403)
+  check(catalog.songs.length<5000,413)
   check(catalog.songs.reduce((n,t)=>n+t.size,b.length)<=1024**3,413)
   fs.writeFileSync(dir+id,b,{flag:'wx',mode:0o600})
   save({...catalog,songs:[{...meta,id,key:'upload:'+id,source:'upload',size:b.length,type},...catalog.songs]})

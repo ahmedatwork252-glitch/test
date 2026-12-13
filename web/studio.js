@@ -3,8 +3,10 @@ export const studio={songs:[],featured:[],owner:false}
 export async function request(action,data,file){
  const headers={'X-Mahawi':'1'}
  if(file)headers['X-Tags']=encodeURIComponent(JSON.stringify(data))
- const r=await fetch('/api/'+action,data?{method:'POST',headers,body:file||JSON.stringify(data)}:{})
- if(!r.ok)throw Object.assign(Error(({403:'Access denied or session expired',413:'Storage or file limit reached',415:'Use PCM WAV or MP3',429:'Please wait a minute'})[r.status]||'Request failed. Check the server and your entries.'),{status:r.status})
+ const options=data?{method:'POST',headers,body:file||JSON.stringify(data)}:{}
+ const r=await fetch('/api/'+action,{...options,signal:AbortSignal.timeout(file?180000:12000)})
+ if(r.status===403&&!action.startsWith('room/'))studio.owner=false
+ if(!r.ok)throw Object.assign(Error(({403:'Access denied or session expired',409:'That name or room is already in use',410:'Room expired or closed',413:'Storage or file limit reached',415:'Use PCM WAV or MP3',429:'Please wait a minute'})[r.status]||'Request failed. Check the server and your entries.'),{status:r.status})
  return r.json()
 }
 export async function reload(){
@@ -28,6 +30,10 @@ export function dashboard({modal,el,btn,state,render,rooms}){
   v.append(action('Sign in',()=>request('login',{password:password.value})))
   return
  }
+ const usage=studio.songs.reduce((n,t)=>n+t.size,0)
+ const meter=el('progress')
+ meter.value=usage;meter.max=1024**3;meter.setAttribute('aria-label','Studio storage')
+ v.append(meter)
  v.append(el('p','', (studio.songs.reduce((n,t)=>n+t.size,0)/1048576).toFixed(2)+' / 1024 MiB'),action('Sign out',()=>request('logout',{})))
  const counts=studio.insights
  if(counts){

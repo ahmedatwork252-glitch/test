@@ -34,6 +34,8 @@ try{
  await post('upload',wav,true,200,tags)
  const {songs:[{key,id}]}=await (await fetch(origin+'/api/catalog')).json()
  assert.equal((await fetch(origin+'/audio/'+id,{headers:{range:'bytes=1-12'}})).status,206)
+ assert.equal((await (await fetch(origin+'/audio/'+id,{headers:{range:'bytes=-20'}})).arrayBuffer()).byteLength,20)
+ assert.equal((await fetch(origin+'/audio/'+id,{headers:{range:'bytes=99-1'}})).status,416)
  assert.equal((await fetch(origin+'/offline/'+id)).status,404)
  await post('youtube',{query:'test'},false,503)
  await post('edit',{...meta,id,offline:true,genre:'ambient'},true)
