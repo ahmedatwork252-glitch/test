@@ -1,0 +1,50 @@
+import {spawn} from 'node:child_process'
+import {randomUUID} from 'node:crypto'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+import {fileURLToPath} from 'node:url'
+const cwd=mkdtempSync(tmpdir()+'/mahawi-'),password=randomUUID()
+const server=spawn(process.execPath,[fileURLToPath(new URL('../server.mjs',import.meta.url))],{cwd,env:{PORT:'18742',OWNER_PASSWORD:password},stdio:['ignore','pipe','inherit']})
+const origin='http://127.0.0.1:18742'
+let cookie=''
+async function post(route,data={},owner=false,status=200,headers={}){
+ const r=await fetch(origin+'/api/'+route,{method:'POST',headers:{origin,'x-mahawi':'1',cookie:owner?cookie:'',...headers},body:Buffer.isBuffer(data)?data:JSON.stringify(data)})
+ assert.equal(r.status,status,route)
+ if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
+ if(r.ok)return r.json()
+}
+try{
+ await once(server.stdout,'data')
+ await post('login',{password},false,403,{origin:'https://example.org'})
+ await post('login',{password})
+ for(const route of ['upload','delete','edit','feature','room/create','room/control','room/end'])await post(route,{},false,403)
+ const meta={title:'Dawn',artist:'Test',license:'Test only'}
+ const tags={'x-tags':encodeURIComponent(JSON.stringify(meta))}
+ await post('upload',Buffer.alloc(60),true,415,tags)
+ const wav=Buffer.alloc(16044)
+ wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8)
+ wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22)
+ wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34)
+ wav.write('data',36);wav.writeUInt32LE(16000,40)
+ await post('upload',wav,true,200,tags)
+ const {songs:[{key,id}]}=await (await fetch(origin+'/api/catalog')).json()
+ assert.equal((await fetch(origin+'/audio/'+id,{headers:{range:'bytes=1-12'}})).status,206)
+ await post('edit',{...meta,id,genre:'ambient'},true)
+ await post('feature',{name:'Rain',keys:[key]},true)
+ const {code}=await post('room/create',{},true)
+ await post('room/join',{name:'A',code:'wrong'},false,403)
+ const {member}=await post('room/join',{name:'A',code})
+ await post('room/control',{member,key,position:0},false,403)
+ await post('room/control',{key,position:12,playing:true},true)
+ await post('room/react',{member,emoji:'🌷'})
+ const r=await post('room/suggest',{member,key})
+ assert.equal(r.track.position,12);assert.equal(r.events.length,2);assert.deepEqual(r.people,['A'])
+ await post('room/end',{},true)
+ await post('room/poll',{member},false,410)
+ await post('delete',{id},true)
+ await post('logout',{},true)
+ await post('room/create',{},true,403)
+ console.log('Origin, roles, uploads, range, edits, features, room and logout checks passed')
+}finally{server.kill();rmSync(cwd,{recursive:true,force:true})}

@@ -1,3 +1,4 @@
+import {roomRequest,activeRoom} from './rooms.mjs'
 // MahawiPlay single-process origin. No reverse proxy headers are trusted.
 import http from 'node:http'
 import https from 'node:https'
@@ -84,7 +85,7 @@ async function handle(req,res){
  const session=sessions.get(sid)
  const owner=!!session&&session.until>Date.now()
  if(req.method==='GET'||req.method==='HEAD'){
-  if(path==='/api/catalog')return json({...catalog,owner})
+  if(path==='/api/catalog')return json({...catalog,owner,room:owner?activeRoom()?.code:null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id)
   if(song)return stream(req,res,dir+song.id,song.type)
   const name=path==='/'?'index.html':path.slice(1)
@@ -106,6 +107,7 @@ async function handle(req,res){
   res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(secure?'; Secure':''))
   return json(true)
  }
+ if(path.startsWith('/api/room/'))return json(roomRequest(path.slice(10),data,owner,catalog.songs,check))
  check(owner,403)
  const {songs,featured}=catalog
  if(path==='/api/logout')sessions.delete(sid)
