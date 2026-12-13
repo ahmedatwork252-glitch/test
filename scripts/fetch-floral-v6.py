@@ -1,11 +1,12 @@
 """Fetch licensed photographs for the web build; fail closed on missing license.
 No artificial blooming of static photos. Record author and source attribution."""
-import json, urllib.request, urllib.parse, pathlib, re, html
+import json, urllib.request, urllib.parse, pathlib, re, html, hashlib
 ROOT=pathlib.Path("web")
-ASSETS={"tulip":"File:Pink tulip on black.jpg","rose":"File:Pink American Rose (Unsplash).jpg"}
+ASSETS={"tulip":"File:Pink tulip on black.jpg","rose":"File:Pink Rose Closeup With Black Background.jpg"}
 def fetch(url):
     req=urllib.request.Request(url,headers={"User-Agent":"MahawiPlay/6 (https://github.com/ahmedatwork252-glitch/test)"})
     with urllib.request.urlopen(req,timeout=20) as r:
+        if urllib.parse.urlparse(r.geturl()).hostname not in ("commons.wikimedia.org","upload.wikimedia.org"): raise ValueError("Unexpected final host")
         data=r.read(12_000_001)
     if len(data)>12_000_000: raise ValueError("Asset too large")
     return data
@@ -18,9 +19,15 @@ for name,title in ASSETS.items():
         page=next(iter(json.loads(fetch(url))["query"]["pages"].values()))
         info=page["imageinfo"][0];m=info["extmetadata"];license=m["LicenseShortName"]["value"]
         if license not in ("CC0","CC BY 4.0","Public domain"): raise ValueError("Unexpected license: "+license)
-        source=info["thumburl"] if "thumburl" in info else info["url"]
+        source=info.get("thumburl") or info.get("url") or ""
+        if source.startswith("//"): source="https:"+source
         u=urllib.parse.urlparse(source)
-        if u.scheme!="https" or u.hostname!="upload.wikimedia.org": raise ValueError("Unexpected media host")
+        if u.scheme!="https" or u.hostname!="upload.wikimedia.org":
+            # Resolve the verified file name through Commons' documented media storage path.
+            # Never fetch an unexpected host from API metadata.
+            name_on_commons=page.get("title",title).removeprefix("File:").replace(" ","_")
+            digest=hashlib.md5(name_on_commons.encode("utf-8")).hexdigest()
+            source="https://upload.wikimedia.org/wikipedia/commons/"+digest[0]+"/"+digest[:2]+"/"+urllib.parse.quote(name_on_commons,safe="")
         data=fetch(source)
         if not data.startswith(b"\xff\xd8\xff"): raise ValueError("Expected JPEG")
         author=clean(m.get("Artist",{}).get("value",""))
