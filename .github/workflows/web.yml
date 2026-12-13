@@ -34,6 +34,9 @@ jobs:
           node --check web/provider-v6.js
           node --check web/room-v6.js
           node web-tests/v6.mjs
+          node --check web/local-recognition.js
+          node --check web/fingerprint-worker.js
+          node web-tests/v7.mjs
           node --check web-tests/smoke.mjs
       - name: Install browser test runner
         run: |
