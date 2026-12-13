@@ -1,3 +1,4 @@
+import {writeFileSync} from "node:fs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b=await chromium.launch({headless:true});
@@ -67,6 +68,8 @@ try{
  await page.getByRole("textbox",{name:"Music instruction"}).fill("hello");
  await page.getByRole("button",{name:"Find",exact:true}).click();
  await page.waitForFunction(()=>document.querySelector("#voiceStatus").textContent.includes("Enter a song"));
+ const performanceSample=await page.evaluate(async()=>{const frames=[],tasks=[];let observer;try{observer=new PerformanceObserver(list=>tasks.push(...list.getEntries().map(e=>e.duration)));observer.observe({entryTypes:["longtask"]})}catch{}const start=performance.now();let prev=null;await new Promise(resolve=>{function frame(now){if(prev!==null)frames.push(now-prev);prev=now;if(now-start<2500)requestAnimationFrame(frame);else resolve()}requestAnimationFrame(frame)});observer?.disconnect();const sorted=[...frames].sort((a,b)=>a-b);return {scope:"Headless Chromium companion, reduced-motion enabled",durationMs:performance.now()-start,frames:frames.length,meanFps:frames.length*1000/frames.reduce((a,b)=>a+b,0),p95FrameMs:sorted[Math.ceil(sorted.length*.95)-1],framesOver25ms:frames.filter(x=>x>25).length,longTasks:tasks,heapBytes:performance.memory?.usedJSHeapSize??null,userAgent:navigator.userAgent}});
+ writeFileSync("/tmp/mahawi-performance.json",JSON.stringify(performanceSample,null,2));console.log("V7 measured performance:",JSON.stringify(performanceSample));
  await page.screenshot({path:"/tmp/mahawi-companion.png",fullPage:true});
  await page.locator("#findSong").click();
  await page.locator("#recognitionStart").click();
