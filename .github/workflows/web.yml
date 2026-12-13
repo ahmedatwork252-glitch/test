@@ -80,6 +80,7 @@ jobs:
             /tmp/mahawi-lyrics-desktop.png
             /tmp/mahawi-lyrics-mobile.png
             /tmp/mahawi-performance.json
+            /tmp/mahawi-v9-*.png
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
