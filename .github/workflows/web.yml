@@ -57,8 +57,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: MahawiPlay-mobile-screenshot
-          path: /tmp/mahawi-mobile.png
+          name: MahawiPlay-product-screenshots
+          path: |
+            /tmp/mahawi-mobile.png
+            /tmp/mahawi-desktop.png
+            /tmp/mahawi-companion.png
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
