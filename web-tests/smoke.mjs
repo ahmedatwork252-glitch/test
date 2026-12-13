@@ -39,6 +39,24 @@ try{
  await page.locator("#lyrics .timed-word").first().waitFor();
  await page.evaluate(()=>{const a=document.querySelector("#audio");a.pause();a.currentTime=1.3;});
  await page.waitForFunction(()=>{const w=document.querySelectorAll("#lyrics .timed-word");return w.length===3&&w[0].style.getPropertyValue("--sung")==="100%"&&parseFloat(w[1].style.getPropertyValue("--sung"))>0&&parseFloat(w[1].style.getPropertyValue("--sung"))<100&&w[2].style.getPropertyValue("--sung")==="0%"});
+ // V8 word seek and fullscreen layout use the same player clock.
+ await page.locator("#lyricFull").click();
+ await page.locator("#fullLyricsLines .timed-word").nth(2).click();
+ await page.waitForFunction(()=>Math.abs(document.querySelector("#audio").currentTime-1.8)<.08);
+ assert.equal(await page.locator("#fullLyricsKind").textContent(),"Word timing");
+ assert.equal(await page.locator("#fullLyricsLines .timed-word.rtl-word").count(),1);
+ await page.locator("#fullLyricsSettings").click();
+ await page.locator("#fullLyricsSize").fill("20");
+ assert.equal(await page.locator("#lyricSize").inputValue(),"20");
+ await page.locator("#fullLyricsSettings").click();
+ await page.evaluate(()=>{const a=document.querySelector("#audio");a.currentTime=1.3;});
+ await page.waitForFunction(()=>{const w=document.querySelectorAll("#fullLyricsLines .timed-word");return parseFloat(w[1].style.getPropertyValue("--sung"))>0&&parseFloat(w[1].style.getPropertyValue("--sung"))<100});
+ await page.screenshot({path:"/tmp/mahawi-lyrics-desktop.png"});
+ await page.setViewportSize({width:390,height:844});
+ assert(await page.locator("#fullLyrics").evaluate(d=>d.scrollWidth<=d.clientWidth+1),"Fullscreen lyrics overflow");
+ await page.screenshot({path:"/tmp/mahawi-lyrics-mobile.png"});
+ await page.setViewportSize({width:1440,height:900});
+ await page.locator("#fullLyricsClose").click();
  await page.getByRole("button",{name:"New playlist"}).click();
  await page.getByPlaceholder("Playlist name").fill("QA playlist");
  await page.getByRole("button",{name:"Create",exact:true}).click();
