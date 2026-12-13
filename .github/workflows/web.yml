@@ -7,6 +7,7 @@ on:
       - 'web/**'
       - 'web-tests/**'
       - 'scripts/fetch-floral-v6.py'
+      - 'scripts/bundle-metadata-v8.mjs'
       - '.github/workflows/web.yml'
 permissions:
   contents: read
@@ -39,11 +40,15 @@ jobs:
           node --check web/fingerprint-worker.js
           node web-tests/v7.mjs
           node web-tests/provider-v7.mjs
+          node --check web/local-tags-v8.js
+          node web-tests/v8.mjs
           node --check web-tests/smoke.mjs
       - name: Install browser test runner
         run: |
-          npm install --no-save --no-package-lock playwright@1.56.1
+          npm install --no-save --no-package-lock playwright@1.56.1 music-metadata@12.3.5 esbuild@0.25.12
           npx playwright install --with-deps chromium
+      - name: Bundle local metadata reader
+        run: node scripts/bundle-metadata-v8.mjs
       - name: Prepare licensed floral photographs
         run: python3 scripts/fetch-floral-v6.py
       - name: Run real browser tests
@@ -72,6 +77,8 @@ jobs:
             /tmp/mahawi-mobile.png
             /tmp/mahawi-desktop.png
             /tmp/mahawi-companion.png
+            /tmp/mahawi-lyrics-desktop.png
+            /tmp/mahawi-lyrics-mobile.png
             /tmp/mahawi-performance.json
           if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
