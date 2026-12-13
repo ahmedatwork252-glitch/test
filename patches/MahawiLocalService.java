@@ -94,12 +94,17 @@ public final class MahawiLocalService extends Service {
         player=new MediaPlayer();
         publish();
         try {
+            boolean studio=MahawiStudio.valid(uri);
+            if (studio) {
+                title=intent.getStringExtra("label");
+            } else {
             if (!"content".equals(uri.getScheme()) ||
                 !String.valueOf(getContentResolver().getType(uri)).startsWith("audio/"))
                 throw new IllegalArgumentException();
             title="MahawiPlay";
             try (Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)) {
                 if (c!=null && c.moveToFirst()) title=c.getString(0);
+            }
             }
             player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
@@ -115,7 +120,11 @@ public final class MahawiLocalService extends Service {
             });
             player.setOnErrorListener((p,what,extra)->{stopSelf(id);return true;});
             player.setOnCompletionListener(p->stopSelf(id));
-            try (android.content.res.AssetFileDescriptor fd=getContentResolver().openAssetFileDescriptor(uri,"r")) {
+            if(studio) {
+                java.util.Map<String,String> headers=new java.util.HashMap<>();
+                headers.put("android-allow-cross-domain-redirect","0");
+                player.setDataSource(uri.toString(),headers);
+            } else try (android.content.res.AssetFileDescriptor fd=getContentResolver().openAssetFileDescriptor(uri,"r")) {
                 if(fd==null) throw new IllegalArgumentException();
                 player.setDataSource(fd);
             }

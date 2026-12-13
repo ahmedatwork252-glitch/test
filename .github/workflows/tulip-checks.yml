@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tulip-build-v2-${{ github.ref }}
+  group: tulip-native-v3-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   local-tests:

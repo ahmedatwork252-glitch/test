@@ -22,3 +22,10 @@ for path in [home/"MahawiHome.kt",home/"MahawiCatalog.kt",java/"MahawiCompanion.
     for text in ["resolveVideo(", "loadSharedMediaItem(", "youtube.com", "getSearchDataSong("]:
         assert text not in path.read_text(), (path,text)
 print("Generated Mahawi service, picker and catalog checks passed. Upstream routes require separate review.")
+scraper=root/"core/service/kotlinYtmusicScraper/src/commonMain/kotlin/com/maxrave/kotlinytmusicscraper"
+client=(scraper/"Ytmusic.kt").read_text()
+assert client.count("MahawiNoScraping")==2
+assert "extractor.init()" not in client and "extractor.newPipePlayer(" not in client
+assert (scraper/"YouTube.kt").read_text().count('check(false) { "Unavailable in MahawiPlay" }')==6
+assert "MahawiStudio.valid(uri)" in service
+assert '"/api/catalog"' in (java/"MahawiStudio.java").read_text()
