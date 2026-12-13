@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "allowedSoftwareLicenses": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC"
+  ],
+  "exactPackageApprovals": {},
+  "release": {
+    "legacyNativeApproved": false,
+    "proprietaryApproved": false,
+    "webPreviewApproved": false
+  },
+  "notes": "No automatic grandfathering. Approvals require exact version, evidence, notice review, scope and reviewer. Existing GPL source retained. Unreviewed release builds blocked, audit reports still produced."
+}
