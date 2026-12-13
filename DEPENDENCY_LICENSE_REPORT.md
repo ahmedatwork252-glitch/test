@@ -45,3 +45,25 @@ The CI scanner inventories actual installed npm packages, their declared license
 - https://musicbrainz.org/doc/MusicBrainz_API
 - https://lrclib.net/docs
 - https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+
+## Observed CI results
+Run [49116584919](https://github.com/ahmedatwork252-glitch/test/actions/runs/49116584919) passed all 3 policy unit tests, resolved and installed npm packages without lifecycle scripts, collected evidence, and correctly rejected distribution. 18 installed package roots observed on Linux: 15 MIT, 2 Apache-2.0, 1 BSD-3-Clause. Two lacked full license/notice files in their installed package directories: @esbuild/linux-x64 and @tokenizer/token. Missing files are evidence gaps, not proof of infringement. All 18 exact approvals remain pending. [Evidence artifact](https://github.com/ahmedatwork252-glitch/test/actions/runs/49116584919/artifacts/16677550313) contains inventory, available full notices and resolved lockfile. No new dependency was integrated in this policy change. The root package.json centralizes existing versions; CI generates a lockfile when absent and exports it, but a reviewed lockfile is not yet committed. Subsequent builds require exact-version/evidence/notice approvals. Native full artifact audit is not complete; current native scanner intentionally blocks even if its partial manifest has no additional findings. Windows distribution explicitly blocked until separate review. The web preview gate is also closed pending review; existing deployed preview remains unchanged. GitHub branch-protection rules and all platform-specific optional packages have not been verified.
+
+- @borewit/text-codec 0.2.3 — MIT (declared); exact version/evidence/notice hash not approved
+- @esbuild/linux-x64 0.25.12 — MIT (declared); missing full license/notice evidence; exact version/evidence/notice hash not approved
+- @tokenizer/inflate 0.6.1 — MIT (declared); exact version/evidence/notice hash not approved
+- @tokenizer/token 0.3.0 — MIT (declared); missing full license/notice evidence; exact version/evidence/notice hash not approved
+- content-type 3.1.1 — MIT (declared); exact version/evidence/notice hash not approved
+- debug 4.4.3 — MIT (declared); exact version/evidence/notice hash not approved
+- esbuild 0.25.12 — MIT (declared); exact version/evidence/notice hash not approved
+- file-type 22.3.0 — MIT (declared); exact version/evidence/notice hash not approved
+- ieee754 1.2.1 — BSD-3-Clause (declared); exact version/evidence/notice hash not approved
+- media-typer 2.0.0 — MIT (declared); exact version/evidence/notice hash not approved
+- ms 2.1.3 — MIT (declared); exact version/evidence/notice hash not approved
+- music-metadata 12.3.5 — MIT (declared); exact version/evidence/notice hash not approved
+- playwright 1.56.1 — Apache-2.0 (declared); exact version/evidence/notice hash not approved
+- playwright-core 1.56.1 — Apache-2.0 (declared); exact version/evidence/notice hash not approved
+- strtok3 10.9.0 — MIT (declared); exact version/evidence/notice hash not approved
+- token-types 6.2.0 — MIT (declared); exact version/evidence/notice hash not approved
+- uint8array-extras 1.6.0 — MIT (declared); exact version/evidence/notice hash not approved
+- win-guid 0.2.1 — MIT (declared); exact version/evidence/notice hash not approved
