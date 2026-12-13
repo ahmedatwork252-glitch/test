@@ -91,6 +91,7 @@ begin
  foreach t in array array['profiles','artists','artist_aliases','artist_images','albums','album_artists','tracks','track_artists','track_sources','track_availability','genres','track_genres','playlists','playlist_tracks','playlist_followers','playlist_collaborators','artist_followers','liked_tracks','saved_albums','listening_history','listening_events','search_history','recommendations','generated_playlists','listening_statistics','user_preferences','friends','friend_requests','conversations','conversation_members','messages','notifications','listening_rooms','room_participants','shared_queues','connected_devices','playback_sessions','download_records','provider_connections'] loop
    execute format('alter table public.%I enable row level security',t);
    execute format('revoke all on public.%I from public, anon, authenticated',t);
+   execute format('grant all on public.%I to service_role',t);
  end loop;
  foreach t in array array['artists','artist_aliases','artist_images','albums','album_artists','tracks','track_artists','track_availability','genres','track_genres'] loop
    execute format('grant select on public.%I to anon, authenticated',t);
