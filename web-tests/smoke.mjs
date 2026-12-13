@@ -14,8 +14,12 @@ try{
  const rate=8000,samples=rate*8,wav=Buffer.alloc(44+samples*2);
  wav.write("RIFF",0);wav.writeUInt32LE(wav.length-8,4);wav.write("WAVEfmt ",8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate*2,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write("data",36);wav.writeUInt32LE(samples*2,40);
  for(let i=0;i<samples;i++)wav.writeInt16LE(Math.round(500*Math.sin(i*2*Math.PI*440/rate)),44+i*2);
- await page.locator("#files").setInputFiles({name:"QA audio fixture.wav",mimeType:"audio/wav",buffer:wav});
+ // WAV LIST/INFO tags exercise the bundled music-metadata parser.
+ function infoChunk(id,value){const body=Buffer.from(value+"\0"),chunk=Buffer.alloc(8+body.length+(body.length%2));chunk.write(id);chunk.writeUInt32LE(body.length,4);body.copy(chunk,8);return chunk}
+ const info=Buffer.concat([Buffer.from("INFO"),infoChunk("INAM","QA audio fixture"),infoChunk("IART","QA Artist"),infoChunk("IPRD","QA Album")]),list=Buffer.alloc(8+info.length);list.write("LIST");list.writeUInt32LE(info.length,4);info.copy(list,8);const tagged=Buffer.concat([wav,list]);tagged.writeUInt32LE(tagged.length-8,4);
+ await page.locator("#files").setInputFiles({name:"QA audio fixture.wav",mimeType:"audio/wav",buffer:tagged});
  await page.getByText("QA audio fixture",{exact:true}).first().waitFor();
+ await page.getByText("QA Artist · Offline file",{exact:true}).waitFor();
  await page.getByText("QA audio fixture",{exact:true}).first().click();
  await page.waitForFunction(()=>document.querySelector("#audio").currentTime>0.1);
  await page.locator("#now").click();
@@ -27,11 +31,19 @@ try{
  await page.locator("#detailLike").click();
  assert.equal(await page.locator("#detailLike").textContent(),"♥ Saved");
  await page.locator("#closeDetails").click();
+ const row=page.locator(".trackrow").filter({hasText:"QA audio fixture"}).first();
+ await row.getByRole("button",{name:"Track options"}).click();
+ await page.getByRole("button",{name:"Edit recording information"}).click();
+ const cover=await page.evaluate(()=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");x.fillStyle="#e52138";x.fillRect(0,0,64,64);return c.toDataURL("image/png").split(",")[1]});
+ await page.locator("#localCoverFile").setInputFiles({name:"red-qa-cover.png",mimeType:"image/png",buffer:Buffer.from(cover,"base64")});
+ await page.getByRole("button",{name:"Save recording information"}).click();
+ await page.waitForFunction(()=>!document.querySelector("#modal").open);
  await page.locator("#lrc").setInputFiles({name:"test.lrc",mimeType:"text/plain",buffer:Buffer.from("[00:00.00]Test line\n[00:01.00]اختبار")});
  await page.locator("#lyrics").getByText("اختبار",{exact:true}).waitFor();
  await page.locator("#lyricOffset").fill("200");
  await page.locator("#lyricOffset").press("Tab");
  await page.locator("#lyricFull").click();
+ await page.waitForFunction(()=>{const s=document.querySelector("#fullLyrics").style.getPropertyValue("--lyric-bg");return /^#[a-f0-9]{6}$/i.test(s)&&parseInt(s.slice(1,3),16)>parseInt(s.slice(5,7),16)*2});
  await page.locator("#fullLyricsLines").getByText("اختبار").click();
  assert(await page.evaluate(()=>Math.abs(document.querySelector("#audio").currentTime-.8)<.5),"LRC offset seek failed");
  await page.locator("#fullLyricsClose").click();
