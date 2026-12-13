@@ -13,3 +13,19 @@ import {summary,periodKey} from '../web/garden.js'
 const month={a:{plays:1,seconds:60,last:5}}
 assert.equal(summary({'2026-03':month,'2026-04':month},'2026')[0].seconds,120)
 assert.equal(periodKey(new Date(2026,1,1)),'2026-02')
+import {joinPCM,leveling,bands} from '../web/sound.js'
+assert.equal(bands.length,10)
+assert.ok(leveling(.9)<1)
+const wav=Buffer.alloc(48)
+wav.write('RIFF');wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16)
+wav.writeUInt16LE(1,20);wav.writeUInt16LE(2,32);wav.write('data',36);wav.writeUInt32LE(4,40)
+wav.writeUInt32LE(123,44)
+const joined=await joinPCM([new Blob([wav]),new Blob([wav])])
+assert.equal(joined.size,52)
+assert.equal(Buffer.from(await joined.arrayBuffer()).readUInt32LE(48),123)
+await assert.rejects(joinPCM([new Blob([wav]),new Blob(['bad'])]))
+import {stamp} from '../web/verse.js'
+const rows=[{text:'one',at:1},{text:'two',at:3}]
+assert.equal(stamp(rows,1,2)[1].at,2)
+assert.equal(rows[1].at,3)
+assert.throws(()=>stamp(rows,1,.5))
