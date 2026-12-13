@@ -14,6 +14,7 @@ export function roomRequest(action,d,owner,songs,check){
   room={code:random(5),until:now+4*3600000,people:new Map(),events:[],track:null}
  }
  check(room,410)
+ if(['control','end'].includes(action))check(d.code===room.code,410)
  if(action==='end'){room=null;return true}
  const {code,until,people,events}=room
  for(const [key,p] of people)if(now-p.last>30000)people.delete(key)

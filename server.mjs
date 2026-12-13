@@ -98,10 +98,11 @@ async function handle(req,res){
  check(req.method==='POST'&&req.headers.origin===origin&&req.headers['x-mahawi']==='1',403)
  limit('post'+ip,120)
  const upload=path==='/api/upload'
- if(upload)check(owner,403)
+ if(upload){check(owner,403);limit('uploads',12)}
  let data={}
  if(!upload){try{data=JSON.parse(await body(req))}catch(e){check(false,e.status||400)}check(data&&typeof data==='object')}
  if(path==='/api/login'){
+  limit('all-login',60)
   limit('login'+ip,6)
   check(env.OWNER_PASSWORD?.length>=16&&typeof data.password==='string'&&timingSafeEqual(hash(data.password),hash(env.OWNER_PASSWORD)),403)
   const key=token()
@@ -125,7 +126,9 @@ async function handle(req,res){
  const {songs,featured}=catalog
  if(path==='/api/logout')sessions.delete(sid)
  else if(upload){
-  const meta=tags(JSON.parse(decodeURIComponent(req.headers['x-tags'])))
+  let meta
+  try{meta=tags(JSON.parse(decodeURIComponent(req.headers['x-tags'])))}catch{check(false)}
+  check(Number(req.headers['content-length'])<=32*1024*1024,413)
   const b=await body(req,32*1024*1024)
   const id=token(16),type=audioType(b)
   check(sessions.get(sid)?.until>Date.now(),403)

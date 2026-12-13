@@ -1,7 +1,7 @@
 import {request,studio,reload} from './studio.js'
 export function listen({modal,btn,el,audio,state,playTrack,notice}){
  let current,timer,busy=false,box,dirty=false,following=false
- const call=(action,data={})=>request('room/'+action,{member:current?.member,...data})
+ const call=(action,data={})=>request('room/'+action,{member:current?.member,code:current?.code,...data})
  function stop(){
   if(following)audio.pause()
   clearInterval(timer);current=null;following=false;dirty=false
@@ -24,6 +24,7 @@ export function listen({modal,btn,el,audio,state,playTrack,notice}){
    dirty=false
    const next=await (publish?call('control',{key:state.current?.source==='upload'?state.current.key:null,playing:!audio.paused,position:audio.currentTime,speed:audio.playbackRate}):call('poll'))
    if(current!==before)return
+   if(next.code!==before.code){stop();return}
    current=next;show()
    if(!following)return
    const t=current.track
@@ -49,6 +50,7 @@ export function listen({modal,btn,el,audio,state,playTrack,notice}){
  }
  for(const event of ['play','pause','seeked','ratechange','ended','playing'])audio.addEventListener(event,()=>{if(current?.host)dirty=true})
  async function enter(action,data){
+  await reload()
   const next=await call(action,data)
   stop();current=next;dirty=current.host;following=!current.host
   timer=setInterval(tick,1800);open();tick()
@@ -68,6 +70,7 @@ export function listen({modal,btn,el,audio,state,playTrack,notice}){
   v.append(el('h3','','Room · '+current.code),el('p','sub','Studio uploads only · expires '+new Date(current.until).toLocaleTimeString()))
   if(current.host)v.append(button('End room',async()=>{await call('end');stop();studio.room=null;open()}))
   else v.append(button('Leave room',async()=>{await call('leave');stop();open()}))
+  if(!studio.songs.length){v.append(el('p','sub','No studio uploads yet.'));return}
   const select=el('select')
   for(const t of studio.songs){const o=el('option','',t.title+' · '+t.artist);o.value=t.key;select.append(o)}
   const reactions=el('div','chips')
