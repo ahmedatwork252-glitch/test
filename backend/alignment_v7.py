@@ -23,9 +23,9 @@ def validated_line(source, words, minimum=0.35):
         try:
             a, b, score = float(w["start"]), float(w["end"]), float(w["score"])
             if not all(map(math.isfinite, (a,b,score))) or a < previous or b <= a or b > end or score < minimum:
-                return result
+                return {"lineStart":begin,"lineEnd":end,"text":text,"words":[]}
             if not normal(original) or normal(original) != normal(w["word"]):
-                return result
+                return {"lineStart":begin,"lineEnd":end,"text":text,"words":[]}
             result["words"].append({"word":original,"start":a,"end":b})
             previous = b
         except (KeyError, ValueError, TypeError):
