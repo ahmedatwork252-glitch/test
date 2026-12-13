@@ -1,0 +1,141 @@
+// MahawiPlay single-process origin. No reverse proxy headers are trusted.
+import http from 'node:http'
+import https from 'node:https'
+import fs from 'node:fs'
+import {randomBytes, timingSafeEqual, createHash} from 'node:crypto'
+import {fileURLToPath} from 'node:url'
+const env=process.env, port=Number(env.PORT||8080)
+const origin=env.ORIGIN||'http://127.0.0.1:'+port
+const secure=origin.startsWith('https://')
+if(new URL(origin).origin!==origin || (!secure && origin!=='http://127.0.0.1:'+port)) throw Error('Expected HTTPS origin')
+const web=fileURLToPath(new URL('./web/',import.meta.url))
+const dir='.mahawi/'
+fs.mkdirSync(dir,{recursive:true,mode:0o700})
+const file=dir+'catalog.json'
+let catalog=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{songs:[],featured:[]}
+function save(next){
+ fs.writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600})
+ fs.renameSync(file+'.tmp',file)
+ catalog=next
+}
+const token=(n=32)=>randomBytes(n).toString('hex')
+const hash=s=>createHash('sha256').update(s).digest()
+const sessions=new Map(), hits=new Map()
+const cookie=secure?'__Host-mahawi':'mahawi'
+function check(condition,status=400){
+ if(!condition) throw Object.assign(Error(),{status})
+}
+function limit(key,max){
+ const count=(hits.get(key)||0)+1
+ check(count<=max,429)
+ hits.set(key,count)
+}
+setInterval(()=>{
+ hits.clear()
+ for(const [key,s] of sessions) if(s.until<Date.now()) sessions.delete(key)
+},60000).unref()
+async function body(req,max=16384){
+ let size=0
+ const chunks=[]
+ for await(const chunk of req){size+=chunk.length;check(size<=max,413);chunks.push(chunk)}
+ return Buffer.concat(chunks)
+}
+function clean(s){check(typeof s==='string'&&s.trim()&&s.length<=120);return s.trim()}
+function tags(data){
+ const {title,artist,license,album,genre}=data
+ return {title:clean(title),artist:clean(artist),album:album?clean(album):'',genre:genre?clean(genre):'',license:clean(license),offline:data.offline===true}
+}
+function audioType(b){
+ check(b.length>=44,415)
+ if(b.toString('latin1',0,4)==='RIFF'&&b.toString('latin1',8,16)==='WAVEfmt '&&b.readUInt32LE(4)+8===b.length&&b.readUInt16LE(20)===1&&b.includes(Buffer.from('data'),36))return 'audio/wav'
+ let i=0
+ if(b.toString('latin1',0,3)==='ID3')i=10+b.subarray(6,10).reduce((n,x)=>n*128+(x&127),0)
+ check(b[i]===255&&(b[i+1]&230)===226&&(b[i+2]&12)!==12&&b[i+2]>>4>0&&b[i+2]>>4<15,415)
+ return 'audio/mpeg'
+}
+function stream(req,res,path,type){
+ const size=fs.statSync(path).size
+ let start=0,end=size-1
+ if(req.headers.range){
+  const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range)
+  check(m,416);start=Number(m[1]);if(m[2])end=Math.min(end,Number(m[2]))
+  check(start<=end,416)
+  res.statusCode=206
+  res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`)
+ }
+ res.setHeader('Content-Type',type)
+ res.setHeader('Accept-Ranges','bytes')
+ res.setHeader('Content-Length',end-start+1)
+ const input=fs.createReadStream(path,{start,end})
+ input.on('error',()=>res.destroy()).pipe(res)
+ res.on('close',()=>input.destroy())
+}
+async function handle(req,res){
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('Cache-Control','no-store')
+ res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
+ res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https://www.youtube.com")
+ if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000')
+ const json=value=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(value))}
+ const path=req.url.split('?')[0], ip=req.socket.remoteAddress
+ check(req.headers.host===new URL(origin).host,403)
+ limit(ip,600)
+ const sid=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
+ const session=sessions.get(sid)
+ const owner=!!session&&session.until>Date.now()
+ if(req.method==='GET'||req.method==='HEAD'){
+  if(path==='/api/catalog')return json({...catalog,owner})
+  const song=catalog.songs.find(t=>path==='/audio/'+t.id)
+  if(song)return stream(req,res,dir+song.id,song.type)
+  const name=path==='/'?'index.html':path.slice(1)
+  const type=({html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',jpg:'image/jpeg',json:'application/json',txt:'text/plain'})[name.split('.').pop()]
+  check(/^(vendor\/)?[\w.-]+$/.test(name)&&typeof type==='string'&&fs.existsSync(web+name),404)
+  return stream(req,res,web+name,type)
+ }
+ check(req.method==='POST'&&req.headers.origin===origin&&req.headers['x-mahawi']==='1',403)
+ limit('post'+ip,120)
+ const upload=path==='/api/upload'
+ if(upload)check(owner,403)
+ let data={}
+ if(!upload){try{data=JSON.parse(await body(req))}catch(e){check(false,e.status||400)}check(data&&typeof data==='object')}
+ if(path==='/api/login'){
+  limit('login'+ip,6)
+  check(env.OWNER_PASSWORD?.length>=16&&typeof data.password==='string'&&timingSafeEqual(hash(data.password),hash(env.OWNER_PASSWORD)),403)
+  const key=token()
+  sessions.set(key,{until:Date.now()+28800000})
+  res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(secure?'; Secure':''))
+  return json(true)
+ }
+ check(owner,403)
+ const {songs,featured}=catalog
+ if(path==='/api/logout')sessions.delete(sid)
+ else if(upload){
+  const meta=tags(JSON.parse(decodeURIComponent(req.headers['x-tags'])))
+  const b=await body(req,32*1024*1024)
+  const id=token(16),type=audioType(b)
+  check(sessions.get(sid)?.until>Date.now(),403)
+  check(catalog.songs.reduce((n,t)=>n+t.size,b.length)<=1024**3,413)
+  fs.writeFileSync(dir+id,b,{flag:'wx',mode:0o600})
+  save({...catalog,songs:[{...meta,id,key:'upload:'+id,source:'upload',size:b.length,type},...catalog.songs]})
+ }else if(path==='/api/feature'){
+  const name=clean(data.name)
+  check(Array.isArray(data.keys)&&data.keys.every(k=>songs.some(t=>t.key===k)))
+  const others=featured.filter(p=>p.name!==name)
+  save({songs,featured:data.keys.length?[{name,keys:[...new Set(data.keys)]},...others]:others})
+ }else{
+  const t=songs.find(t=>t.id===data.id)
+  check(t,404)
+  if(path==='/api/edit')save({featured,songs:songs.map(x=>x===t?{...t,...tags(data)}:x)})
+  else if(path==='/api/delete'){
+   save({songs:songs.filter(x=>x!==t),featured:featured.map(p=>({...p,keys:p.keys.filter(k=>k!==t.key)})).filter(p=>p.keys.length)})
+   fs.unlinkSync(dir+t.id)
+  }else check(false,404)
+ }
+ json(true)
+}
+const listener=(req,res)=>handle(req,res).catch(e=>{
+ if(!res.headersSent)res.writeHead(e.status||500)
+ res.end('Request rejected')
+})
+const server=secure?https.createServer({key:fs.readFileSync(env.TLS_KEY),cert:fs.readFileSync(env.TLS_CERT)},listener):http.createServer(listener)
+server.listen(port,secure?'0.0.0.0':'127.0.0.1',()=>console.log(origin))
