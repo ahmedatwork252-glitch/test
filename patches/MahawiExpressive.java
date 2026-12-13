@@ -5,6 +5,9 @@ import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
 import android.graphics.*;
+import android.media.MediaRecorder;
+import android.media.MediaPlayer;
+import java.io.File;
 import android.os.*;
 import android.speech.*;
 import android.speech.tts.*;
@@ -15,30 +18,37 @@ import org.json.*;
 
 final class MahawiExpressive {
  final MahawiCompanion owner;final Activity activity;final SharedPreferences prefs;final Handler ui=new Handler(Looper.getMainLooper());
- Dialog dialog;Face face;TextToSpeech tts;SpeechRecognizer recognizer;boolean ready=false,opening=false,said=false;int generation=0;TextView status,history,greeting;EditText input;final Random random=new Random();
+ Dialog dialog;Face face;MediaRecorder recorder;MediaPlayer preview;File sample;TextToSpeech tts;SpeechRecognizer recognizer;boolean ready=false,opening=false,said=false;int generation=0;TextView status,history,greeting;EditText input;final Random random=new Random();
  MahawiExpressive(MahawiCompanion owner){this.owner=owner;activity=owner.activity;prefs=owner.prefs;}
  int d(float x){return MahawiCompanion.dp(activity,x);}
  TextView text(String s,int size){TextView t=new TextView(activity);t.setText(s);t.setTextColor(0xffffe4f1);t.setTextSize(size);t.setPadding(d(8),d(6),d(8),d(6));return t;}
  Button button(String label,Runnable fn){Button b=new Button(activity);b.setText(label);b.setAllCaps(false);b.setTextColor(0xffffe4f1);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff4b2846));b.setOnClickListener(v->fn.run());return b;}
  void after(long ms,Runnable r){int g=generation;ui.postDelayed(()->{if(g==generation&&dialog!=null&&dialog.isShowing())r.run();},ms);}
- void stop(){generation++;opening=false;if(recognizer!=null){recognizer.cancel();recognizer.destroy();recognizer=null;}if(tts!=null)tts.stop();if(face!=null){face.expression="idle";face.speaking=false;face.invalidate();}if(status!=null)status.setText("Ready");}
+ void stop(){releaseSample();generation++;opening=false;if(recognizer!=null){recognizer.cancel();recognizer.destroy();recognizer=null;}if(tts!=null)tts.stop();if(face!=null){face.expression="idle";face.speaking=false;face.invalidate();}if(status!=null)status.setText("Ready");}
  void close(){stop();Dialog old=dialog;dialog=null;if(old!=null)old.dismiss();if(tts!=null){tts.shutdown();tts=null;}ready=false;}
  void open(){
  if(dialog!=null&&dialog.isShowing())return;
  Dialog next=new Dialog(activity,android.R.style.Theme_Material_NoActionBar);dialog=next;
  ScrollView scroll=new ScrollView(activity);LinearLayout l=new LinearLayout(activity);l.setOrientation(1);l.setPadding(d(20),d(14),d(20),d(22));l.setBackgroundColor(0xff100c17);scroll.addView(l);
- LinearLayout top=new LinearLayout(activity);top.addView(button("‹",this::close));TextView title=text("Mahawi AI",20);title.setGravity(Gravity.CENTER);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));top.addView(button("Settings",this::settings));l.addView(top);
- TextView headline=text("How are you really feeling today?",28);headline.setGravity(Gravity.CENTER);l.addView(headline);
+ LinearLayout top=new LinearLayout(activity);top.addView(button("‹",this::close));TextView title=text("Mahawi AI",20);title.setGravity(Gravity.CENTER);top.addView(title,new LinearLayout.LayoutParams(0,-2,1));top.addView(button("Stop",this::stop));l.addView(top);
+ TextView headline=text("Discover something beautiful.",28);headline.setGravity(Gravity.CENTER);l.addView(headline);
  face=new Face(activity);face.expression="closed";l.addView(face,new LinearLayout.LayoutParams(-1,d(210)));
  greeting=text("",17);greeting.setGravity(Gravity.CENTER);l.addView(greeting);status=text("Waking up…",12);status.setGravity(Gravity.CENTER);l.addView(status);
- history=text(prefs.getString("native_conversation",""),14);l.addView(history);
- input=new EditText(activity);input.setHint("Talk to Mahawi…");input.setTextColor(0xffffe4f1);input.setHintTextColor(0xffbaa8bd);l.addView(input);
- LinearLayout controls=new LinearLayout(activity);controls.addView(button("Send",()->{String q=input.getText().toString().trim();if(!q.isEmpty()){input.setText("");submit(q,false);}}),new LinearLayout.LayoutParams(0,-2,1));controls.addView(button("Talk",this::listen),new LinearLayout.LayoutParams(0,-2,1));controls.addView(button("Stop",this::stop),new LinearLayout.LayoutParams(0,-2,1));l.addView(controls);
- l.addView(button("Music encyclopedia",()->{close();owner.catalog(false);}));
- l.addView(text("Voice availability depends on your device. Local companion responses; cloud AI is not connected on Android.",12));
+ l.addView(button("Discover music",()->{close();owner.catalog(false);}));
+ l.addView(button("Microphone diagnostics",this::microphoneTest));
+ l.addView(text("Identify music requires a connected fingerprinting service. Test your microphone locally.",12));
  next.setContentView(scroll);next.setOnDismissListener(x->{if(dialog==next){dialog=null;stop();if(tts!=null){tts.shutdown();tts=null;}ready=false;}});next.show();next.getWindow().setLayout(-1,-1);
- tts=new TextToSpeech(activity,result->{ready=result==TextToSpeech.SUCCESS;});
- opening=true;after(550,()->{face.expression="idle";face.invalidate();blink(130);});after(1200,()->blink(130));after(1550,()->{face.expression="happy";face.bloom=true;face.invalidate();});after(2500,()->{opening=false;String frequency=prefs.getString("native_greeting_frequency","session");long now=System.currentTimeMillis();boolean should=!frequency.equals("never")&&(frequency.equals("always")?now-prefs.getLong("native_greeting_at",0)>30000:frequency.equals("hourly")?now-prefs.getLong("native_greeting_at",0)>3600000:!said);String nick=prefs.getString("native_nickname","Babe");String words=prefs.getString("native_language","en").equals("so")?"Haye "+nick+", maanta maxaynu dhegaysanaynaa?":"Hey "+nick+", what are we listening to today?";greeting.setText(should?words:"What are we listening to today?");if(should){said=true;prefs.edit().putLong("native_greeting_at",now).apply();if(!prefs.getBoolean("native_mute",false))speak(words,true);}status.setText("Ready");idleBlink();});
+ opening=true;after(550,()->{face.expression="idle";face.invalidate();blink(130);});after(1200,()->blink(130));after(1550,()->{face.expression="happy";face.bloom=true;face.invalidate();});after(2500,()->{opening=false;greeting.setText("Your music is waiting.");status.setText("Ready");idleBlink();});
+
+ }
+ void releaseSample(){if(recorder!=null){try{recorder.stop();}catch(Exception ignored){}try{recorder.release();}catch(Exception ignored){}recorder=null;}if(preview!=null){preview.release();preview=null;}if(sample!=null){sample.delete();sample=null;}}
+ void microphoneTest(){
+ if(activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){activity.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},4313);status.setText("Grant microphone permission, then tap diagnostics again.");return;}
+ releaseSample();int g=++generation;
+ try{sample=File.createTempFile("mahawi-mic-", ".m4a",activity.getCacheDir());recorder=new MediaRecorder();recorder.setAudioSource(MediaRecorder.AudioSource.MIC);recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);recorder.setAudioSamplingRate(44100);recorder.setOutputFile(sample.getAbsolutePath());recorder.prepare();recorder.start();status.setText("Recording locally…");face.expression="happy";face.invalidate();
+ final Runnable meter=new Runnable(){public void run(){if(g!=generation||recorder==null)return;try{status.setText("Recording · input "+Math.round(recorder.getMaxAmplitude()*100f/32767f)+"%");}catch(Exception ignored){}ui.postDelayed(this,150);}};ui.post(meter);
+ after(5000,()->{if(recorder==null)return;try{recorder.stop();recorder.release();recorder=null;preview=new MediaPlayer();preview.setDataSource(sample.getAbsolutePath());preview.prepare();preview.start();status.setText("Playing local test. No upload.");preview.setOnCompletionListener(player->{releaseSample();status.setText("Microphone test ended.");});}catch(Exception e){releaseSample();status.setText("Recording could not be played. Check microphone input.");}});
+ }catch(Exception e){releaseSample();status.setText("Microphone unavailable. Check permissions and connected devices.");}
  }
  void blink(int ms){if(face==null)return;face.blink=true;face.invalidate();after(ms,()->{face.blink=false;face.invalidate();});}
  void idleBlink(){after(3000+random.nextInt(4000),()->{blink(140);idleBlink();});}
