@@ -3811,6 +3811,510 @@
           "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:@borewit/text-codec@0.2.3",
+      "name": "@borewit/text-codec",
+      "version": "0.2.3",
+      "purl": "pkg:npm/%40borewit/text-codec@0.2.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:@esbuild/linux-x64@0.25.12",
+      "name": "@esbuild/linux-x64",
+      "version": "0.25.12",
+      "purl": "pkg:npm/%40esbuild/linux-x64@0.25.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "missing full license/notice evidence; exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:@tokenizer/inflate@0.6.1",
+      "name": "@tokenizer/inflate",
+      "version": "0.6.1",
+      "purl": "pkg:npm/%40tokenizer/inflate@0.6.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:@tokenizer/token@0.3.0",
+      "name": "@tokenizer/token",
+      "version": "0.3.0",
+      "purl": "pkg:npm/%40tokenizer/token@0.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "missing full license/notice evidence; exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:content-type@3.1.1",
+      "name": "content-type",
+      "version": "3.1.1",
+      "purl": "pkg:npm/content-type@3.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:debug@4.4.3",
+      "name": "debug",
+      "version": "4.4.3",
+      "purl": "pkg:npm/debug@4.4.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:esbuild@0.25.12",
+      "name": "esbuild",
+      "version": "0.25.12",
+      "purl": "pkg:npm/esbuild@0.25.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:file-type@22.3.0",
+      "name": "file-type",
+      "version": "22.3.0",
+      "purl": "pkg:npm/file-type@22.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:ieee754@1.2.1",
+      "name": "ieee754",
+      "version": "1.2.1",
+      "purl": "pkg:npm/ieee754@1.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:media-typer@2.0.0",
+      "name": "media-typer",
+      "version": "2.0.0",
+      "purl": "pkg:npm/media-typer@2.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:ms@2.1.3",
+      "name": "ms",
+      "version": "2.1.3",
+      "purl": "pkg:npm/ms@2.1.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:music-metadata@12.3.5",
+      "name": "music-metadata",
+      "version": "12.3.5",
+      "purl": "pkg:npm/music-metadata@12.3.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:playwright@1.56.1",
+      "name": "playwright",
+      "version": "1.56.1",
+      "purl": "pkg:npm/playwright@1.56.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:playwright-core@1.56.1",
+      "name": "playwright-core",
+      "version": "1.56.1",
+      "purl": "pkg:npm/playwright-core@1.56.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:strtok3@10.9.0",
+      "name": "strtok3",
+      "version": "10.9.0",
+      "purl": "pkg:npm/strtok3@10.9.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:token-types@6.2.0",
+      "name": "token-types",
+      "version": "6.2.0",
+      "purl": "pkg:npm/token-types@6.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:uint8array-extras@1.6.0",
+      "name": "uint8array-extras",
+      "version": "1.6.0",
+      "purl": "pkg:npm/uint8array-extras@1.6.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm-observed:win-guid@0.2.1",
+      "name": "win-guid",
+      "version": "0.2.1",
+      "purl": "pkg:npm/win-guid@0.2.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "Observed installed on Linux CI; declared license, approval pending"
+        },
+        {
+          "name": "mahawiplay:evidence",
+          "value": "GitHub Actions 49116584919"
+        },
+        {
+          "name": "mahawiplay:issues",
+          "value": "exact version/evidence/notice hash not approved"
+        }
+      ]
     }
   ],
   "compositions": [
