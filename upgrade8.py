@@ -33,7 +33,22 @@ def patch(root):
     s=companion.read_text()
     s,n=re.subn(r'if\(!prefs\.getBoolean\("onboarded_v7",false\)\)UI\.postDelayed\(\(\)->\{if\(active&&dialog==null\)catalog\(true\);\},1800\);','',s)
     if n!=1: raise ValueError("Legacy onboarding anchor changed")
+    s=once(s,"final Activity activity; final SharedPreferences prefs;","final Activity activity; final SharedPreferences prefs; MahawiExpressive expressive;")
+    s=once(s,"public void pause(){active=false;","public void pause(){if(expressive!=null)expressive.close();active=false;")
+    start=s.index("  void open(){")
+    end=block_end(s,s.index("{",start))
+    s=s[:start]+"  void open(){if(expressive==null)expressive=new MahawiExpressive(this);expressive.open();}"+s[end:]
     companion.write_text(s)
+    shutil.copy2(HERE/"patches/MahawiExpressive.java",companion.parent/"MahawiExpressive.java")
+    manifest=root/"androidApp/src/main/AndroidManifest.xml"
+    m=manifest.read_text()
+    if 'android.permission.RECORD_AUDIO' not in m:
+        m=once(m,'<uses-permission android:name="android.permission.INTERNET" />','<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />')
+    # SpeechRecognizer service visibility on Android 11+; keep the upstream queries element.
+    if 'android.speech.RecognitionService' not in m:
+        if '<queries>' in m: m=m.replace('<queries>','<queries><intent><action android:name="android.speech.RecognitionService" /></intent>',1)
+        else: m=m.replace('<application','<queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application',1)
+    manifest.write_text(m)
     # Do not relabel a third-party chart as ours. Remove the call from Home;
     # other original screen functions and legal attribution stay intact.
     testdir=root/"composeApp/src/commonTest/kotlin/com/maxrave/simpmusic/ui/screen/home"
@@ -42,8 +57,8 @@ def patch(root):
     # Version code increments without altering application id/signing.
     versions=root/"gradle/libs.versions.toml"
     v=versions.read_text()
-    v=once(v,'version-name = "2.8.0"','version-name = "8.0.0"')
-    v=once(v,'version-code = "65"','version-code = "66"')
+    v=once(v,'version-name = "2.8.0"','version-name = "8.3.0"')
+    v=once(v,'version-code = "65"','version-code = "67"')
     versions.write_text(v)
     for name in ("supabase","docs"):
         if (HERE/name).is_dir():shutil.copytree(HERE/name,root/("mahawiplay-"+name),dirs_exist_ok=True)
