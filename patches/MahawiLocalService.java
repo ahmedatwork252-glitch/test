@@ -123,7 +123,7 @@ public final class MahawiLocalService extends Service {
             if(studio) {
                 java.util.Map<String,String> headers=new java.util.HashMap<>();
                 headers.put("android-allow-cross-domain-redirect","0");
-                player.setDataSource(uri.toString(),headers);
+                player.setDataSource(this,uri,headers);
             } else try (android.content.res.AssetFileDescriptor fd=getContentResolver().openAssetFileDescriptor(uri,"r")) {
                 if(fd==null) throw new IllegalArgumentException();
                 player.setDataSource(fd);

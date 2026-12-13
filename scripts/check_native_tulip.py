@@ -30,3 +30,4 @@ assert (scraper/"YouTube.kt").read_text().count('check(false) { "Unavailable in 
 assert "MahawiStudio.valid(uri)" in service
 assert '"/api/catalog"' in (java/"MahawiStudio.java").read_text()
 assert "foojay-resolver" not in (root/"settings.gradle.kts").read_text()
+assert "player.setDataSource(this,uri,headers)" in service
