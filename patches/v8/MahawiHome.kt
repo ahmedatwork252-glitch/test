@@ -129,12 +129,12 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
             notice="Checking a linked playback source…"
             try {
                 val id=item.videoId.ifBlank{load("source_"+item.id).firstOrNull()?.videoId.orEmpty()}.ifBlank{MahawiCatalog.resolveVideo(item).orEmpty()}
-                if(id.isBlank()){notice="No verified playback link for "+item.title+". Try native Search.";return@launch}
+                if(id.isBlank()){selected=null;page="Songs";search=item.title+" "+item.artist;notice="No catalog-linked recording. Choose a matching provider result.";return@launch}
                 val resolved=item.copy(videoId=id);save("source_"+item.id,listOf(resolved))
                 recent=(listOf(resolved)+recent.filterNot{it.id==item.id}).take(80);save("recent",recent)
                 player.loadSharedMediaItem(id)
                 notice="Playback requested · availability depends on the music provider."
-            }catch(e:CancellationException){throw e}catch(e:Exception){notice="Could not check the playback source. Try native Search or saved audio."}
+            }catch(e:CancellationException){throw e}catch(e:Exception){if(item.videoId.isBlank()){selected=null;page="Songs";search=item.title+" "+item.artist};notice="Could not check the playback source. Try native Search or saved audio."}
         }
     }
     val picks=MahawiCatalog.rank(tracks,favorites.map{it.id}.toSet(),hidden,recent.map{it.id})
