@@ -32,6 +32,10 @@ import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import com.maxrave.domain.repository.SearchRepository
+import com.maxrave.domain.repository.SongRepository
+import com.maxrave.domain.repository.LocalPlaylistRepository
+import com.maxrave.domain.data.entities.SongEntity
+import com.maxrave.simpmusic.ui.navigation.destination.list.LocalPlaylistDestination
 import com.maxrave.domain.utils.Resource
 import org.koin.compose.koinInject
 
@@ -45,6 +49,13 @@ private val Secondary=Color(0xFFA3A3B0)
 internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     val store: DataStoreManager = koinInject()
     val searchProvider: SearchRepository = koinInject()
+    val songs: SongRepository = koinInject()
+    val playlists: LocalPlaylistRepository = koinInject()
+    val localPlaylists by remember(playlists){playlists.getAllLocalPlaylists()}.collectAsStateWithLifecycle(initialValue=emptyList())
+    val topLocal by remember(songs){songs.getMostPlayedSongs()}.collectAsStateWithLifecycle(initialValue=emptyList())
+    val likedLocal by remember(songs){songs.getLikedSongs()}.collectAsStateWithLifecycle(initialValue=emptyList())
+    val downloadedLocal by remember(songs){songs.getDownloadedSongs()}.collectAsStateWithLifecycle(initialValue=null)
+    var playlistTitle by remember{mutableStateOf("")}
     val scope=rememberCoroutineScope()
     var artists by remember { mutableStateOf(emptyList<CatalogItem>()) }
     var tracks by remember { mutableStateOf(emptyList<CatalogItem>()) }
@@ -155,7 +166,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
             }
             item {
                 LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    items(listOf("Home","Encyclopedia","Songs","Mahawi Chart","Saved")){tab->
+                    items(listOf("Home","Encyclopedia","Songs","Playlists","Mahawi Chart","Saved")){tab->
                         FilterChip(selected=page==tab,onClick={page=tab;selected=null;search="";notice=""},label={Text(tab)})
                     }
                 }
@@ -182,6 +193,21 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                 items(options.chunked(3)){group->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){group.forEach{a->Box(Modifier.weight(1f)){ArtistCard(a,favorites.any{it.id==a.id}){selected=a}}};repeat(3-group.size){Spacer(Modifier.weight(1f))}}}
                 if(searching)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                 item{TextButton(onClick={picking=true}){Text("Edit favorite artists")}}
+            } else if(page=="Playlists") {
+                item{Text("Your playlists",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                        OutlinedTextField(playlistTitle,{playlistTitle=it},Modifier.weight(1f),singleLine=true,label={Text("New playlist name")})
+                        TextButton(enabled=playlistTitle.isNotBlank(),onClick={player.createLocalPlaylist(playlistTitle.trim());playlistTitle=""}){Text("Create")}
+                    }
+                }
+                items(localPlaylists,key={it.id}){p->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.surface).clickable{navController.navigate(LocalPlaylistDestination(p.id))}.padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+                        if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.size(54.dp).clip(RoundedCornerShape(8.dp)),contentScale=ContentScale.Crop)
+                        else Box(Modifier.size(54.dp).background(colors.surfaceVariant,RoundedCornerShape(8.dp)),contentAlignment=Alignment.Center){Text("♪",color=Pink)}
+                        Spacer(Modifier.width(14.dp));Text(p.title,modifier=Modifier.weight(1f));Text("›",color=colors.onSurfaceVariant)
+                    }
+                }
+                if(localPlaylists.isEmpty())item{Text("Create your first playlist, then add songs using the existing player or library controls.")}
             } else if(page=="Songs") {
                 item{OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("Search songs")})}
                 items(songMatches,key={it.key}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}
@@ -200,7 +226,22 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                     FilledTonalButton(onClick={page="Songs"},modifier=Modifier.weight(1f)){Text("Search music")}
                     FilledTonalButton(onClick={navController.navigate(ListenTogetherDestination)},modifier=Modifier.weight(1f)){Text("Mahawi Jam")}
                 }}
-                if(recent.isNotEmpty()){item{Text("Jump back in",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)};items(recent.take(4),key={"recent:"+it.id}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}}
+                if(recent.isNotEmpty()){item{Text("Recently requested",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)};items(recent.take(4),key={"recent:"+it.id}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}}
+                if(localPlaylists.isNotEmpty())item{
+                    Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
+                        Text("Your playlists",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                        LazyRow(horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                            items(localPlaylists.take(12),key={it.id}){p->
+                                Column(Modifier.width(136.dp).clip(RoundedCornerShape(12.dp)).clickable{navController.navigate(LocalPlaylistDestination(p.id))},verticalArrangement=Arrangement.spacedBy(6.dp)){
+                                    Box(Modifier.size(136.dp).background(colors.surfaceVariant,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){if(!p.thumbnail.isNullOrBlank())AsyncImage(p.thumbnail,p.title,Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.headlineLarge)}
+                                    Text(p.title,maxLines=2,overflow=TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
+                val local=(topLocal+likedLocal+downloadedLocal.orEmpty()).distinctBy{it.videoId}.take(6)
+                if(local.isNotEmpty()){item{Text("From your library",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)};items(local,key={"local:"+it.videoId}){s->val t=CatalogItem("local:"+s.videoId,s.title,s.artistName.orEmpty().joinToString(", "),videoId=s.videoId,image=s.thumbnails.orEmpty());TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}}
                 if(favorites.isNotEmpty())item{ArtistShelf("Your favorite artists",favorites){selected=it}}
                 if(picks.isNotEmpty()){item{Text("Made for you",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold);Text("Based on favorite artists and catalog popularity",color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)};items(picks.take(8),key={"mix:"+it.id}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}}
                 if(artists.isNotEmpty())item{ArtistShelf("Popular artists",artists){selected=it}}
