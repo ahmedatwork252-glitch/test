@@ -6,6 +6,8 @@ try{
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem("mp8:onboarded","true"));
  await page.goto("http://127.0.0.1:8080/",{waitUntil:"domcontentloaded"});
+ await page.getByRole("heading",{name:"Listen to what moves you."}).waitFor();
+ await page.getByRole("textbox",{name:"Search music from home"}).waitFor();
  await page.getByRole("button",{name:"Your library"}).click();
  // Real generated WAV fixture, used only by this test; never published as catalog content.
  const rate=8000,samples=rate*2,wav=Buffer.alloc(44+samples*2);
@@ -15,6 +17,15 @@ try{
  await page.getByText("QA audio fixture",{exact:true}).first().waitFor();
  await page.getByText("QA audio fixture",{exact:true}).first().click();
  await page.waitForFunction(()=>document.querySelector("#audio").currentTime>0.1);
+ await page.locator("#now").click();
+ await page.locator("#details.immersive").waitFor();
+ await page.locator("#detailPlay").click();
+ await page.waitForFunction(()=>document.querySelector("#audio").paused);
+ await page.locator("#detailPlay").click();
+ await page.waitForFunction(()=>!document.querySelector("#audio").paused);
+ await page.locator("#detailLike").click();
+ assert.equal(await page.locator("#detailLike").textContent(),"♥ Saved");
+ await page.locator("#closeDetails").click();
  await page.locator("#lrc").setInputFiles({name:"test.lrc",mimeType:"text/plain",buffer:Buffer.from("[00:00.00]Test line\n[00:01.00]اختبار")});
  await page.locator("#lyrics").getByText("اختبار").waitFor();
  await page.getByRole("button",{name:"New playlist"}).click();
@@ -28,9 +39,15 @@ try{
  await page.setViewportSize({width:390,height:844});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile layout overflows");
  await page.locator("#mahawi").click();
+ await page.getByRole("heading",{name:"How are you really feeling today?"}).waitFor();
+ await page.locator("#moodChoices").getByRole("button",{name:"Relaxed"}).waitFor();
  await page.getByPlaceholder("Try: play chill music").fill("pause");
  await page.getByRole("button",{name:"Send",exact:true}).click();
  await page.getByText("Playback paused.",{exact:true}).waitFor();
+ await page.locator("#chatClose").click();
+ await page.getByRole("button",{name:"Home",exact:true}).click();
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile home overflows");
+ await page.screenshot({path:"/tmp/mahawi-mobile.png",fullPage:true});
  assert.deepEqual(errors,[]);
  console.log("Browser local audio, LRC, playlist persistence, mobile layout and assistant control passed.");
 }finally{await b.close()}
