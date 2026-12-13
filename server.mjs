@@ -1,3 +1,4 @@
+import {snapshots,insights} from './archive.mjs'
 import {roomRequest,activeRoom} from './rooms.mjs'
 // MahawiPlay single-process origin. No reverse proxy headers are trusted.
 import http from 'node:http'
@@ -14,10 +15,15 @@ const dir='.mahawi/'
 fs.mkdirSync(dir,{recursive:true,mode:0o700})
 const file=dir+'catalog.json'
 let catalog=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{songs:[],featured:[]}
+const archive=snapshots(dir),stats=insights(dir)
+archive.capture(catalog)
+setInterval(()=>archive.capture(catalog),3600000).unref()
 function save(next){
+ archive.capture(catalog)
  fs.writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600})
  fs.renameSync(file+'.tmp',file)
  catalog=next
+ archive.capture(catalog)
 }
 const token=(n=32)=>randomBytes(n).toString('hex')
 const hash=s=>createHash('sha256').update(s).digest()
@@ -85,7 +91,8 @@ async function handle(req,res){
  const session=sessions.get(sid)
  const owner=!!session&&session.until>Date.now()
  if(req.method==='GET'||req.method==='HEAD'){
-  if(path==='/api/catalog')return json({...catalog,owner,room:owner?activeRoom()?.code:null})
+  if(path==='/api/catalog')return json({...catalog,owner,room:owner?activeRoom()?.code:null,
+    insights:owner?stats.report():null,backup:owner?archive.status():null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id)
   const download=catalog.songs.find(t=>path==='/offline/'+t.id&&t.offline)
   if(download)return stream(req,res,dir+download.id,download.type)
@@ -100,7 +107,7 @@ async function handle(req,res){
  const upload=path==='/api/upload'
  if(upload){check(owner,403);limit('uploads',12)}
  let data={}
- if(!upload){try{data=JSON.parse(await body(req))}catch(e){check(false,e.status||400)}check(data&&typeof data==='object')}
+ if(!upload){try{data=JSON.parse(await body(req,owner&&path==='/api/art'?110000:16384))}catch(e){check(false,e.status||400)}check(data&&typeof data==='object')}
  if(path==='/api/login'){
   limit('all-login',60)
   limit('login'+ip,6)
@@ -108,6 +115,11 @@ async function handle(req,res){
   const key=token()
   sessions.set(key,{until:Date.now()+28800000})
   res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(secure?'; Secure':''))
+  return json(true)
+ }
+ if(path==='/api/listening'){
+  check(typeof data.device==='string'&&/^[a-f0-9-]{36}$/.test(data.device)&&catalog.songs.some(t=>t.key===data.key))
+  stats.count(hash(data.device).toString('hex'),data.key,data.play===true)
   return json(true)
  }
  if(path==='/api/youtube'){
@@ -148,17 +160,36 @@ async function handle(req,res){
   check(catalog.songs.reduce((n,t)=>n+t.size,b.length)<=1024**3,413)
   fs.writeFileSync(dir+id,b,{flag:'wx',mode:0o600})
   save({...catalog,songs:[{...meta,id,key:'upload:'+id,source:'upload',size:b.length,type},...catalog.songs]})
+ }else if(path==='/api/banner'){
+  save({...catalog,banner:data.text?clean(data.text):''})
+ }else if(path==='/api/artist'){
+  const name=clean(data.name),previous=clean(data.previous)
+  check(songs.some(t=>t.artist===previous),404)
+  save({...catalog,songs:songs.map(t=>t.artist===previous?{...t,artist:name}:t)})
+ }else if(path==='/api/art'){
+  const song=songs.find(t=>t.id===data.id)
+  check(song,404)
+  const art=data.art
+  check(typeof art==='string'&&art.length<=100000)
+  if(art){
+   check(/^data:image\/webp;base64,[a-zA-Z0-9+/=]+$/.test(art))
+   const b=Buffer.from(art.split(',')[1],'base64')
+   check(b.toString('latin1',0,4)==='RIFF'&&b.toString('latin1',8,12)==='WEBP'&&b.readUInt32LE(4)+8===b.length,415)
+  }
+  const next=songs.map(t=>t===song||(data.album===true&&song.album&&song.artist===t.artist&&song.album===t.album)?{...t,art}:t)
+  check(next.reduce((sum,t)=>sum+(t.art?.length||0),0)<=8000000,413)
+  save({...catalog,songs:next})
  }else if(path==='/api/feature'){
   const name=clean(data.name)
   check(Array.isArray(data.keys)&&data.keys.every(k=>songs.some(t=>t.key===k)))
   const others=featured.filter(p=>p.name!==name)
-  save({songs,featured:data.keys.length?[{name,keys:[...new Set(data.keys)]},...others]:others})
+  save({...catalog,songs,featured:data.keys.length?[{name,keys:[...new Set(data.keys)]},...others]:others})
  }else{
   const t=songs.find(t=>t.id===data.id)
   check(t,404)
-  if(path==='/api/edit')save({featured,songs:songs.map(x=>x===t?{...t,...tags(data)}:x)})
+  if(path==='/api/edit')save({...catalog,featured,songs:songs.map(x=>x===t?{...t,...tags(data)}:x)})
   else if(path==='/api/delete'){
-   save({songs:songs.filter(x=>x!==t),featured:featured.map(p=>({...p,keys:p.keys.filter(k=>k!==t.key)})).filter(p=>p.keys.length)})
+   save({...catalog,songs:songs.filter(x=>x!==t),featured:featured.map(p=>({...p,keys:p.keys.filter(k=>k!==t.key)})).filter(p=>p.keys.length)})
    fs.unlinkSync(dir+t.id)
   }else check(false,404)
  }

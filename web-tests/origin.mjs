@@ -1,6 +1,6 @@
 import {spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,rmSync,readdirSync,statSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
@@ -22,7 +22,7 @@ try{
  await once(server.stdout,'data')
  await post('login',{password},false,403,{origin:'https://example.org'})
  await post('login',{password})
- for(const route of ['upload','delete','edit','feature','room/create','room/control','room/end'])await post(route,{},false,403)
+ for(const route of ['upload','delete','edit','feature','artist','banner','art','room/create','room/control','room/end'])await post(route,{},false,403)
  const meta={title:'Dawn',artist:'Test',license:'Test only'}
  const tags={'x-tags':encodeURIComponent(JSON.stringify(meta))}
  await post('upload',Buffer.alloc(60),true,415,tags)
@@ -38,6 +38,20 @@ try{
  await post('youtube',{query:'test'},false,503)
  await post('edit',{...meta,id,offline:true,genre:'ambient'},true)
  assert.equal((await fetch(origin+'/offline/'+id)).status,200)
+ await post('banner',{text:'Studio news'},true)
+ await post('art',{id,art:'data:image/webp;base64,AAAA'},true,415)
+ await post('artist',{previous:'Test',name:'Dusk'},true)
+ const device=randomUUID()
+ await post('listening',{device,key,play:true})
+ await post('listening',{device,key,play:true})
+ const publicView=await (await fetch(origin+'/api/catalog')).json()
+ assert.equal(publicView.insights,null)
+ assert.equal(publicView.songs[0].artist,'Dusk')
+ const admin=await (await fetch(origin+'/api/catalog',{headers:{cookie}})).json()
+ assert.equal(admin.insights.plays[key],1)
+ assert.equal(admin.insights.listeners,1)
+ assert.equal(admin.insights.live,1)
+ assert.equal(admin.backup.dates.length,1)
  await post('feature',{name:'Rain',keys:[key]},true)
  const {code}=await post('room/create',{},true)
  await post('room/join',{name:'A',code:'wrong'},false,403)
@@ -60,6 +74,9 @@ try{
  await post('room/end',{code},true)
  await post('room/poll',{member},false,410)
  await post('delete',{id},true)
+ const backup=cwd+'/.mahawi/recovery/'+admin.backup.dates[0]
+ assert.equal(statSync(backup+'/'+id).size,wav.length)
+ assert.equal((await (await fetch(origin+'/api/catalog')).json()).banner,'Studio news')
  await post('logout',{},true)
  await post('room/create',{},true,403)
  console.log('Origin, roles, uploads, range, edits, features, room and logout checks passed')
