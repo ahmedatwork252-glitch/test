@@ -1,0 +1,13 @@
+{
+  "name": "mahawiplay-web-build",
+  "version": "9.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "music-metadata": "12.3.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.56.1"
+  }
+}
