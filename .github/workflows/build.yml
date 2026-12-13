@@ -133,7 +133,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Block unreviewed Windows distribution
-        run: python scripts/license_audit.py release --target proprietary
+        run: |
+          echo 'Windows distribution is blocked until its separate dependency, tool and GPL source review is complete.'
+          exit 1
       - name: Fetch pinned upstream and apply patches
         shell: bash
         run: |
