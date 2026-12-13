@@ -9,6 +9,9 @@ on:
       - 'scripts/fetch-floral-v6.py'
       - 'scripts/bundle-metadata-v8.mjs'
       - '.github/workflows/web.yml'
+      - 'licensing/**'
+      - 'scripts/license_audit.py'
+      - 'THIRD_PARTY_NOTICES.txt'
 permissions:
   contents: read
 concurrency:
@@ -47,6 +50,14 @@ jobs:
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1 music-metadata@12.3.5 esbuild@0.25.12
           npx playwright install --with-deps chromium
+      - name: Collect installed dependency license evidence
+        run: |
+          python3 scripts/license_audit.py npm --out license-evidence/web
+          python3 -m unittest discover -s scripts -p test_license_audit.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dependency-license-evidence
+          path: license-evidence/web/
       - name: Bundle local metadata reader
         run: node scripts/bundle-metadata-v8.mjs
       - name: Prepare licensed floral photographs
@@ -82,6 +93,13 @@ jobs:
             /tmp/mahawi-performance.json
             /tmp/mahawi-v9-*.png
           if-no-files-found: ignore
+      - name: Enforce license and distribution approval before publishing
+        run: |
+          python3 scripts/license_audit.py npm --out license-evidence/web --enforce
+          python3 scripts/license_audit.py release --target webPreview
+          cp COPYING web/COPYING
+          cp license-evidence/web/THIRD_PARTY_NOTICES.txt web/THIRD_PARTY_NOTICES.txt
+          cp DEPENDENCY_LICENSE_REPORT.md COST_AND_CREDENTIAL_REPORT.md SOFTWARE_BILL_OF_MATERIALS.json web/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
