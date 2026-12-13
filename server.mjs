@@ -87,6 +87,8 @@ async function handle(req,res){
  if(req.method==='GET'||req.method==='HEAD'){
   if(path==='/api/catalog')return json({...catalog,owner,room:owner?activeRoom()?.code:null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id)
+  const download=catalog.songs.find(t=>path==='/offline/'+t.id&&t.offline)
+  if(download)return stream(req,res,dir+download.id,download.type)
   if(song)return stream(req,res,dir+song.id,song.type)
   const name=path==='/'?'index.html':path.slice(1)
   const type=({html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',jpg:'image/jpeg',json:'application/json',txt:'text/plain'})[name.split('.').pop()]
@@ -106,6 +108,17 @@ async function handle(req,res){
   sessions.set(key,{until:Date.now()+28800000})
   res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(secure?'; Secure':''))
   return json(true)
+ }
+ if(path==='/api/youtube'){
+  check(env.YOUTUBE_API_KEY,503)
+  limit('video'+ip,5);limit('video-global',15)
+  const query=new URLSearchParams({q:clean(data.query),type:'video',videoEmbeddable:'true',videoSyndicated:'true',part:'snippet',maxResults:'8'})
+  const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+query,{
+   headers:{'X-Goog-Api-Key':env.YOUTUBE_API_KEY},redirect:'error',signal:AbortSignal.timeout(7000)
+  })
+  check(response.ok,502)
+  const {items}=await response.json()
+  return json(items.filter(i=>/^[a-zA-Z0-9_-]{11}$/.test(i.id.videoId)).map(i=>({id:i.id.videoId,title:i.snippet.title,artist:i.snippet.channelTitle})))
  }
  if(path.startsWith('/api/room/'))return json(roomRequest(path.slice(10),data,owner,catalog.songs,check))
  check(owner,403)
