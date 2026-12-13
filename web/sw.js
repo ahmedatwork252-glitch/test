@@ -1,4 +1,4 @@
-const CACHE="mahawiplay-shell-v9.1";
+const CACHE="mahawiplay-shell-v9.2-icons";
 const ASSETS=["./","./index.html","./style.css","./design-v9.css","./figma-layout.css","./app.js","./cloud.js","./cloud-config.js","./companion.js","./recognition.js","./lyrics.js","./floral.svg","./catalog-v4.js","./provider-v6.js","./room-v6.js","./fingerprint-v7.js","./fingerprint-worker.js","./local-recognition.js","./open-audio-v7.js","./lyrics-ui-v8.js","./local-search-v8.js","./local-tags-v8.js"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(ASSETS);await Promise.allSettled(["./floral-photos.css","./floral-credits.json","./floral-tulip.jpg","./floral-rose.jpg","./vendor/music-metadata.js","./vendor/THIRD-PARTY.txt"].map(x=>c.add(x)))}).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("mahawiplay-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

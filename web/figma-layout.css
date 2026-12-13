@@ -123,3 +123,46 @@
  #lyricsCard{margin-top:18px}
 }
 @media(max-width:359px){.side.open,.side.immersive{padding-inline:16px}.searchform:has(#liveSearch) button{padding:6px}.browse-tile{padding:12px}.detail-actions button{font-size:10px}}
+
+/* Editorial discovery and persistent player */
+.iconCard{display:grid;justify-items:center;align-content:start;gap:12px;padding:10px;min-width:0;background:none;border:0;border-radius:10px;white-space:normal;color:white;transition:background .18s}
+.iconCard:hover,.iconCard:focus-visible{background:#ffffff10}
+.iconPhoto{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(150deg,hsl(var(--tone) 44% 47%),hsl(var(--tone) 42% 16%));font-size:clamp(24px,3vw,48px);font-weight:800;letter-spacing:-.05em;box-shadow:0 6px 16px #0003}
+.iconPhoto img{width:100%;height:100%;object-fit:cover;object-position:center 28%;grid-area:1/1}
+.iconCard strong{font-size:14px;line-height:1.32;text-align:center}
+.iconsRail .rail,.iconsAll .rail{display:grid;gap:4px;grid-auto-flow:column;grid-auto-columns:clamp(124px,12vw,184px);overflow:auto;scroll-snap-type:x proximity}
+.iconsAll .rail{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.iconsRail .iconCard{scroll-snap-align:start;width:100%}
+#details.open{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#details .side-title{display:flex;align-items:center;gap:10px}
+#details .player-visual{width:100%;margin:20px auto}
+#details .big-art,#details .big-art .cover{width:100%;aspect-ratio:1;height:auto;border-radius:9px;overflow:hidden}
+#details .big-art{box-shadow:0 12px 34px #0005;margin:0}
+#details .big-art .cover img{width:100%;height:100%;object-fit:cover}
+#details .detail-controls{display:flex;align-items:center;justify-content:space-between}
+#details .detail-controls button{padding:0;display:grid;place-items:center;min-width:42px;min-height:44px}
+#details #detailPlay,.player #play{color:#090909;background:#fff;border-radius:50%;box-shadow:none}
+#details #detailPlay:hover,.player #play:hover{transform:scale(1.05)}
+#details #trackName{line-height:1.18;letter-spacing:-.035em;margin:0}
+#details #trackArtist{color:#ffffffbf;margin:5px 0 0}
+#details .detail-actions{flex-wrap:wrap}
+#details .detail-actions button{min-height:40px;padding:4px 6px}
+#details #lyricsCard{background:var(--player-top,#68354d);border-radius:12px;padding:16px;margin-top:22px}
+#details #lyrics{font-size:20px;line-height:1.48;font-weight:750}
+@media(min-width:1150px){
+ .shell:has(#details.open){grid-template-columns:220px minmax(0,1fr) clamp(320px,26vw,410px);gap:8px;background:#000}
+ .shell #details.side.open{display:block;position:relative;inset:auto;width:auto;height:calc(100dvh - 99px);margin-top:8px;padding:16px;border-radius:10px;background:linear-gradient(180deg,var(--player-base,#282028),#121212 62%)}
+ .shell:has(#details.open) main{padding-inline:22px;border-radius:10px;margin-top:8px}
+ #details #detailPlay{width:50px;height:50px}
+ #details #trackName{font-size:23px}
+ #details .detail-actions button{font-size:12px}
+}
+@media(max-width:700px){
+ #details.open .player-visual{max-width:min(100%,43dvh,410px);margin:clamp(14px,4vh,48px) auto}
+ .iconsRail .rail{grid-auto-columns:122px}
+ .iconCard{padding:6px;gap:9px}
+ .iconCard strong{font-size:13px}
+ #details.open{padding-inline:clamp(16px,6vw,32px)}
+ #details .detail-actions button{font-size:11px}
+}
+.iconPhoto{position:relative}.iconPhoto img{position:absolute;inset:0}.iconPhoto span{grid-area:1/1}
