@@ -1,6 +1,14 @@
 name: Build MahawiPlay 7 targeted preview
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'apply_patch.py'
+      - 'upgrade7.py'
+      - 'test_upgrade7.py'
+      - 'patches/**'
 permissions:
   contents: read
 jobs:
