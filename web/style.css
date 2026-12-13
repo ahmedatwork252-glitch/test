@@ -199,3 +199,46 @@ button{transition:background .18s,color .18s,transform .12s}button:active:not(:d
 #chat .petal-field{display:none}.just-us{background:radial-gradient(ellipse at top,#ac245822,transparent 70%)}.room-actions{display:flex;flex-direction:column;gap:9px}.room-messages{max-height:180px;overflow:auto;color:#dfd4da;font-size:13px}.room-messages p{overflow-wrap:anywhere}
 
 .word-timed.current-line .timed-word.rtl-word{background-image:linear-gradient(270deg,#fff 0 var(--sung,0%),#ffffff4d var(--sung,0%) 100%)}
+
+/* V8 immersive lyrics: artwork-driven tonal color, no blur or lyric cards. */
+#fullLyrics{--lyric-bg:#2b1625;--lyric-bg-top:#43283d;position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;gap:0;background-color:var(--lyric-bg);background-image:none;color:white;overflow:hidden;transition:background-color .65s ease;isolation:isolate}
+#fullLyrics[open]{display:flex}
+#fullLyrics::before{background:none;filter:none;opacity:1;inset:0 0 auto;height:36%;background:linear-gradient(to bottom,var(--lyric-bg-top),transparent);pointer-events:none}
+#fullLyrics .lyric-v8-head,#fullLyrics .lyric-v8-footer,#fullLyricsOptions,#fullLyricsKind{width:min(100%,980px);margin:0 auto;flex:none;padding-inline:clamp(22px,5vw,64px)}
+.lyric-v8-head{display:flex;gap:14px;align-items:center;padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:16px;touch-action:pan-x}
+.lyric-v8-head button{flex:none;width:42px;height:42px;padding:9px;display:grid;place-items:center;font-weight:700}
+.lyric-v8-head button svg,.lyric-transport button svg{width:24px;height:24px}
+#fullLyricsArt{flex:none;width:46px;height:46px;border-radius:7px;overflow:hidden}
+#fullLyricsArt .cover{height:100%;border-radius:7px;background:#ffffff14}
+.lyric-track-meta{flex:1;min-width:0}
+#fullLyricsTitle{font-size:15px;letter-spacing:0;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fullLyricsArtist{font-size:12px;opacity:.7;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#fullLyricsOptions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:4px;padding-bottom:12px;font-size:12px}
+#fullLyricsOptions[hidden],#fullLyrics #lyricReturn[hidden]{display:none}
+#fullLyricsOptions label{display:flex;align-items:center;gap:8px;color:#ffffffc4}
+#fullLyricsOptions input[type=number]{width:92px;padding:6px 8px;background:#ffffff0c;color:white;border-color:#ffffff30}
+#fullLyricsOptions button{font-size:12px;padding:7px 10px;background:#ffffff13}
+#fullLyricsKind{font-size:11px;font-weight:550;letter-spacing:.05em;color:#ffffff9c;padding-bottom:8px}
+#fullLyricsLines{width:min(100%,980px);margin:0 auto;flex:1;min-height:0;overflow:auto;padding:clamp(16px,3vh,40px) clamp(22px,5vw,64px) 0;scrollbar-width:thin;scrollbar-color:#ffffff22 transparent;overscroll-behavior:contain;mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 93%,transparent)}
+#fullLyricsLines::after{content:"";display:block;height:38%}
+#fullLyricsLines .line,#fullLyricsLines .plain-lyric-text{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:clamp(28px,calc(var(--lyric-font,18px)*2.6),58px);font-weight:780;line-height:1.23;letter-spacing:-.035em;white-space:normal;overflow-wrap:anywhere;padding:16px 0;margin:0;width:100%;text-align:start;border:0;border-radius:0;background:none;box-shadow:none;color:#ffffff4d;transition:color .18s}
+#fullLyricsLines .line[dir=rtl]{text-align:right}
+#fullLyricsLines .line.current-line:not(.word-timed){color:#fff}
+#fullLyricsLines .line.past-line{color:#ffffff59}
+#fullLyricsLines .plain-lyric-text{white-space:pre-wrap;color:#ffffffda;font-weight:650}
+#fullLyricsLines .word-timed.current-line{color:#ffffff4d}
+#fullLyricsLines .word-timed.past-line{color:#ffffff59}
+#fullLyricsLines .line:hover,#fullLyricsLines .line:active{background:transparent;transform:none}
+.timed-word{display:inline;padding:0!important;border-radius:0!important;font:inherit;letter-spacing:inherit;line-height:inherit;white-space:pre-wrap;color:inherit;background:none;vertical-align:baseline;transition:none}
+.timed-word:hover,.timed-word:active{background-color:transparent;transform:none!important}
+.word-timed.current-line .timed-word{color:transparent;background-image:linear-gradient(90deg,#fff 0 var(--sung,0%),#ffffff4d var(--sung,0%) 100%);background-clip:text;-webkit-background-clip:text}
+.word-timed.current-line .timed-word.rtl-word{background-image:linear-gradient(270deg,#fff 0 var(--sung,0%),#ffffff4d var(--sung,0%) 100%)}
+#fullLyrics #lyricReturn{position:absolute;bottom:calc(132px + env(safe-area-inset-bottom));z-index:3;left:50%;transform:translateX(-50%);border-radius:999px;background:#fff;color:#1a141a;font-weight:650;box-shadow:0 2px 8px #0002;white-space:nowrap}
+.lyric-v8-footer{padding-top:12px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#fullLyricsSeek{display:block;width:100%;margin:0;accent-color:white;height:16px}
+.lyric-time{display:flex;justify-content:space-between;font-size:11px;color:#ffffffa8;font-variant-numeric:tabular-nums}
+.lyric-transport{display:flex;justify-content:center;align-items:center;gap:28px;margin-top:5px}
+.lyric-transport button{width:44px;height:44px;display:grid;place-items:center}
+#fullLyricsPlay{border-radius:50%;width:52px;height:52px;background:white;color:#161116;font-size:22px;font-weight:800;padding:0}
+@media(max-width:700px){#fullLyricsLines .line,#fullLyricsLines .plain-lyric-text{font-size:clamp(26px,calc(var(--lyric-font,18px)*1.8),42px);line-height:1.27;letter-spacing:-.025em;padding:14px 0}.lyric-v8-head{gap:10px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:8px}.lyric-v8-head button{width:34px;height:38px;padding:5px}#fullLyricsArt{width:38px;height:38px}#fullLyricsOptions{gap:8px}#fullLyricsOptions label{font-size:11px}.lyric-v8-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.lyric-transport{gap:24px}}
+@media(prefers-reduced-motion:reduce){#fullLyrics,#fullLyricsLines .line{transition:none}}
