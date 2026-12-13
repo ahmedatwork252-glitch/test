@@ -38,10 +38,19 @@ try{
  await page.getByPlaceholder("Playlist name").fill("QA playlist");
  await page.getByRole("button",{name:"Create",exact:true}).click();
  await page.getByText("QA playlist",{exact:true}).waitFor();
+ await page.evaluate(()=>{const a=document.querySelector("#audio");a.pause();a.currentTime=3;document.querySelector("#volume").value=".45";document.querySelector("#volume").dispatchEvent(new Event("input"));});
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem("mp8:playback")||"{}").position>=2.9);
  await page.reload({waitUntil:"domcontentloaded"});
+ await page.waitForFunction(()=>document.querySelector("#audio").readyState>=1&&Math.abs(document.querySelector("#audio").currentTime-3)<.4);
+ assert(await page.evaluate(()=>document.querySelector("#audio").paused),"Restoration must not autoplay");
+ assert(await page.evaluate(()=>Math.abs(document.querySelector("#audio").volume-.45)<.02),"Volume not restored");
+ await page.locator("#lyrics").getByText("اختبار").waitFor();
  await page.getByRole("button",{name:"Your library"}).click();
  await page.getByText("QA audio fixture",{exact:true}).first().waitFor();
  await page.getByText("QA playlist",{exact:true}).waitFor();
+ await page.getByPlaceholder("Search your library").fill("QA audio fixture");
+ await page.getByText("QA audio fixture",{exact:true}).first().waitFor();
+ await page.getByPlaceholder("Search your library").fill("");
  await page.setViewportSize({width:390,height:844});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile layout overflows");
  await page.getByRole("button",{name:"Mahawi AI",exact:true}).click();
@@ -58,6 +67,7 @@ try{
  await page.getByRole("textbox",{name:"Ask Mahawi"}).fill("I am feeling sad today");
  await page.getByRole("button",{name:"Send",exact:true}).click();
  await page.getByText("Online conversation is not configured.",{exact:false}).waitFor();
+ await page.screenshot({path:"/tmp/mahawi-companion.png",fullPage:true});
  await page.locator("#findSong").click();
  await page.locator("#recognitionStart").click();
  await page.waitForFunction(()=>document.querySelector("#recognitionStatus").textContent.includes("No microphone was activated."));
@@ -66,6 +76,8 @@ try{
  await page.getByRole("button",{name:"Home",exact:true}).click();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),"Mobile home overflows");
  await page.screenshot({path:"/tmp/mahawi-mobile.png",fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+ await page.screenshot({path:"/tmp/mahawi-desktop.png",fullPage:true});
  assert.deepEqual(errors,[]);
  console.log("Browser local audio, LRC, playlist persistence, mobile layout and assistant control passed.");
 }finally{await b.close()}
