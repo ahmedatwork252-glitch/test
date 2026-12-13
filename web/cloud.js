@@ -16,7 +16,11 @@ export const askAI=(message,history,favoriteArtists,playback)=>request("/functio
 export const getRoom=async id=>(await request("/rest/v1/listening_rooms?id=eq."+encodeURIComponent(id)+"&select=*"))?.[0]||null;
 export const getParticipants=async id=>request("/rest/v1/room_participants?room_id=eq."+encodeURIComponent(id)+"&select=user_id");
 export const sourceForTrack=async id=>(await request("/rest/v1/track_sources?provider=eq.audius&capability=eq.full&track_id=eq."+encodeURIComponent(id)+"&select=provider_id"))?.[0]?.provider_id||null;
-export const cloudTrack=async id=>(await request("/rest/v1/track_sources?provider=eq.audius&capability=eq.full&provider_id=eq."+encodeURIComponent(id)+"&select=track_id"))?.[0]?.track_id||null;
+export const cloudTrack=async (id,provider="audius")=>["audius","commons"].includes(provider)?(await request("/rest/v1/track_sources?provider=eq."+provider+"&capability=eq.full&rights_basis=in.(public_license,provider_entitlement)&provider_id=eq."+encodeURIComponent(id)+"&select=track_id"))?.[0]?.track_id||null:null;
+export const sharedSources=id=>request("/rest/v1/track_sources?provider=in.(audius,commons)&capability=eq.full&rights_basis=in.(public_license,provider_entitlement)&track_id=eq."+encodeURIComponent(id)+"&select=provider,provider_id");
+export const getQueue=id=>request("/rest/v1/shared_queues?room_id=eq."+encodeURIComponent(id)+"&select=position,track_id,tracks(title)&order=position.asc");
+export const getRoomFavorites=id=>request("/rest/v1/room_favorites?room_id=eq."+encodeURIComponent(id)+"&select=track_id,user_id,tracks(title)&order=created_at.desc");
+export const saveRoomFavorite=(room_id,track_id)=>request("/rest/v1/room_favorites",{method:"POST",body:{room_id,track_id,user_id:user()?.id}});
 
 export async function identifyAudio(blob,signal){
  if(!configured||!user())throw Error("Song recognition requires a configured service and signed-in account.");
