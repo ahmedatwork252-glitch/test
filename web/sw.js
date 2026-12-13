@@ -1,4 +1,4 @@
-const CACHE="mahawiplay-shell-v4.0";
+const CACHE="mahawiplay-shell-v4.1";
 const ASSETS=["./","./index.html","./style.css","./app.js","./cloud.js","./cloud-config.js","./companion.js","./recognition.js","./lyrics.js","./floral.svg","./catalog-v4.js"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("mahawiplay-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
