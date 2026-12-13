@@ -17,3 +17,11 @@ export const getRoom=async id=>(await request("/rest/v1/listening_rooms?id=eq."+
 export const getParticipants=async id=>request("/rest/v1/room_participants?room_id=eq."+encodeURIComponent(id)+"&select=user_id");
 export const sourceForTrack=async id=>(await request("/rest/v1/track_sources?provider=eq.audius&capability=eq.full&track_id=eq."+encodeURIComponent(id)+"&select=provider_id"))?.[0]?.provider_id||null;
 export const cloudTrack=async id=>(await request("/rest/v1/track_sources?provider=eq.audius&capability=eq.full&provider_id=eq."+encodeURIComponent(id)+"&select=track_id"))?.[0]?.track_id||null;
+
+export async function identifyAudio(blob,signal){
+ if(!configured||!user())throw Error("Song recognition requires a configured service and signed-in account.");
+ if(session.expires_at&&session.expires_at<Date.now()/1000+60)await refresh();
+ const form=new FormData();const ext=blob.type.includes("mp4")?"m4a":blob.type.includes("ogg")?"ogg":blob.type.includes("wav")?"wav":"webm";form.append("file",blob,"sample."+ext);
+ const res=await fetch(url+"/functions/v1/mahawi-recognize",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+session.access_token},body:form,signal:signal||AbortSignal.timeout(35000)});
+ const data=await res.json();if(!res.ok)throw Error(data.error||"Recognition failed");return data.result;
+}
