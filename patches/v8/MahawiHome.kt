@@ -30,6 +30,8 @@ import com.maxrave.simpmusic.ui.navigation.destination.library.LibraryDynamicPla
 import com.maxrave.simpmusic.ui.screen.library.LibraryDynamicPlaylistType
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
+import com.maxrave.domain.repository.SearchRepository
+import com.maxrave.domain.utils.Resource
 import org.koin.compose.koinInject
 
 private val Pink=Color(0xFFFF4D94)
@@ -41,6 +43,7 @@ private val Secondary=Color(0xFFA3A3B0)
 @Composable
 internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     val store: DataStoreManager = koinInject()
+    val searchProvider: SearchRepository = koinInject()
     val scope=rememberCoroutineScope()
     var artists by remember { mutableStateOf(emptyList<CatalogItem>()) }
     var tracks by remember { mutableStateOf(emptyList<CatalogItem>()) }
@@ -53,6 +56,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
     var discography by remember { mutableStateOf(emptyList<CatalogItem>()) }
     var search by remember { mutableStateOf("") }
     var matches by remember { mutableStateOf(emptyList<CatalogItem>()) }
+    var songMatches by remember { mutableStateOf(emptyList<CatalogItem>()) }
     var searching by remember { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(true) }
@@ -84,7 +88,20 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
         };busy=false
     }
     LaunchedEffect(search,page,picking) {
-        if(search.trim().length<2){matches=emptyList();searching=false;return@LaunchedEffect}
+        if(search.trim().length<2){matches=emptyList();songMatches=emptyList();searching=false;return@LaunchedEffect}
+        if(page=="Songs"&&!picking){
+            searching=true;delay(450)
+            try{
+                val result=withTimeout(18000){searchProvider.getSearchDataSong(search.trim()).first{it is Resource.Success || it is Resource.Error}}
+                if(result is Resource.Success){
+                    songMatches=result.data.orEmpty().mapNotNull{t->val name=t.title.orEmpty();if(name.isBlank()||t.videoId.isBlank())null else CatalogItem("yt:"+t.videoId,name,t.artists.orEmpty().joinToString(", "){it.name},videoId=t.videoId,image=t.thumbnails?.lastOrNull()?.url.orEmpty())}.distinctBy{it.id}
+                    save("song_search",songMatches);notice=""
+                }else{songMatches=load("song_search").filter{(it.title+" "+it.artist).contains(search,true)};notice="Playback provider search unavailable; showing saved matching results."}
+            }catch(e:CancellationException){if(e is TimeoutCancellationException){notice="Search timed out";songMatches=load("song_search").filter{(it.title+" "+it.artist).contains(search,true)}}else throw e}
+            catch(e:Exception){songMatches=load("song_search").filter{(it.title+" "+it.artist).contains(search,true)};notice="Search unavailable; showing saved matching results."}
+            finally{searching=false}
+            return@LaunchedEffect
+        }
         searching=true;delay(450)
         try { matches=MahawiCatalog.searchArtists(search.trim());save("artist_search",matches) }
         catch(e:CancellationException){throw e}
@@ -137,7 +154,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
             }
             item {
                 LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    items(listOf("Home","Encyclopedia","Mahawi Chart","Saved")){tab->
+                    items(listOf("Home","Encyclopedia","Songs","Mahawi Chart","Saved")){tab->
                         FilterChip(selected=page==tab,onClick={page=tab;selected=null;search="";notice=""},label={Text(tab)})
                     }
                 }
@@ -164,6 +181,11 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                 items(options.chunked(3)){group->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)){group.forEach{a->Box(Modifier.weight(1f)){ArtistCard(a,favorites.any{it.id==a.id}){selected=a}}};repeat(3-group.size){Spacer(Modifier.weight(1f))}}}
                 if(searching)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
                 item{TextButton(onClick={picking=true}){Text("Edit favorite artists")}}
+            } else if(page=="Songs") {
+                item{OutlinedTextField(search,{search=it},Modifier.fillMaxWidth(),singleLine=true,label={Text("Search songs")})}
+                items(songMatches,key={it.key}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}
+                if(searching)item{LinearProgressIndicator(Modifier.fillMaxWidth())}
+                if(!searching&&search.length>=2&&songMatches.isEmpty())item{Text("No matching songs returned.")}
             } else if(page=="Mahawi Chart") {
                 item{Text("Mahawi Chart",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold);Text("Monthly listens on ListenBrainz · not global streaming counts",color=colors.onSurfaceVariant,style=MaterialTheme.typography.bodySmall)}
                 item{ArtistShelf("Popular artists",artists){selected=it}}
@@ -174,7 +196,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
                 if(saved.isEmpty())item{Text("Save songs with the heart button.")}
             } else {
                 item{Row(horizontalArrangement=Arrangement.spacedBy(10.dp),modifier=Modifier.fillMaxWidth()){
-                    FilledTonalButton(onClick={navController.navigate(SearchDestination)},modifier=Modifier.weight(1f)){Text("Search music")}
+                    FilledTonalButton(onClick={page="Songs"},modifier=Modifier.weight(1f)){Text("Search music")}
                     FilledTonalButton(onClick={navController.navigate(ListenTogetherDestination)},modifier=Modifier.weight(1f)){Text("Mahawi Jam")}
                 }}
                 if(recent.isNotEmpty()){item{Text("Jump back in",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)};items(recent.take(4),key={"recent:"+it.id}){t->TrackRow(t,saved.any{it.id==t.id},{play(t)},{toggleSave(t)})}}
@@ -209,7 +231,7 @@ internal fun MahawiHome(navController: NavController, player: SharedViewModel) {
 }
 @Composable private fun TrackRow(t:CatalogItem,saved:Boolean,play:()->Unit,save:()->Unit){
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surface).clickable(onClick=play).padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-        Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.surfaceVariant),contentAlignment=Alignment.Center){Text("♪",color=Pink,style=MaterialTheme.typography.titleLarge)}
+        Box(Modifier.size(52.dp).clip(RoundedCornerShape(9.dp)).background(MaterialTheme.colorScheme.surfaceVariant),contentAlignment=Alignment.Center){if(t.image.isNotBlank())AsyncImage(model=t.image,contentDescription=t.title,modifier=Modifier.fillMaxSize(),contentScale=ContentScale.Crop) else Text("♪",color=Pink,style=MaterialTheme.typography.titleLarge)}
         Column(Modifier.weight(1f)){Text(t.title,maxLines=1,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Medium);Text(t.artist,style=MaterialTheme.typography.bodySmall,maxLines=1,overflow=TextOverflow.Ellipsis,color=MaterialTheme.colorScheme.onSurfaceVariant);Text(if(t.videoId.isBlank())"Check source" else "Linked recording",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}
         TextButton(onClick=save){Text(if(saved)"♥" else "♡",color=Pink)}
     }
