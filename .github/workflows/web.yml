@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'web/**'
+      - 'package.json'
+      - 'package-lock.json'
       - 'web-tests/**'
       - 'scripts/fetch-floral-v6.py'
       - 'scripts/bundle-metadata-v8.mjs'
@@ -48,16 +50,21 @@ jobs:
           node --check web-tests/smoke.mjs
       - name: Install browser test runner
         run: |
-          npm install --no-save --no-package-lock playwright@1.56.1 music-metadata@12.3.5 esbuild@0.25.12
-          npx playwright install --with-deps chromium
+          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts --no-audit --no-fund; fi
+          npm ci --ignore-scripts --no-audit --no-fund
       - name: Collect installed dependency license evidence
         run: |
           python3 scripts/license_audit.py npm --out license-evidence/web
           python3 -m unittest discover -s scripts -p test_license_audit.py
+          cp package-lock.json license-evidence/web/
       - uses: actions/upload-artifact@v4
         with:
           name: web-dependency-license-evidence
           path: license-evidence/web/
+      - name: Enforce dependency approval before executing bundled code
+        run: python3 scripts/license_audit.py npm --out license-evidence/web --enforce
+      - name: Install test browser
+        run: npx --no-install playwright install --with-deps chromium
       - name: Bundle local metadata reader
         run: node scripts/bundle-metadata-v8.mjs
       - name: Prepare licensed floral photographs
