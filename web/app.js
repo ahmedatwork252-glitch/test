@@ -1,3 +1,4 @@
+import {suggest,tasteRequest} from './taste.js'
 import {backup,reorder} from './library.js'
 import {language} from './language.js'
 import {studio,request,reload,dashboard} from './studio.js'
@@ -248,10 +249,19 @@ $("moodChoices").addEventListener("click",async e=>{const b=e.target.closest("[d
 
 let replyBusy=false;
 function musicStatus(text){$("voiceStatus").textContent=text;companion.reply(text,false)}
-function poolForMix(q=""){const pool=rank(mergeRecordings([...state.tracks,...state.history,...state.liked,...state.local]));const mood=q.trim().toLowerCase();if(!mood)return pool;const filters=[];if(/romantic|love|jacayl/.test(mood))filters.push(/romantic|love|jacayl|romance/i);if(/relax|chill|calm|late night/.test(mood))filters.push(/relax|chill|calm|ambient|lofi|lo-fi/i);if(/somali|soomaali/.test(mood))filters.push(/somali|soomaali|somalia|somaliland/i);return filters.length?pool.filter(t=>filters.every(f=>f.test([t.title,t.artist,t.genre,t.mood,t.language].join(" ")))):pool.filter(t=>fold(t.title+" "+t.artist+" "+t.genre+" "+t.mood).includes(fold(q)))}
+function poolForMix(q=""){
+ const pool=suggest(rank(allTracks()),q,state.liked,state.history)
+ return !q.trim()||tasteRequest(q)?pool:searchLocal(pool,q)
+}
 function mixDialog(){const v=modal("Generate playlist");const i=el("input");i.placeholder="Optional mood or genre";const name=el("input");name.placeholder="Playlist name";name.value="Mahawi Mix";v.append(i,name,btn("Create mix",()=>{const tracks=poolForMix(i.value).slice(0,30);if(!tracks.length){v.append(el("p","sub","No matching playable recordings in your catalog. Search for more music first."));return}state.lists.push({id:crypto.randomUUID(),name:name.value.trim()||"Mahawi Mix",keys:tracks.map(t=>t.key),tracks});saveState();$("modal").close();$("chat").close();setPage("library");notice("Playlist created with "+tracks.length+" available recordings.")},"primary"))}
 function lyricSearch(){const v=modal("Find by lyrics");v.append(el("p","sub","Search lyrics previously saved on this device. Global lyric-text search is not available."));const input=el("input");input.placeholder="Enter a lyric phrase";const result=el("div");v.append(input,btn("Search saved lyrics",async()=>{result.replaceChildren();try{const rows=await dbOperation("readonly",x=>x.getAll(),"lyrics");const matches=rows.filter(x=>localLyricMatch(x.plainLyrics||parseLyrics(x).map(l=>l.text).join(" "),input.value));for(const row of matches){const t=findTrack(row.id);if(t)result.append(trackRow(t,[t]))}if(!result.children.length)result.append(el("p","sub","No matching saved recording."))}catch{result.append(el("p","sub","Saved lyrics could not be opened."))}},"primary"),result)}
-async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;replyBusy=true;companion.thinking();try{if(/^(create|generate|make).*playlist/i.test(q)){mixDialog();musicStatus("Choose a mood for your mix.");return}if(/^(hi|hello|hey|how are you|who are you|i am feeling|i'm feeling)\b/i.test(q)){musicStatus("Enter a song, artist, mood or playlist request.");return}const intent=parseCommand(q);if(intent.action==="none"){intent.action="search";intent.query=q}const answer=await runIntent(intent);musicStatus(answer||"No matching music available.")}catch{musicStatus("Music search is unavailable. Try again.")}finally{replyBusy=false}}
+async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;replyBusy=true;companion.thinking();try{if(/^(create|generate|make).*playlist/i.test(q)){mixDialog();musicStatus("Choose a mood for your mix.");return}if(tasteRequest(q)&&! /^(play|search|find) /i.test(q)){
+ const choices=poolForMix(q).slice(0,12)
+ if(!choices.length){musicStatus("No matching recordings in your catalog.");return}
+ musicStatus(choices[0].title+" · "+choices[0].artist)
+ $("chat").close();collection("Mahawi picks",choices);return
+}
+if(/^(hi|hello|hey|how are you|who are you|i am feeling|i'm feeling)\b/i.test(q)){musicStatus("Enter a song, artist, mood or playlist request.");return}const intent=parseCommand(q);if(intent.action==="none"){intent.action="search";intent.query=q}const answer=await runIntent(intent);musicStatus(answer||"No matching music available.")}catch{musicStatus("Music search is unavailable. Try again.")}finally{replyBusy=false}}
 $("chatForm").onsubmit=e=>{e.preventDefault();const q=$("chatText").value.trim();$("chatText").value="";submitChat(q)};
 $("discoverMusic").onclick=()=>{$("chat").close();setPage("search")};
 $("generateMix").onclick=mixDialog;$("findByLyrics").onclick=lyricSearch;
