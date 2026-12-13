@@ -98,3 +98,5 @@ header{margin-bottom:24px;gap:10px}
 .reduce-motion *{animation:none!important;transition:none!important}.reduce-motion .petal-field{display:none}
 @media(max-width:700px){#chat{padding:18px;max-width:none;width:100vw;height:100dvh;max-height:100dvh}.companion-stage{min-height:175px}.mahawi-face{height:148px}#chat .mood-intro h2{font-size:27px}.mood-intro p{font-size:11px}#chat #messages{max-height:120px}.voice-toolbar{gap:5px}.voice-toolbar button{padding:7px 8px;font-size:11px}nav button[data-page=mahawi]{color:#ff8dc0}nav button[data-page=mahawi] .nav-flower{font-size:27px!important}#mahawi{display:none}.floral-edge{width:32%}}
 @media(prefers-reduced-motion:reduce){.companion-stage *,.nav-flower{animation:none!important;transition:none!important}.petal-field{display:none}}
+
+.companion-stage .eye-halo{opacity:calc(.5 + .45 * var(--beat,0))}.companion-stage.music-active .mahawi-face{scale:calc(1 + .045 * var(--beat,0))}.companion-stage.music-active .floral-edge{filter:brightness(calc(1 + .17 * var(--beat,0)))}.reduce-motion .mahawi-face{scale:1!important}
