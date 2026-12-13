@@ -100,3 +100,53 @@ header{margin-bottom:24px;gap:10px}
 @media(prefers-reduced-motion:reduce){.companion-stage *,.nav-flower{animation:none!important;transition:none!important}.petal-field{display:none}}
 
 .companion-stage .eye-halo{opacity:calc(.5 + .45 * var(--beat,0))}.companion-stage.music-active .mahawi-face{scale:calc(1 + .045 * var(--beat,0))}.companion-stage.music-active .floral-edge{filter:brightness(calc(1 + .17 * var(--beat,0)))}.reduce-motion .mahawi-face{scale:1!important}
+
+/* V4: supplied black floral mockup, reduced chrome and square glowing eyes. */
+#chat,#recognition{background:radial-gradient(ellipse at 50% 38%,#240b1c 0,#080608 58%,#050405 100%);border-color:#ff4d9428;position:fixed;isolation:isolate;width:min(460px,96vw);height:min(820px,94dvh);max-height:94dvh;overflow:auto;padding:22px;box-shadow:0 20px 80px #000b}
+#chat[open],#recognition[open]{display:flex;flex-direction:column;gap:8px}
+#chat::before,#chat::after,#recognition::before,#recognition::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:40%;height:49%;background:url("floral.svg") no-repeat center bottom/contain;opacity:.86}
+#chat::before,#recognition::before{left:-24px;top:6%;transform:rotate(-12deg)}
+#chat::after,#recognition::after{right:-20px;bottom:8%;transform:scaleX(-1) rotate(-9deg)}
+#chat .dialog-head,#recognition .dialog-head{margin-bottom:2px;flex:none;position:relative;z-index:1}
+#chat .dialog-head h2{font-size:19px;letter-spacing:-.3px;color:#fff}
+#chat .dialog-head button{border:0;background:none;font-size:25px}
+#chat .mood-intro{padding:0;flex:1;min-height:240px;display:flex;flex-direction:column;justify-content:center}
+#chat .companion-stage{background:none;min-height:220px;overflow:visible;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#chat .companion-stage .floral-edge{display:none}
+#chat .mahawi-face{width:min(86%,330px);height:165px;transform:none;overflow:visible}
+#chat .eye-shape{fill:#f44391;stroke:#ff74b3;stroke-width:1.4}
+#chat .eye-halo{fill:#ff1685;opacity:.9}
+#chat .eye-light,#chat .mahawi-mouth,#chat .talk-mouth{display:none}
+#chat .companion-stage[data-mode=listening] .eye-shape,#chat .companion-stage[data-mode=speaking] .eye-shape{fill:#fff0f8}
+#chat .companion-stage[data-expression=closed] .eye{transform:scaleY(.06)}
+#chat .companion-stage[data-expression=happy] .eye{transform:scaleY(.7)}
+#chat #wakeText{position:static;color:#fff;font-size:clamp(19px,4vw,26px);font-weight:700;line-height:1.25;max-width:290px;min-height:54px;padding:5px 10px;text-align:center}
+#chat .companion-question{font-size:16px;line-height:1.5;font-weight:400;letter-spacing:0;color:#e5dce3;margin:0 auto 12px;max-width:100%;text-align:center}
+#chat .mood-choices[hidden]{display:none}
+#chat .sub{font-size:10px;color:#a398a0;order:5;margin:0}
+#chat #messages{max-height:100px;min-height:0;overflow:auto;margin:0;order:2;background:#0d090dc7;border-radius:12px}
+#chat #messages.expanded-history{max-height:230px}
+#chat .voice-toolbar{order:3;margin:4px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#chat .voice-toolbar button{background:#24171fdd;border:1px solid #ff95bd25;border-radius:15px;font-size:13px;padding:14px 8px}
+#chat #voiceStart{grid-column:2;grid-row:1}
+#chat #findSong{grid-column:1;grid-row:1}
+#chat #voiceStop{grid-column:1;grid-row:2;padding:8px;font-size:11px}
+#chat #voiceSettings{grid-column:2;grid-row:2;padding:8px;font-size:11px}
+#chat #chatForm{order:4;background:#251820df;border:1px solid #ff95bd25;padding:6px;border-radius:999px}
+#chat #chatForm input{background:transparent;border:0;padding:8px 12px}
+#chat #chatForm .primary{background:#a32c60;color:#ff9ac9;min-width:40px;border-radius:50px}
+#chat #voiceStatus{order:5;margin:0}
+#chat #checkins{order:6;font-size:10px;padding:2px}
+.recognition-face{display:flex;justify-content:center;gap:16px;margin:30px 0 12px}
+.recognition-face i{display:block;width:68px;height:68px;border-radius:23px;background:#f44391;box-shadow:0 0 22px #ff238f88,inset 0 0 14px #ffb3db55}
+#recognition[data-state=listening] .recognition-face i{background:#fff1fa;box-shadow:0 0 29px #ff238f}
+#recognition[data-state=found] .recognition-face i{height:25px;width:48px;background:none;border:8px solid #ff4d94;border-bottom:0;border-radius:40px 40px 0 0;box-shadow:none;filter:drop-shadow(0 0 8px #ff4d94)}
+#recognitionStatus{text-align:center;color:#fff;font-size:20px;font-weight:650}
+#recognitionWave{background:transparent;flex:none;margin:0;height:88px}
+#recognitionElapsed{text-align:center;color:#c8b9c3;font-variant-numeric:tabular-nums}
+#recognitionResult{background:#23161fd9;border-radius:16px;padding:10px}#recognitionResult:empty{display:none}
+#recognitionStart,#recognitionCancel{align-self:center;border-radius:99px;min-width:120px}
+#recognition[data-state=listening] #recognitionStart,#recognition[data-state=found] #recognitionWave,#recognition[data-state=found] #recognitionProgress,#recognition[data-state=found] #recognitionElapsed{display:none}
+#recognition[data-state=listening] #recognitionCancel{width:66px;height:66px;min-width:0;background:#ff4d94;color:white;font-weight:700;box-shadow:0 0 30px #ff4d9470}
+#recognitionHistory{max-height:115px;overflow:auto}
+@media(max-width:700px){#chat,#recognition{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;margin:0;padding:18px 20px calc(18px + env(safe-area-inset-bottom))}#chat .mood-intro{min-height:230px}#chat .voice-toolbar button{font-size:13px}#chat .companion-stage{min-height:195px}}
