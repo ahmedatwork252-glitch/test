@@ -1,0 +1,3821 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-13T00:00:00Z",
+    "component": {
+      "type": "application",
+      "name": "MahawiPlay",
+      "version": "9.1-audit-baseline"
+    },
+    "properties": [
+      {
+        "name": "mahawiplay:inventory-status",
+        "value": "PARTIAL: declaration snapshot, not resolved dependency graph or final binary SBOM"
+      },
+      {
+        "name": "mahawiplay:upstream",
+        "value": "SimpMusic v2.8.0; exact commit and submodule to be resolved in CI"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "baseline:0",
+      "name": "SimpMusic",
+      "version": "v2.8.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/maxrave-dev/SimpMusic/tree/v2.8.0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "legacy-copyleft"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Retain full corresponding source and notices; no proprietary binary."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:1",
+      "name": "SimpMusic core",
+      "version": "submodule commit unresolved",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/maxrave-dev/core"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "legacy-copyleft"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Resolve exact submodule commit and license in CI."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:2",
+      "name": "NewPipeExtractor",
+      "version": "v0.26.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-or-later"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/TeamNewPipe/NewPipeExtractor"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "legacy-copyleft"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Exact tagged license and provider terms still to review."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:3",
+      "name": "BravePipeExtractor",
+      "version": "405cae1209",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/maxrave-dev/BravePipeExtractor"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "blocked"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Fork provenance and exact license unresolved."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:4",
+      "name": "PipePipeExtractor",
+      "version": "78e6f0d162",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/maxrave-dev/PipePipeExtractor"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "blocked"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Fork provenance and exact license unresolved."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:5",
+      "name": "ffmpeg-kit-audio",
+      "version": "6.0.1",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/arthenica/ffmpeg-kit/wiki/License"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "blocked"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Custom binary; upstream LGPL/GPL variants, actual flags, codecs, source and patent rights unknown."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:6",
+      "name": "music-metadata",
+      "version": "12.3.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/Borewit/music-metadata"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "candidate-permissive"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Direct upstream MIT verified; exact installed manifest, license text and transitive review required."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:7",
+      "name": "esbuild",
+      "version": "0.25.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/evanw/esbuild"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "candidate-permissive"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Build-only; verify exact npm artifact and binary platform dependencies."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:8",
+      "name": "playwright",
+      "version": "1.56.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/microsoft/playwright"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "candidate-permissive"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "CI-only; browser binaries and OS packages separate."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:9",
+      "name": "WhisperX",
+      "version": "not pinned or installed",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/m-bain/whisperX"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "optional-blocked"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Code only; model weights and all transitive packages not reviewed. No hosted deployment."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:10",
+      "name": "Google Cast",
+      "version": "23.0.0",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://developers.google.com/cast"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "blocked"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "SDK distribution/terms and binary dependencies need review."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:11",
+      "name": "Conveyor",
+      "version": "2.0",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://conveyor.hydraulic.dev/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "blocked"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Build/packaging terms and commercial pricing need review; not approved for proprietary builds."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "baseline:12",
+      "name": "Mahawi web original modules",
+      "version": "current source",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-or-later"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ahmedatwork252-glitch/test"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "legacy-copyleft"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Explicit GPL headers exist; verify authorship and rights before any relicensing."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "baseline:13",
+      "name": "Pink tulip 2025.jpg",
+      "version": "build fetched",
+      "licenses": [
+        {
+          "license": {
+            "id": "CC0-1.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://commons.wikimedia.org/wiki/File:Pink_tulip_2025.jpg"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "asset-conditional"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Check license and provenance at build; hash file."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "baseline:14",
+      "name": "Pink Rose Closeup With Black Background.jpg",
+      "version": "build fetched",
+      "licenses": [
+        {
+          "license": {
+            "id": "CC-BY-4.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://commons.wikimedia.org/wiki/File:Pink_Rose_Closeup_With_Black_Background.jpg"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "asset-conditional"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Credit author, source, license and adaptations."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "baseline:15",
+      "name": "System fonts / Inter fallback",
+      "version": "platform",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/rsms/inter"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "asset-review"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "No web font download declared in inspected HTML/CSS; system fonts are not bundled by that CSS. Native fonts not audited."
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "baseline:16",
+      "name": "Original SVG icons and floral vector",
+      "version": "current source",
+      "licenses": [],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/ahmedatwork252-glitch/test"
+        }
+      ],
+      "properties": [
+        {
+          "name": "mahawiplay:status",
+          "value": "asset-review"
+        },
+        {
+          "name": "mahawiplay:notes",
+          "value": "Provenance review; no Spotify asset imports approved."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:0",
+      "name": "com.google.zxing:core",
+      "version": "3.5.4",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "zxing-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:1",
+      "name": "androidx.camera:camera-camera2",
+      "version": "1.7.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "camera-camera2"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:2",
+      "name": "androidx.camera:camera-lifecycle",
+      "version": "1.7.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "camera-lifecycle"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:3",
+      "name": "androidx.camera:camera-view",
+      "version": "1.7.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "camera-view"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:4",
+      "name": "com.android.tools:desugar_jdk_libs_nio",
+      "version": "2.1.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "desugaring"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:5",
+      "name": "androidx.compose:compose-bom",
+      "version": "2026.11.01",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-bom"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:6",
+      "name": "androidx.compose.material3:material3",
+      "version": "1.5.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-material3-lib"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:7",
+      "name": "org.jetbrains.compose.material3:material3",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-material3"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:8",
+      "name": "org.jetbrains.compose.material3.adaptive:adaptive",
+      "version": "1.4.0-alpha01",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-material3-adaptive"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:9",
+      "name": "org.jetbrains.compose.ui:ui",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-ui"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:10",
+      "name": "org.jetbrains.compose.material:material-ripple",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-material-ripple"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:11",
+      "name": "org.jetbrains.compose.desktop:desktop-jvm-linux-arm64",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-linux-arm64"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:12",
+      "name": "org.jetbrains.compose.desktop:desktop-jvm-linux-x64",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-linux-x64"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:13",
+      "name": "org.jetbrains.compose.desktop:desktop-jvm-macos-arm64",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-macos-arm64"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:14",
+      "name": "org.jetbrains.compose.desktop:desktop-jvm-macos-x64",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-macos-x64"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:15",
+      "name": "org.jetbrains.compose.desktop:desktop-jvm-windows-arm64",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-windows-arm64"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:16",
+      "name": "org.jetbrains.compose.desktop:desktop-jvm-windows-x64",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-windows-x64"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:17",
+      "name": "androidx.constraintlayout:constraintlayout-compose",
+      "version": "1.1.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "constraintlayout-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:18",
+      "name": "org.jetbrains.compose.foundation:foundation",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "foundation"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:19",
+      "name": "org.jetbrains.compose.components:components-resources",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "components-resources"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:20",
+      "name": "org.jetbrains.compose.runtime:runtime",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "runtime"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:21",
+      "name": "org.jetbrains.compose.ui:ui-tooling",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ui-tooling"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:22",
+      "name": "org.jetbrains.compose.ui:ui-tooling-preview",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "jetbrains-ui-tooling-preview"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:23",
+      "name": "androidx.compose.ui:ui-tooling-preview",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ui-tooling-preview"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:24",
+      "name": "androidx.activity:activity-compose",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "activity-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:25",
+      "name": "androidx.core:core-ktx",
+      "version": "1.19.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "core-ktx"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:26",
+      "name": "androidx.appcompat:appcompat",
+      "version": "1.8.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "appcompat"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:27",
+      "name": "androidx.work:work-runtime-ktx",
+      "version": "2.12.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "work-runtime-ktx"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:28",
+      "name": "androidx.startup:startup-runtime",
+      "version": "1.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "startup-runtime"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:29",
+      "name": "androidx.media3:media3-common",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-common"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:30",
+      "name": "androidx.media3:media3-exoplayer",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-exoplayer"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:31",
+      "name": "androidx.media3:media3-ui",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-ui"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:32",
+      "name": "androidx.media3:media3-ui-compose",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:33",
+      "name": "androidx.media3:media3-session",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-session"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:34",
+      "name": "androidx.media3:media3-exoplayer-dash",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-exoplayer-dash"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:35",
+      "name": "androidx.media3:media3-exoplayer-hls",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-exoplayer-hls"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:36",
+      "name": "androidx.media3:media3-exoplayer-rtsp",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-exoplayer-rtsp"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:37",
+      "name": "androidx.media3:media3-exoplayer-smoothstreaming",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-exoplayer-smoothstreaming"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:38",
+      "name": "androidx.media3:media3-exoplayer-workmanager",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-exoplayer-workmanager"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:39",
+      "name": "androidx.media3:media3-datasource-okhttp",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-datasource-okhttp"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:40",
+      "name": "androidx.media3:media3-cast",
+      "version": "1.11.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "media3-cast"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:41",
+      "name": "com.squareup.okhttp3:logging-interceptor",
+      "version": "5.5.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "okhttp3-logging-interceptor"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:42",
+      "name": "junit:junit",
+      "version": "4.13.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "junit"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:43",
+      "name": "androidx.test.ext:junit",
+      "version": "1.3.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-junit"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:44",
+      "name": "androidx.test.espresso:espresso-core",
+      "version": "3.7.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "espresso-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:45",
+      "name": "androidx.room:room-runtime",
+      "version": "2.8.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "room-runtime"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:46",
+      "name": "androidx.sqlite:sqlite-bundled",
+      "version": "2.7.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-sqlite-bundled"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:47",
+      "name": "androidx.room:room-migration",
+      "version": "2.8.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-room-migration"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:48",
+      "name": "androidx.room:room-ktx",
+      "version": "2.8.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "room-ktx"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:49",
+      "name": "androidx.room:room-compiler",
+      "version": "2.8.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "room-compiler"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:50",
+      "name": "androidx.legacy:legacy-support-v4",
+      "version": "1.0.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "legacy-support-v4"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:51",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+      "version": "1.11.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "coroutines-android"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:52",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-guava",
+      "version": "1.11.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "coroutines-guava"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:53",
+      "name": "org.jetbrains.androidx.navigation:navigation-compose",
+      "version": "2.10.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "navigation-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:54",
+      "name": "com.google.code.gson:gson",
+      "version": "2.15.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "gson"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:55",
+      "name": "pub.devrel:easypermissions",
+      "version": "3.0.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "easypermissions"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:56",
+      "name": "androidx.datastore:datastore-preferences",
+      "version": "1.3.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "datastore-preferences"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:57",
+      "name": "androidx.paging:paging-compose",
+      "version": "3.5.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "paging-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:58",
+      "name": "cat.ereza:customactivityoncrash",
+      "version": "2.4.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "customactivityoncrash"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:59",
+      "name": "com.mikepenz:aboutlibraries-core",
+      "version": "15.3.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "aboutlibraries"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:60",
+      "name": "com.mikepenz:aboutlibraries-compose-m3",
+      "version": "15.3.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "aboutlibraries-compose-m3"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:61",
+      "name": "androidx.car.app:app",
+      "version": "1.9.0-alpha03",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "car-app-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:62",
+      "name": "androidx.car.app:app-projected",
+      "version": "1.9.0-alpha03",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "car-app-projected"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:63",
+      "name": "androidx.media:media",
+      "version": "1.8.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-media"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:64",
+      "name": "io.coil-kt.coil3:coil-compose",
+      "version": "3.7.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "coil-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:65",
+      "name": "io.coil-kt.coil3:coil-network-okhttp",
+      "version": "3.7.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "coil-network-okhttp"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:66",
+      "name": "io.coil-kt.coil3:coil-network-core",
+      "version": "3.7.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "coil-network-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:67",
+      "name": "com.kmpalette:kmpalette-core",
+      "version": "3.1.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kmpalette-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:68",
+      "name": "com.kmpalette:extensions-network",
+      "version": "3.1.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kmpalette-network"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:69",
+      "name": "com.materialkolor:material-kolor",
+      "version": "5.0.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "materialkolor"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:70",
+      "name": "com.squareup.okhttp3:okhttp",
+      "version": "5.5.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "okhttp3-okhttp"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:71",
+      "name": "io.ktor:ktor-client-core",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:72",
+      "name": "io.ktor:ktor-client-cio",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-cio"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:73",
+      "name": "io.ktor:ktor-server-core",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-server-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:74",
+      "name": "io.ktor:ktor-server-cio",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-server-cio"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:75",
+      "name": "io.ktor:ktor-client-okhttp",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-okhttp"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:76",
+      "name": "io.ktor:ktor-client-darwin",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-darwin"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:77",
+      "name": "io.ktor:ktor-client-encoding",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-encoding"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:78",
+      "name": "io.ktor:ktor-client-logging",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-logging"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:79",
+      "name": "io.ktor:ktor-client-websockets",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-websockets"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:80",
+      "name": "io.ktor:ktor-serialization-kotlinx-json",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-serialization-kotlinx-json"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:81",
+      "name": "io.ktor:ktor-client-content-negotiation",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-client-content-negotiation"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:82",
+      "name": "io.ktor:ktor-serialization-kotlinx-xml",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-serialization-kotlinx-xml"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:83",
+      "name": "io.ktor:ktor-serialization-kotlinx-protobuf",
+      "version": "3.6.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ktor-serialization-kotlinx-protobuf"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:84",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-json",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlinx-serialization-json"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:85",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-protobuf",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlinx-serialization-protobuf"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:86",
+      "name": "io.heapy.kotaml:kotaml",
+      "version": "0.114.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotaml"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:87",
+      "name": "org.brotli:dec",
+      "version": "0.1.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "brotli-dec"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:88",
+      "name": "org.jetbrains.kotlin:kotlin-reflect",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlin-reflect"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:89",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlin-stdlib"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:90",
+      "name": "org.jetbrains.kotlin:kotlin-test",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlin-test"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:91",
+      "name": "com.atilika.kuromoji:kuromoji-ipadic",
+      "version": "0.9.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kuromoji-ipadic"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:92",
+      "name": "com.belerweb:pinyin4j",
+      "version": "2.5.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "pinyin4j"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:93",
+      "name": "com.mohamedrejeb.ksoup:ksoup-html",
+      "version": "0.6.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ksoup-html"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:94",
+      "name": "com.mohamedrejeb.ksoup:ksoup-entities",
+      "version": "0.6.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ksoup-entities"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:95",
+      "name": "com.mikepenz:multiplatform-markdown-renderer-m3",
+      "version": "0.46.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "markdown"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:96",
+      "name": "dev.chrisbanes.haze:haze",
+      "version": "2.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "haze"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:97",
+      "name": "dev.chrisbanes.haze:haze-blur",
+      "version": "2.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "haze-blur"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:98",
+      "name": "dev.chrisbanes.haze:haze-blur-materials",
+      "version": "2.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "haze-material"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:99",
+      "name": "dev.turingcomplete:kotlin-onetimepassword",
+      "version": "3.0.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlin-onetimepassword"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:100",
+      "name": "commons-codec:commons-codec",
+      "version": "1.23.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "common"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:101",
+      "name": "org.simpmusic.gemini-kotlin:openai-client",
+      "version": "4.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "gemini-kotlin"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:102",
+      "name": "org.slf4j:slf4j-android",
+      "version": "1.7.36",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "logging"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:103",
+      "name": "com.github.teamnewpipe:NewPipeExtractor",
+      "version": "v0.26.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "newpipe-extractor"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:104",
+      "name": "com.github.maxrave-dev:BravePipeExtractor",
+      "version": "405cae1209",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "brave-extractor"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:105",
+      "name": "org.json:json",
+      "version": "20231013",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "org-json"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:106",
+      "name": "com.github.maxrave-dev:PipePipeExtractor",
+      "version": "78e6f0d162",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "pipepipe-extractor"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:107",
+      "name": "io.github.dokar3:quickjs-kt",
+      "version": "1.1.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "quickjs"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:108",
+      "name": "co.touchlab:kermit",
+      "version": "2.2.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kermit-logging"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:109",
+      "name": "co.touchlab:kermit-io",
+      "version": "2.2.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kermit-io"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:110",
+      "name": "androidx.glance:glance",
+      "version": "1.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "glance"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:111",
+      "name": "androidx.glance:glance-appwidget",
+      "version": "1.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "glance-appwidget"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:112",
+      "name": "androidx.glance:glance-material3",
+      "version": "1.2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "glance-material3"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:113",
+      "name": "commons-io:commons-io",
+      "version": "2.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "commons-io"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:114",
+      "name": "io.github.kyant0:backdrop",
+      "version": "2.0.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "liquid-glass"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:115",
+      "name": "io.github.kyant0:shapes",
+      "version": "1.2.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "liquid-glass-shape"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:116",
+      "name": "io.github.maxrave-dev:ffmpeg-kit-audio",
+      "version": "6.0.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ffmpeg-kit-audio"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:117",
+      "name": "org.jetbrains.kotlinx:kotlinx-datetime",
+      "version": "0.8.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlinx-datetime"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:118",
+      "name": "com.squareup.okio:okio",
+      "version": "3.18.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "okio"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:119",
+      "name": "org.jetbrains.kotlinx:atomicfu",
+      "version": "0.33.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "atomicfu"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:120",
+      "name": "com.eygraber:uri-kmp",
+      "version": "0.0.21",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "uri"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:121",
+      "name": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose",
+      "version": "2.11.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-lifecycle-viewmodelCompose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:122",
+      "name": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose",
+      "version": "2.11.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-lifecycle-runtimeCompose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:123",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-swing",
+      "version": "1.11.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlinx-coroutinesSwing"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:124",
+      "name": "network.chaintech:cmptoast",
+      "version": "1.0.71",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "cmptoast"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:125",
+      "name": "dev.nucleusframework:composenativetray",
+      "version": "2.1.7",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "native-tray"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:126",
+      "name": "dev.nucleusframework:nucleus.core-runtime",
+      "version": "3.0.6",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "nucleus-core-runtime"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:127",
+      "name": "dev.nucleusframework:nucleus.notification-common",
+      "version": "3.0.6",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "nucleus-notification"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:128",
+      "name": "net.java.dev.jna:jna",
+      "version": "5.19.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "jna"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:129",
+      "name": "net.java.dev.jna:jna-platform",
+      "version": "5.19.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "jna-platform"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:130",
+      "name": "org.simpmusic:nowplayingcenter",
+      "version": "0.0.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "nowplaying"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:131",
+      "name": "org.simpmusic:jmtc",
+      "version": "0.0.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "jmtc"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:132",
+      "name": "io.insert-koin:koin-bom",
+      "version": "4.2.2",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "koin-bom"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:133",
+      "name": "io.insert-koin:koin-core",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "koin-core"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:134",
+      "name": "io.insert-koin:koin-core-jvm",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "koin-jvm"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:135",
+      "name": "io.insert-koin:koin-compose",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "koin-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:136",
+      "name": "io.insert-koin:koin-compose-viewmodel",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "koin-compose-viewmodel"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:137",
+      "name": "io.insert-koin:koin-androidx-compose",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "koin-androidx-compose"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:138",
+      "name": "io.insert-koin:koin-android",
+      "version": "managed/unresolved",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "koin-android"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:139",
+      "name": "io.sentry:sentry-android",
+      "version": "8.68.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "sentry-android"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:140",
+      "name": "io.sentry:sentry",
+      "version": "8.68.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "sentry-jvm"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:141",
+      "name": "io.sentry:sentry-kotlin-multiplatform",
+      "version": "0.30.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "sentry-kmp"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:142",
+      "name": "androidx.webkit:webkit",
+      "version": "1.18.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-webkit"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:143",
+      "name": "androidx.paging:paging-common",
+      "version": "3.5.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-paging-common"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:144",
+      "name": "com.google.android.material:material",
+      "version": "1.14.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "material"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:145",
+      "name": "com.google.android.gms:play-services-cast-framework",
+      "version": "23.0.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "play-services-cast-framework"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:146",
+      "name": "androidx.mediarouter:mediarouter",
+      "version": "1.9.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "androidx-mediarouter"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "declared-library"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:147",
+      "name": "com.android.application",
+      "version": "9.5.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "android-application"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:148",
+      "name": "com.android.library",
+      "version": "9.5.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "android-library"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:149",
+      "name": "org.jetbrains.kotlin.plugin.compose",
+      "version": "2.5.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-compiler"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:150",
+      "name": "org.jetbrains.kotlin.plugin.serialization",
+      "version": "2.5.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlin-serialization"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:151",
+      "name": "org.jetbrains.kotlin.plugin.parcelize",
+      "version": "2.5.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlin-parcelize"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:152",
+      "name": "com.google.devtools.ksp",
+      "version": "2.3.15",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "ksp"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:153",
+      "name": "com.mikepenz.aboutlibraries.plugin.android",
+      "version": "15.3.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "aboutlibraries"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:154",
+      "name": "com.mikepenz.aboutlibraries.plugin",
+      "version": "15.3.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "aboutlibraries-multiplatform"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:155",
+      "name": "androidx.room",
+      "version": "2.8.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "room"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:156",
+      "name": "io.sentry.android.gradle",
+      "version": "6.27.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "sentry-gradle"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:157",
+      "name": "com.android.lint",
+      "version": "9.5.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "android-lint"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:158",
+      "name": "org.jetbrains.compose.hot-reload",
+      "version": "1.3.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-hotReload"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:159",
+      "name": "org.jetbrains.compose",
+      "version": "1.13.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "compose-multiplatform"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:160",
+      "name": "org.jetbrains.kotlin.multiplatform",
+      "version": "2.5.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "kotlin-multiplatform"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:161",
+      "name": "com.android.kotlin.multiplatform.library",
+      "version": "9.5.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "android-kotlin-multiplatform-library"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:162",
+      "name": "org.jetbrains.kotlin.jvm",
+      "version": "2.5.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "jetbrains-kotlin-jvm"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:163",
+      "name": "com.codingfeline.buildkonfig",
+      "version": "0.24.1",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "build-config"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:164",
+      "name": "io.github.kdroidfilter.compose.linux.packagedeps",
+      "version": "0.2.5",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "packagedeps"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:165",
+      "name": "com.google.osdetector",
+      "version": "1.7.3",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "osdetector"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "declared:166",
+      "name": "dev.hydraulic.conveyor",
+      "version": "2.0",
+      "properties": [
+        {
+          "name": "mahawiplay:alias",
+          "value": "conveyor"
+        },
+        {
+          "name": "mahawiplay:scope",
+          "value": "build-plugin"
+        },
+        {
+          "name": "mahawiplay:status",
+          "value": "UNREVIEWED declaration; not proof of inclusion or resolved version"
+        }
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete"
+    }
+  ]
+}
