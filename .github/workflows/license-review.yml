@@ -19,19 +19,16 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_license_audit.py
       - name: Resolve existing web dependencies without lifecycle scripts
         run: |
-          mkdir -p license-resolve
-          cd license-resolve
-          printf '%s\n' '{"name":"mahawiplay-license-review","version":"1.0.0","private":true,"dependencies":{"music-metadata":"12.3.5","esbuild":"0.25.12","playwright":"1.56.1"}}' > package.json
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts --no-audit --no-fund; fi
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Collect exact installed licenses and notices
         run: |
-          python3 scripts/license_audit.py npm --root license-resolve/node_modules --out license-evidence
-          cp license-resolve/package-lock.json license-evidence/
+          python3 scripts/license_audit.py npm --out license-evidence
+          cp package-lock.json license-evidence/
           cp SOFTWARE_BILL_OF_MATERIALS.json license-evidence/
       - uses: actions/upload-artifact@v4
         with:
           name: licensing-review-evidence
           path: license-evidence/
       - name: Reject unapproved or incompatible dependencies
-        run: python3 scripts/license_audit.py npm --root license-resolve/node_modules --out license-evidence --enforce
+        run: python3 scripts/license_audit.py npm --out license-evidence --enforce
