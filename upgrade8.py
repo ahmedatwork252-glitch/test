@@ -23,6 +23,7 @@ def patch(root):
     home=folder/"HomeScreen.kt"
     original=home.read_text()
     modified=home_patch(original)
+    modified=once(modified,"viewModel: HomeViewModel =\n        koinViewModel(),","viewModel: HomeViewModel? = null,")
     # preserve helper functions (QuickPicks etc) used by other screens.
     home.write_text(modified)
     for name in ("MahawiCatalog.kt","MahawiHome.kt"):
