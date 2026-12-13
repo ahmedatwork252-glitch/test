@@ -242,3 +242,5 @@ button{transition:background .18s,color .18s,transform .12s}button:active:not(:d
 #fullLyricsPlay{border-radius:50%;width:52px;height:52px;background:white;color:#161116;font-size:22px;font-weight:800;padding:0}
 @media(max-width:700px){#fullLyricsLines .line,#fullLyricsLines .plain-lyric-text{font-size:clamp(26px,calc(var(--lyric-font,18px)*1.8),42px);line-height:1.27;letter-spacing:-.025em;padding:14px 0}.lyric-v8-head{gap:10px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:8px}.lyric-v8-head button{width:34px;height:38px;padding:5px}#fullLyricsArt{width:38px;height:38px}#fullLyricsOptions{gap:8px}#fullLyricsOptions label{font-size:11px}.lyric-v8-footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.lyric-transport{gap:24px}}
 @media(prefers-reduced-motion:reduce){#fullLyrics,#fullLyricsLines .line{transition:none}}
+
+.tag-field{display:flex;flex-direction:column;gap:5px;color:#c7b9c4;font-size:12px;margin:7px 0}.tag-field input{width:100%}
