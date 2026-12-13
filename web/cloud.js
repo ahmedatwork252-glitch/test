@@ -25,3 +25,6 @@ export async function identifyAudio(blob,signal){
  const res=await fetch(url+"/functions/v1/mahawi-recognize",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+session.access_token},body:form,signal:signal||AbortSignal.timeout(35000)});
  const data=await res.json();if(!res.ok)throw Error(data.error||"Recognition failed");return data.result;
 }
+
+export const roomEvents=id=>request("/rest/v1/room_events?room_id=eq."+encodeURIComponent(id)+"&select=id,sender_id,kind,body,track_id,created_at&order=created_at.desc&limit=50");
+export const sendRoomEvent=(room_id,kind,body,track_id=null)=>request("/rest/v1/room_events",{method:"POST",body:{room_id,sender_id:user()?.id,kind,body,track_id}});
