@@ -1,5 +1,13 @@
 name: Tulip preview checks
 on:
+  push:
+    branches: [feature/mahawi-tulip]
+    paths:
+      - 'patches/**'
+      - 'apply_patch.py'
+      - 'upgrade7.py'
+      - 'upgrade8.py'
+      - 'scripts/check_native_tulip.py'
   pull_request:
     paths:
       - '.github/workflows/tulip-checks.yml'
@@ -11,10 +19,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tulip-native-v3-${{ github.ref }}
+  group: tulip-preview-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   local-tests:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -28,6 +37,7 @@ jobs:
           for f in web/*.js *.mjs; do node --check "$f"; done
           for t in start origin tulip lyrics v8 provider-v7; do node web-tests/$t.mjs; done
   browser-pair:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
@@ -39,6 +49,8 @@ jobs:
           node-version: "24"
       - run: node web-tests/browser-pair.mjs
   android-check:
+    # Native inputs are unchanged by web-only pushes. Other PRs still run a full check.
+    if: github.event_name == 'push' || github.head_ref != 'feature/mahawi-tulip'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
