@@ -12,7 +12,7 @@ async function request(path,{method="GET",body,auth=true}={}){if(!configured)thr
 export async function signIn(email,password,signup=false){const path=signup?"/auth/v1/signup":"/auth/v1/token?grant_type=password";const data=await request(path,{method:"POST",body:{email,password},auth:false});if(data?.access_token){save({...data,expires_at:data.expires_at||Math.floor(Date.now()/1000)+data.expires_in});return true}return false}
 export async function logout(){try{if(session)await request("/auth/v1/logout",{method:"POST"})}finally{save(null)}}
 export const rpc=(name,body)=>request("/rest/v1/rpc/"+name,{method:"POST",body});
-export const askAI=(message,history,favoriteArtists)=>request("/functions/v1/mahawi-ai",{method:"POST",body:{message,history,favoriteArtists}});
+export const askAI=(message,history,favoriteArtists,playback)=>request("/functions/v1/mahawi-ai",{method:"POST",body:{message,history,favoriteArtists,playback}});
 export const getRoom=async id=>(await request("/rest/v1/listening_rooms?id=eq."+encodeURIComponent(id)+"&select=*"))?.[0]||null;
 export const getParticipants=async id=>request("/rest/v1/room_participants?room_id=eq."+encodeURIComponent(id)+"&select=user_id");
 export const sourceForTrack=async id=>(await request("/rest/v1/track_sources?provider=eq.audius&capability=eq.full&track_id=eq."+encodeURIComponent(id)+"&select=provider_id"))?.[0]?.provider_id||null;
