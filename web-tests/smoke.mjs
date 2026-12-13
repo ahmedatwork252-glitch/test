@@ -78,6 +78,17 @@ try{
  await page.screenshot({path:"/tmp/mahawi-mobile.png",fullPage:true});
  await page.setViewportSize({width:1440,height:900});
  await page.screenshot({path:"/tmp/mahawi-desktop.png",fullPage:true});
+ await page.evaluate(()=>navigator.serviceWorker.ready);
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await page.context().setOffline(true);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Your library"}).click();
+ await page.getByText("QA audio fixture",{exact:true}).first().waitFor();
+ await page.waitForFunction(()=>document.querySelector("#audio").readyState>=1);
+ await page.locator("#lyrics").getByText("اختبار").waitFor();
+ await page.locator("#play").click();
+ await page.waitForFunction(()=>!document.querySelector("#audio").paused);
+ await page.context().setOffline(false);
  assert.deepEqual(errors,[]);
  console.log("Browser local audio, LRC, playlist persistence, mobile layout and assistant control passed.");
 }finally{await b.close()}
