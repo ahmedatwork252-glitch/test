@@ -171,3 +171,23 @@ button{transition:background .18s,color .18s,transform .12s}button:active:not(:d
 @media(prefers-reduced-motion:reduce){.skeleton-tile,.onboard-flower,.player-visual .cover img{animation:none!important}button,.mini-progress i{transition:none!important}}
 
 #chat .companion-stage[data-expression=excited] .eye{transform:scale(1.12)}#chat .companion-stage[data-expression=curious] .left-eye{transform:translateY(-8px) rotate(-6deg)}#chat .companion-stage[data-expression=curious] .right-eye{transform:scaleY(.8)}#chat .companion-stage[data-expression=sleepy] .eye{transform:scaleY(.15);opacity:.65}#chat .companion-stage[data-expression=happy] .eye-shape{d:path("M67 90 Q105 27 143 90 L143 102 Q105 48 67 102 Z")}#chat .companion-stage[data-expression=happy] .right-eye .eye-shape{d:path("M177 90 Q215 27 253 90 L253 102 Q215 48 177 102 Z")}#chat .waking~.companion-question{opacity:.75}#chat:has(.companion-stage.waking)::before,#chat:has(.companion-stage.waking)::after{opacity:.12;transition:opacity 1s}#chat:has(.companion-stage.bloom)::before,#chat:has(.companion-stage.bloom)::after{opacity:.86;transition:opacity 1s}
+
+/* V6 music intelligence: quiet, functional, no chat stream. */
+#chat [hidden],#recognition [hidden]{display:none!important}
+#chat #messages,#chat #voiceStart,#chat #voiceStop,#chat #checkins{display:none!important}
+#chat .companion-question{display:none}
+#chat .mood-intro{min-height:230px}
+#chat .voice-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#chat .voice-toolbar button{grid-column:auto;grid-row:auto;background:#1b161d;border:1px solid #ffffff12;color:#f4eaf1}
+#chat #findSong{grid-column:1/-1;grid-row:auto;justify-self:center;width:110px;height:110px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#e83e83;color:white;box-shadow:0 0 34px #ff4d9430}
+#chat #findSong span{font-size:11px}
+#chat .sub{order:2;color:#b6a9b6}#chat #voiceStatus{order:2;min-height:20px}#chat #chatForm{order:4}
+#chat .eye-shape{fill:url(#v6EyeFill);stroke:#ff83b5;stroke-width:.7}
+.mic-select{display:flex;flex-direction:column;gap:6px;color:#a5a5b0;font-size:12px}.mic-select select{background:#1b1b21;color:white;padding:10px;border:1px solid #ffffff15;border-radius:12px;width:100%}#microphoneLevel{font-size:12px;color:#ff85b3;text-align:center}#microphonePreview{width:100%}
+#lyrics .word-timed,#fullLyricsLines .word-timed,#recognitionLyrics .word-timed{color:#ffffff4d}
+#lyrics .word-timed.past-line,#fullLyricsLines .word-timed.past-line,#recognitionLyrics .word-timed.past-line{color:#ffffff66}
+.word-timed .timed-word{display:inline;white-space:pre-wrap}
+#lyrics .word-timed.current-line,#fullLyricsLines .word-timed.current-line,#recognitionLyrics .word-timed.current-line{color:#ffffff4d}
+.word-timed.current-line .timed-word{color:transparent;background:linear-gradient(90deg,#fff 0 var(--sung,0%),#ffffff4d var(--sung,0%) 100%);background-clip:text;-webkit-background-clip:text}
+#fullLyricsLines .word-timed{font-size:calc(var(--lyric-font,18px)*1.35);font-weight:650;line-height:1.55}
+@media(max-width:700px){#chat .voice-toolbar{grid-template-columns:1fr 1fr}#chat .mood-intro{min-height:190px}#chat #findSong{width:94px;height:94px}#chat .voice-toolbar button{padding:10px}}
