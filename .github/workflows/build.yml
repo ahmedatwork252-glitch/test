@@ -17,6 +17,7 @@ on:
       - 'supabase/**'
       - 'test_upgrade7.py'
       - 'patches/**'
+      - 'scripts/fetch-floral-v6.py'
 permissions:
   contents: read
 concurrency:
@@ -59,6 +60,8 @@ jobs:
           git clone --depth 1 --branch v2.8.0 --recurse-submodules https://github.com/maxrave-dev/SimpMusic.git upstream
           git -C upstream rev-parse HEAD
           git -C upstream submodule status --recursive
+      - name: Acquire licensed native floral photography
+        run: python3 scripts/fetch-floral-v6.py
       - name: Apply MahawiPlay changes
         run: |
           python3 apply_patch.py upstream
