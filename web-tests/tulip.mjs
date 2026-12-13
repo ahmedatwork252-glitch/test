@@ -44,3 +44,14 @@ import {searchLocal} from '../web/local-search-v8.js'
 assert.equal(parseCommand('التالي').action,'next')
 assert.equal(parseCommand('شغل اختبار').action,'play_search')
 assert.equal(searchLocal([t],'ambent')[0],t)
+import {searchCollections} from '../web/local-search-v8.js'
+const album={...t,album:'Blossom'}
+assert.equal(searchCollections([album],[],'artists','band')[0].items[0],album)
+assert.equal(searchCollections([album],[],'albums','blosom')[0].name,'Blossom')
+assert.equal(searchCollections([album],[{keys:[t.key],name:'Rain'}],'playlists','rain')[0].items[0],album)
+
+const wordRows=[{text:'sung',at:1,end:2,words:[{start:1,end:2,text:'sung'}]}]
+const moved=stamp(wordRows,0,4)
+assert.equal(moved[0].words[0].start,4)
+assert.equal(moved[0].words[0].end,5)
+assert.equal(wordRows[0].words[0].start,1)

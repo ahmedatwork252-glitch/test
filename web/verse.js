@@ -2,7 +2,9 @@
 export function stamp(lines,index,time){
  if(index<0||index>=lines.length||!Number.isFinite(time)||time<0||index&&time<=lines[index-1].at)throw Error('Mark each line later than the previous one.')
  const next=lines.slice()
- next[index]={text:lines[index].text,at:time}
+ const row=lines[index],delta=time-(row.at??time)
+ const shift=value=>value==null?value:value+delta
+ next[index]={...row,at:time,end:shift(row.end),words:row.words?.map(w=>({...w,start:shift(w.start),end:shift(w.end)}))}
  return next
 }
 export function verses({state,audio,btn,el,modal,showLyrics,storeLyrics,read,write,jumpLyric}){
@@ -33,7 +35,7 @@ export function verses({state,audio,btn,el,modal,showLyrics,storeLyrics,read,wri
    catch(e){msg.textContent=e.message}
   }
   const buttons=el('div','quick')
-  buttons.append(btn('Previous',()=>move(-1)),btn('Next',()=>move(1)),btn('Play / pause',safe(()=>audio.paused?audio.play():audio.pause())),btn('Jump',safe(()=>jumpLyric(rows[index].at))))
+  buttons.append(btn('Previous',()=>move(-1)),btn('Next',()=>move(1)),btn('Play / pause',safe(()=>audio.paused?audio.play():audio.pause())),btn('Jump',safe(()=>{if(!Number.isFinite(rows[index].at))throw Error('Mark this line first.');jumpLyric(rows[index].at)})))
   v.append(stage,buttons,msg,btn('Mark now & advance',safe(()=>{
    rows=stamp(rows,index,audio.currentTime+Number(read('lyricOffset:'+track.key,0))/1000);move(1)
   })),translation,ok,btn('Save timing & translation',safe(async()=>{

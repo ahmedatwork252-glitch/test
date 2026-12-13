@@ -76,6 +76,18 @@ async function run(){
   const offline=await wait(()=>$('#view .trackrow .meta'),'indexed audio')
   offline.click()
   await wait(()=>$('#audio').src.startsWith('blob:')&&$('#audio').currentTime>.1,'local playback')
+  await report('offline playback from IndexedDB')
+  $('#nav [data-page="search"]').click()
+  const search=await wait(()=>$('#liveSearch'),'search field')
+  search.value='Fixtur'
+  search.form.requestSubmit()
+  await wait(()=>$('#view .trackrow .meta')?.textContent.includes('Morning'),'typo match')
+  const artists=[...document.querySelectorAll('#view .chips button')].find(x=>x.textContent==='Artists')
+  artists.click()
+  await wait(()=>$('#view .tile')?.textContent.includes('Fixture'),'local artist')
+  $('#view .tile').click()
+  await wait(()=>$('#view .trackrow .meta')?.textContent.includes('Morning'),'artist collection')
+  await report('local artist and typo search passed')
   await report('lyrics, offline copy, sound and appearance passed')
  }else{
   await click('Listen Together')
