@@ -29,6 +29,8 @@ jobs:
           node --check web/recognition.js
           node --check web/lyrics.js
           node web-tests/lyrics.mjs
+          node --check web/catalog-v4.js
+          node web-tests/catalog-v4.mjs
           node --check web-tests/smoke.mjs
       - name: Install browser test runner
         run: |
