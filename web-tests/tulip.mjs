@@ -29,3 +29,9 @@ const rows=[{text:'one',at:1},{text:'two',at:3}]
 assert.equal(stamp(rows,1,2)[1].at,2)
 assert.equal(rows[1].at,3)
 assert.throws(()=>stamp(rows,1,.5))
+import {daily,explain} from '../web/taste.js'
+const tracks=Array.from({length:32},(_,i)=>({...t,key:'a:'+i}))
+assert.deepEqual(daily(tracks),daily(tracks))
+assert.notDeepEqual(daily(tracks,new Date(2026,1,1)),daily(tracks,new Date(2026,1,2)))
+assert.ok(daily(tracks).every(x=>tracks.includes(x)))
+assert.match(explain(t,{liked:[t]}),/liked/)
