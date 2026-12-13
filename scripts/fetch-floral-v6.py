@@ -2,7 +2,7 @@
 No artificial blooming of static photos. Record author and source attribution."""
 import json, urllib.request, urllib.parse, pathlib, re, html, hashlib
 ROOT=pathlib.Path("web")
-ASSETS={"tulip":"File:Pink tulip on black.jpg","rose":"File:Pink Rose Closeup With Black Background.jpg"}
+ASSETS={"tulip":"File:Pink tulip 2025.jpg","rose":"File:Pink Rose Closeup With Black Background.jpg"}
 def fetch(url):
     req=urllib.request.Request(url,headers={"User-Agent":"MahawiPlay/6 (https://github.com/ahmedatwork252-glitch/test)"})
     with urllib.request.urlopen(req,timeout=20) as r:
