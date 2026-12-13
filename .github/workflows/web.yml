@@ -37,6 +37,23 @@ jobs:
           trap 'kill $SERVER || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
           node web-tests/smoke.mjs
+      - name: Check public music catalog availability
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          url = 'https://api.audius.co/v1/tracks/trending?time=week&limit=5&app_name=MahawiPlay'
+          with urllib.request.urlopen(url, timeout=20) as r:
+              data = json.load(r)['data']
+          assert isinstance(data, list) and len(data)>0, 'No live catalog tracks returned'
+          print('Live catalog returned', len(data), 'records')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MahawiPlay-mobile-screenshot
+          path: /tmp/mahawi-mobile.png
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
