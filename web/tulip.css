@@ -65,3 +65,19 @@ dialog#modal{border-radius:24px;background:var(--panel);border:1px solid #ffffff
 .verse-stage{background:#4b2944;padding:20px;border-radius:22px}
 #modalBody .quick{flex-wrap:wrap}
 .bulletin{border-inline-start:4px solid var(--leaf);padding:12px 16px;background:var(--card);border-radius:8px 18px 18px 8px;overflow-wrap:anywhere}
+#splash{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#2a132b;font:34px Georgia,serif;color:#ffe2f0;z-index:9999;pointer-events:none;animation:vanish .4s 1s both}
+#splash img{animation:bloom .85s ease-out}
+@keyframes vanish{to{visibility:hidden;opacity:0}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+.first-song{padding:20px 24px;border:1px solid #b8889f66;border-radius:20px}
+.first-song p{margin:8px 0 16px;color:var(--muted);line-height:1.5}
+.first-song button{padding:12px 18px}
+#fullLyrics::before{height:auto}
+#modalBody details canvas{display:block;max-width:100%;margin:12px auto}
+#modalBody summary{cursor:pointer;padding:12px 0}
+#modalBody .quick{white-space:normal}
+#modalBody .quick button{white-space:normal;overflow-wrap:anywhere}
+#trackArtist{overflow-wrap:anywhere}
+body[data-theme=Petal] .bulletin{background:#ffdae7}
+body[data-theme=Petal] main .quick button{background:#f5c3d8}
+[dir=rtl] .timeline,[dir=rtl] .detail-progress,[dir=rtl] .detail-controls,[dir=rtl] .controls,[dir=rtl] .lyric-transport{direction:ltr}

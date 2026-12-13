@@ -2,7 +2,7 @@
 import {fold,similarity} from "./catalog-v4.js";
 export function queryScore(track,q){
  const query=fold(q).slice(0,160),tokens=query.split(" ").filter(Boolean);if(!tokens.length)return 0;
- const title=fold(track.title),artist=fold(track.artist),fields=[title,artist,fold(track.album),...(Array.isArray(track.aliases)?track.aliases.map(fold):[])].filter(Boolean),words=fields.join(" ").split(" ");
+ const title=fold(track.title),artist=fold(track.artist),fields=[title,artist,fold(track.album),fold(track.genre),fold(track.mood),fold(track.language),...(Array.isArray(track.aliases)?track.aliases.map(fold):[])].filter(Boolean),words=fields.join(" ").split(" ");
  if(title===query||artist===query)return 1;
  if(fields.some(f=>f.includes(query)))return .94;
  const scores=tokens.map(t=>words.reduce((best,w)=>Math.max(best,t===w?1:w.startsWith(t)&&t.length>=3?.91:t.length<3?0:similarity(t,w)),0));

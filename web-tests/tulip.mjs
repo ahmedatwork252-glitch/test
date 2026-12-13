@@ -39,3 +39,8 @@ import {matrix} from '../web/invite.js'
 import {createHash} from 'node:crypto'
 assert.throws(()=>matrix('a'.repeat(79)))
 assert.equal(createHash('sha256').update(Buffer.from(matrix('https://music.example.org/#join=ab05ba0324').flat())).digest('hex'),'e7f88a331e3b73be11ca18360c30fa48dc512e4141376a413597d942ec5f4ae4')
+import {parseCommand} from '../web/catalog-v4.js'
+import {searchLocal} from '../web/local-search-v8.js'
+assert.equal(parseCommand('التالي').action,'next')
+assert.equal(parseCommand('شغل اختبار').action,'play_search')
+assert.equal(searchLocal([t],'ambent')[0],t)

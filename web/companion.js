@@ -1,7 +1,7 @@
 /* Mahawi expressive companion: native browser animation and Web Speech APIs. GPL-3.0-or-later. */
 export function setupCompanion({audio,submit,recognize,read,write,notice}){
  const $=id=>document.getElementById(id),stage=$("companionStage"),chat=$("chat");
- const defaults={nickname:"Babe",language:"en",voice:"",volume:.8,greeting:"session",intensity:1,reduced:false,mute:false,speakReplies:true};
+ const defaults={nickname:"Babe",language:read("arabic",false)?"ar":"en",voice:"",volume:.8,greeting:"session",intensity:1,reduced:false,mute:false,speakReplies:true};
  let beatContext=null,beatFrame=0,beatStream=null;
  let settings={...defaults,...read("voiceSettings",{})},speech=null,utterance=null,epoch=0,timers=[],blinkTimer=0,opened=false,lastGreeting=0,sessionGreeted=false,mode="idle",express="idle",audioVolume=null;
  const synth=window.speechSynthesis;
@@ -19,7 +19,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   if(settings.language==="so"&&!voice){$("voiceStatus").textContent="No Somali voice is installed. Text conversation remains available.";return}
   if(mode==="recognition"||mode==="listening")return;
   if(utterance){utterance=null;synth.cancel()}
-  const u=new SpeechSynthesisUtterance(text);u.lang=settings.language==="so"?"so-SO":"en-US";if(voice)u.voice=voice;u.volume=settings.volume;u.rate=.94;u.pitch=1.04;
+  const u=new SpeechSynthesisUtterance(text);u.lang=settings.language==="so"?"so-SO":settings.language==="ar"?"ar-SA":"en-US";if(voice)u.voice=voice;u.volume=settings.volume;u.rate=.94;u.pitch=1.04;
   utterance=u;
   u.onstart=()=>{if(utterance!==u)return;setMode("speaking");$("voiceStatus").textContent="Mahawi is speaking…";if(!audio.paused&&audioVolume===null){audioVolume=audio.volume;audio.volume=Math.min(audio.volume,.2)}};
   u.onboundary=()=>{if(utterance!==u)return;stage.classList.remove("syllable");void stage.offsetWidth;stage.classList.add("syllable")};
@@ -28,7 +28,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
  }
  function stopBeat(){cancelAnimationFrame(beatFrame);if(beatContext){beatContext.close().catch(()=>{});beatContext=null}beatStream=null;stage.style.setProperty("--beat","0")}
  function startBeat(){
-  stopBeat();if(settings.reduced||!chat.open||audio.paused)return;
+  stopBeat();if(read("reduce",false)||settings.reduced||!chat.open||audio.paused)return;
   const capture=audio.captureStream||audio.mozCaptureStream,AudioCtx=window.AudioContext||window.webkitAudioContext;
   if(!capture||!AudioCtx)return;
   try{const stream=capture.call(audio);if(!stream.getAudioTracks().length)return;beatStream=stream;const context=new AudioCtx();beatContext=context;const analyser=context.createAnalyser();analyser.fftSize=1024;context.createMediaStreamSource(stream).connect(analyser);const bins=new Uint8Array(analyser.frequencyBinCount);let average=0,pulse=0;
@@ -43,7 +43,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Speech){$("voiceStatus").textContent="Speech recognition is not supported by this browser. Type your message instead.";return}
   if(!read("speechConsent",false)){if(!confirm("Allow voice conversation? Your browser's speech service may process microphone audio."))return;write("speechConsent",true)}
-  const rec=new Speech();speech=rec;rec.lang=settings.language==="so"?"so-SO":"en-US";rec.continuous=false;rec.interimResults=true;let final="";
+  const rec=new Speech();speech=rec;rec.lang=settings.language==="so"?"so-SO":settings.language==="ar"?"ar-SA":"en-US";rec.continuous=false;rec.interimResults=true;let final="";
   rec.onstart=()=>{if(!audio.paused&&audioVolume===null){audioVolume=audio.volume;audio.volume=Math.min(audio.volume,.12)}setMode("listening");emotion("attentive");$("voiceStatus").textContent="Listening to your voice…"};
   rec.onresult=e=>{let partial="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=t;else partial+=t}$("voiceStatus").textContent=final+partial;stage.classList.add("heard");schedule(()=>stage.classList.remove("heard"),180)};
   rec.onerror=e=>{$("voiceStatus").textContent=e.error==="not-allowed"?"Microphone access was denied. You can type instead.":"Voice input unavailable. You can type instead.";speech=null;if(audioVolume!==null){audio.volume=audioVolume;audioVolume=null}setMode("idle");randomBlink()};
@@ -52,8 +52,8 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
  }
  function settingsDialog(){const d=document.createElement("dialog");d.className="voice-preferences";const h=document.createElement("h2");h.textContent="Mahawi preferences";d.append(h);function field(name,type,value,change,opts=[]){const l=document.createElement("label");l.textContent=name;const i=document.createElement(type==="select"?"select":"input");if(type==="select"){for(const [v,t] of opts){const o=document.createElement("option");o.value=v;o.textContent=t;i.append(o)}i.value=value}else{i.type=type;if(type==="checkbox")i.checked=value;else i.value=value;if(type==="range"){i.min=0;i.max=1;i.step=.1}if(type==="text")i.maxLength=40}i.onchange=()=>{change(type==="checkbox"?i.checked:type==="range"?Number(i.value):i.value);write("voiceSettings",settings);stage.style.setProperty("--motion",String(settings.intensity));stage.classList.toggle("reduce-motion",settings.reduced)};l.append(i);d.append(l)}
  field("Nickname","text",settings.nickname,v=>settings.nickname=v.trim().slice(0,40)||"Babe");
- field("Language","select",settings.language,v=>settings.language=v,[["en","English"],["so","Somali (if installed)"]]);
- field("Voice","select",settings.voice,v=>settings.voice=v,[["","Automatic"],...voices().filter(v=>/^(en|so)/i.test(v.lang)).map(v=>[v.voiceURI,v.name+" ("+v.lang+")"])]);
+ field("Language","select",settings.language,v=>settings.language=v,[["en","English"],["ar","العربية"],["so","Somali (if installed)"]]);
+ field("Voice","select",settings.voice,v=>settings.voice=v,[["","Automatic"],...voices().filter(v=>/^(en|ar|so)/i.test(v.lang)).map(v=>[v.voiceURI,v.name+" ("+v.lang+")"])]);
  field("Voice volume","range",settings.volume,v=>settings.volume=v);
  field("Greeting frequency","select",settings.greeting,v=>settings.greeting=v,[["session","Once per session"],["hourly","At most once per hour"],["always","On open (30s minimum)"],["never","Never"]]);
  field("Animation intensity","range",settings.intensity,v=>settings.intensity=v);

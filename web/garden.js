@@ -12,7 +12,7 @@ export function summary(log,prefix){
  }
  return [...totals.values()].sort((a,b)=>b.seconds-a.seconds)
 }
-export function garden({el,btn,read,write,state,audio,modal,render,collection,findTrack,step,playbackSettings}){
+export function garden({el,btn,read,write,state,audio,modal,render,collection,findTrack,playbackSettings}){
  const log=read('months',{})
  const themes=['Plum','Petal','Midnight','Mood','Artwork']
  const mood=t=>/happy|dance|joy|pop/i.test(t?.genre+' '+t?.mood)?'Petal':/ambient|sleep|calm|lofi/i.test(t?.genre+' '+t?.mood)?'Midnight':'Plum'
@@ -24,7 +24,7 @@ export function garden({el,btn,read,write,state,audio,modal,render,collection,fi
  let last=0,elapsed=0
  function update(play=false){
   const t=state.current,now=performance.now()
-  if(!t)return
+  if(!t||t.source==='sequence')return
   const month=log[periodKey()]??={}
   const entry=month[t.key]??={plays:0,seconds:0,title:t.title,artist:t.artist}
   if(play)entry.plays++
@@ -37,15 +37,6 @@ export function garden({el,btn,read,write,state,audio,modal,render,collection,fi
  audio.addEventListener('pause',()=>{last=0;write('months',log)})
  window.addEventListener('pagehide',()=>write('months',log))
  setInterval(()=>{if(!audio.paused&&!audio.seeking&&audio.readyState>=3)update()},1000)
- const art=document.getElementById('art')
- let origin
- art.addEventListener('touchstart',e=>{origin=e.touches[0]},{passive:true})
- art.addEventListener('touchend',e=>{
-  if(!origin)return
-  const end=e.changedTouches[0],dx=end.clientX-origin.clientX
-  if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(end.clientY-origin.clientY))step(dx<0?1:-1)
-  origin=null
- })
  function memories(period=periodKey()){
   const v=modal('Mahawi Memories'),items=summary(log,period)
   const mins=Math.floor(items.reduce((n,t)=>n+t.seconds,0)/60)
