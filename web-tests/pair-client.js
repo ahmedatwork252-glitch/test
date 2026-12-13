@@ -42,6 +42,9 @@ async function run(){
   await report('owner ready',dialog().match(/Room · ([a-f0-9]{10})/)[1])
   await wait(()=>dialog().includes('Friend · hello')&&dialog().includes('Friend · 🌷')&&dialog().includes('Morning · 1'),'listener events')
   await report('chat, vote and reaction visible to owner')
+  $('#audio').pause()
+  $('#audio').currentTime=12
+  await wait(()=>dialog().includes('Friend · synchronized'),'listener pause and seek')
   await click('End room')
   await wait(()=>button('Create room'),'ended')
   $('#modalClose').click()
@@ -67,6 +70,12 @@ async function run(){
   await click('Appearance')
   await click('Petal')
   if(document.body.dataset.theme!=='Petal')throw Error('Theme mismatch')
+  $('#modalClose').click()
+  const local=await wait(()=>[...document.querySelectorAll('#view button')].find(b=>b.textContent==='Local Music'),'local filter')
+  local.click()
+  const offline=await wait(()=>$('#view .trackrow .meta'),'indexed audio')
+  offline.click()
+  await wait(()=>$('#audio').src.startsWith('blob:')&&$('#audio').currentTime>.1,'local playback')
   await report('lyrics, offline copy, sound and appearance passed')
  }else{
   await click('Listen Together')
@@ -80,6 +89,9 @@ async function run(){
   await click('Suggest song')
   await click('🌷')
   $('input[placeholder="Message the room"]').value='hello'
+  await click('Send message')
+  await wait(()=>$('#audio').paused&&Math.abs($('#audio').currentTime-12)<1,'room seek')
+  $('input[placeholder="Message the room"]').value='synchronized'
   await click('Send message')
   await wait(()=>dialog().includes('Room ended'),'room closure')
   await report('closed for listener')
