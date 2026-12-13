@@ -1,3 +1,4 @@
+import * as cloud from "./cloud.js";
 /* MahawiPlay web client. GPL-3.0-or-later. No private keys. */
 const $=id=>document.getElementById(id);
 const API="https://api.audius.co/v1";
@@ -69,10 +70,33 @@ async function fetchLyrics(){const t=state.current;if(!t){notice("Choose a song 
 function message(text,user=false){const n=el("div","message"+(user?" user":""),text);$("messages").append(n);$("messages").scrollTop=$("messages").scrollHeight}
 function greeting(){const h=new Date().getHours();return (h<12?"Good morning":h<18?"Good afternoon":"Good evening")+"! 🌷 How are you feeling today?"}
 async function respond(q){const lower=q.toLowerCase().trim();if(/^(bye|goodbye|nabad|goodnight)/.test(lower))return "See you later. Take care of yourself! 🌷";if(/sad|murugo|lonely|upset|حزين/.test(lower))return "I'm sorry today feels heavy. Would you like to talk, or search for something gentle to listen to?";if(/happy|farxad|excited/.test(lower))return "I'm glad to hear that! What made today good?";if(/^(pause|stop|jooji)/.test(lower)){audio.pause();return "Playback paused."}if(/^(next|skip)/.test(lower)){step(1);return "I requested the next track in your queue."}if(/^(play |search |find |raadi )/.test(lower)){const term=q.replace(/^(play|search|find|raadi)\s+/i,"");state.filter="tracks";setPage("search");await search(term);const found=state.results.filter(t=>!t.blocked);if(!found.length)return "I couldn't find an available match. Try another artist or title.";if(lower.startsWith("play ")){await playTrack(found[0],found);return "I requested "+found[0].title+" by "+found[0].artist+". The player will show whether the source is available."}return "I found "+found.length+" results. Choose a song from Search."}if(/playlist|mix/.test(lower)){const tracks=rank(state.tracks).slice(0,20);if(!tracks.length)return "I need a real catalog before creating a playlist. Try refreshing the home page.";const p={id:crypto.randomUUID(),name:"Mahawi Mix",keys:tracks.map(t=>t.key),tracks};state.lists.push(p);saveState();setPage("library");return "I created Mahawi Mix with "+tracks.length+" catalog tracks ranked using your preferences. Some streams may be unavailable."}if(/taste|favorite|favourite/.test(lower))return state.favorites.length?"Your selected artists are "+state.favorites.map(a=>a.name).join(", ")+". I use these alongside your local likes and listening activity.":"Choose favorite artists in Settings so I can personalize your recommendations.";return "I'm Mahawi's local assistant, not a connected language model. I can search music, create a mix from your catalog, control playback and show your favorites. What would you like to listen to?"}
+
+function account(){const v=modal("Mahawi account");if(!cloud.configured){v.append(el("p","empty","Cloud login and advanced AI require the owner to configure a Supabase project. Local listening does not require an account."));return}if(cloud.user()){v.append(el("p","","Signed in as "+(cloud.user().email||"Mahawi listener")),btn("Sign out",async()=>{try{await cloud.logout()}catch{}account()}));return}const f=el("form","searchform");f.style.flexDirection="column";const email=el("input");email.type="email";email.placeholder="Email";email.required=true;const password=el("input");password.type="password";password.placeholder="Password";password.required=true;password.minLength=8;const status=el("p","statusline");const submit=el("button","primary","Sign in");const signup=btn("Create account",()=>authenticate(true));async function authenticate(create){if(!f.reportValidity())return;submit.disabled=true;signup.disabled=true;try{const ok=await cloud.signIn(email.value,password.value,create);if(ok){account();notice("Signed in to MahawiPlay.")}else status.textContent="Check your email to confirm your account before signing in."}catch(e){status.textContent=e.message}finally{submit.disabled=false;signup.disabled=false}}f.onsubmit=e=>{e.preventDefault();authenticate(false)};f.append(email,password,submit,signup,status);v.append(f)}
+const chatHistory=[];
+async function smartReply(q){
+ if(!cloud.configured||!cloud.user()||!read("aiConsent",false))return respond(q);
+ try{
+  const answer=await cloud.askAI(q,chatHistory.slice(-8),state.favorites.map(a=>a.name));
+  chatHistory.push({role:"user",text:q},{role:"assistant",text:answer.reply});if(chatHistory.length>16)chatHistory.splice(0,chatHistory.length-16);
+  if(answer.action==="pause"){audio.pause();return answer.reply+" Playback paused."}
+  if(answer.action==="next"){step(1);return answer.reply+" Next-track request sent."}
+  if(["search","play_search","create_playlist"].includes(answer.action)&&answer.query){
+    if(!confirm("Mahawi suggests "+answer.action.replaceAll("_"," ")+": "+answer.query+". Continue?"))return answer.reply;
+    state.filter="tracks";setPage("search");await search(answer.query);const found=state.results.filter(t=>t.key&&!t.blocked);
+    if(!found.length)return answer.reply+" No available catalog match was returned.";
+    if(answer.action==="play_search"){await playTrack(found[0],found);return answer.reply+" Playback requested for "+found[0].title+"."}
+    if(answer.action==="create_playlist"){state.lists.push({id:crypto.randomUUID(),name:answer.query.slice(0,100),keys:found.slice(0,30).map(t=>t.key),tracks:found.slice(0,30)});saveState();setPage("library");return answer.reply+" Playlist saved with "+Math.min(30,found.length)+" catalog tracks."}
+    return answer.reply+" "+found.length+" matches found.";
+  }
+  return answer.reply;
+ }catch(e){return "Online AI is unavailable: "+e.message+". "+await respond(q)}
+}
+function aiOptions(){const v=modal("Mahawi intelligence");v.append(el("p","sub","Local music controls work without an account. If the owner configures a language model, you can choose to send your messages and selected favorite artists to that service."));v.append(btn(read("aiConsent",false)?"Disable online AI":"Enable online AI",()=>{const enabled=!read("aiConsent",false);write("aiConsent",enabled);aiOptions()},"primary"),btn("Account",account));if(!cloud.configured)v.append(el("p","statusline","Online AI is not yet configured by the owner."))}
+
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)setPage(b.dataset.page)});
 $("import").onclick=()=>$("files").click();
 $("files").onchange=async e=>{let count=0;for(const f of e.target.files){try{const id=crypto.randomUUID();const t={id,key:"l:"+id,title:f.name.replace(/\.[^.]+$/,""),artist:"Imported audio",artistId:"",art:"",duration:0,genre:"",source:"local",blocked:false,blob:f};await dbOperation("readwrite",s=>s.put(t));count++}catch{notice("Could not store "+f.name+"; check available browser storage.")}}e.target.value="";await loadLocal();setPage("library");notice("Imported "+count+" audio file(s) into this browser.")};
-$("profile").onclick=()=>preferences(false);
+$("profile").onclick=()=>{const v=modal("Settings");v.append(btn("Favorite artists",()=>preferences(false)),btn("Account",account),btn("Mahawi intelligence",aiOptions))};
 $("play").onclick=async()=>{if(!state.current){setPage("search");return}try{if(audio.paused)await audio.play();else audio.pause()}catch{notice("This recording is unavailable.")}};
 $("prev").onclick=()=>audio.currentTime>3?audio.currentTime=0:step(-1);
 $("next").onclick=()=>step(1);
@@ -87,9 +111,9 @@ $("lyricFetch").onclick=fetchLyrics;$("lyricImport").onclick=()=>{if(state.curre
 $("lrc").onchange=async e=>{const f=e.target.files[0];const t=state.current;if(f&&t){const raw=await f.text();const data={syncedLyrics:raw,plainLyrics:raw};write("lyrics:"+t.key,data);if(state.current?.key===t.key)showLyrics(data)}e.target.value=""};
 $("queueBtn").onclick=()=>{const v=modal("Play queue");trackList(v,state.queue)};
 $("modalClose").onclick=()=>$("modal").close();
-$("mahawi").onclick=()=>{if(!$("messages").children.length)message(greeting());$("chat").showModal()};
+$("mahawi").onclick=()=>{if(!$("messages").children.length)message(greeting());$("chat").querySelector(".sub").textContent=cloud.configured&&cloud.user()&&read("aiConsent",false)?"Online AI enabled · validated music actions":"Local music assistant · optional online AI in Settings";$("chat").showModal()};
 $("chatClose").onclick=()=>$("chat").close();
-$("chatForm").onsubmit=async e=>{e.preventDefault();const q=$("chatText").value.trim();if(!q)return;const b=e.submitter;$("chatText").value="";message(q,true);if(b)b.disabled=true;try{message(await respond(q))}finally{if(b)b.disabled=false}};
+$("chatForm").onsubmit=async e=>{e.preventDefault();const q=$("chatText").value.trim();if(!q)return;const b=e.submitter;$("chatText").value="";message(q,true);if(b)b.disabled=true;try{message(await smartReply(q))}finally{if(b)b.disabled=false}};
 $("checkins").onclick=()=>{state.checkins=!state.checkins;saveState();$("checkins").textContent=state.checkins?"Turn off mood check-ins":"Turn on mood check-ins"};
 $("checkins").textContent=state.checkins?"Turn off mood check-ins":"Turn on mood check-ins";
 setInterval(()=>{if(state.checkins&&!document.hidden){message("How are you feeling? 🌷");$("mahawi").title="Mahawi: How are you feeling?"}},20*60*1000);
