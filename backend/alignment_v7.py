@@ -26,10 +26,11 @@ def validated_line(source, words, minimum=0.35):
                 return {"lineStart":begin,"lineEnd":end,"text":text,"words":[]}
             if not normal(original) or normal(original) != normal(w["word"]):
                 return {"lineStart":begin,"lineEnd":end,"text":text,"words":[]}
-            result["words"].append({"word":original,"start":a,"end":b})
+            result["words"].append({"word":original,"start":a,"end":b,"confidence":score})
             previous = b
         except (KeyError, ValueError, TypeError):
             return {"lineStart":begin,"lineEnd":end,"text":text,"words":[]}
+    result["confidence"] = min(w["confidence"] for w in result["words"])
     return result
 
 def align(audio_path, source, language, device="cpu"):
