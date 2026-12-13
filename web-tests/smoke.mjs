@@ -70,7 +70,23 @@ try{
  await page.screenshot({path:"/tmp/mahawi-companion.png",fullPage:true});
  await page.locator("#findSong").click();
  await page.locator("#recognitionStart").click();
- await page.waitForFunction(()=>document.querySelector("#recognitionStatus").textContent.includes("No microphone was activated."));
+ await page.waitForFunction(()=>document.querySelector("#recognitionStatus").textContent.includes("Index your imported music first"));
+ // Distinct, time-varying authorized synthetic audio fixture for local fingerprint QA.
+ const n=8000*16,ref=Buffer.alloc(44+n*2);wav.copy(ref,0,0,44);ref.writeUInt32LE(ref.length-8,4);ref.writeUInt32LE(n*2,40);
+ let seed=118;const random=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+ const notes=Array.from({length:81},()=>[300+Math.floor(random()*50)*13,700+Math.floor(random()*60)*17,1200+Math.floor(random()*60)*19]);
+ for(let j=0;j<n;j++){const t=j/8000,k=Math.floor(t*5),phase=t*5-k,env=Math.min(1,phase*12,(1-phase)*12);ref.writeInt16LE(Math.round(8000*env*notes[k].reduce((v,f)=>v+Math.sin(t*2*Math.PI*f),0)),44+j*2)}
+ await page.locator("#recognitionClose").click();
+ await page.locator("#chatClose").click();
+ await page.locator("#files").setInputFiles({name:"Fingerprint QA.wav",mimeType:"audio/wav",buffer:ref});
+ await page.getByText("Fingerprint QA",{exact:true}).first().waitFor();
+ await page.getByRole("button",{name:"Mahawi AI",exact:true}).click();
+ await page.locator("#findSong").click();
+ await page.locator("#indexLibrary").click();
+ await page.waitForFunction(()=>document.querySelector("#recognitionStatus").textContent.startsWith("Indexed "),{},{timeout:90000});
+ await page.locator("#identifyClip").setInputFiles({name:"sample.wav",mimeType:"audio/wav",buffer:ref});
+ await page.waitForFunction(()=>document.querySelector("#recognitionStatus").textContent.includes("Local fingerprint index"),{},{timeout:90000});
+ await page.getByRole("button",{name:"Play matched recording"}).waitFor();
  await page.locator("#recognitionClose").click();
  await page.locator("#chatClose").click();
  await page.getByRole("button",{name:"Home",exact:true}).click();
