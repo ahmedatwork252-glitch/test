@@ -59,9 +59,19 @@ jobs:
           python3 upgrade8.py upstream
           python3 scripts/check_native_tulip.py upstream
       - name: Compile in the test runner only
+        shell: bash
         working-directory: upstream
         run: |
           if [ ! -d "$ANDROID_HOME/platforms/android-37.2" ]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2'
           fi
-          bash gradlew :androidApp:assembleDebug :composeApp:jvmTest --no-daemon --console plain
+          for attempt in 1 2 3; do
+            if bash gradlew :androidApp:assembleDebug :composeApp:jvmTest --no-daemon --console plain 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+              test -n "$(find androidApp/build/outputs/apk/debug -name '*.apk' -print -quit)"
+              exit 0
+            fi
+            if [ "$attempt" = 3 ] || ! grep -Eq 'could not resolve plugin artifact|Could not (GET|HEAD|resolve|download)|Read timed out|Connection reset' "$RUNNER_TEMP/build.log"; then
+              exit 1
+            fi
+            sleep $((attempt * 20))
+          done

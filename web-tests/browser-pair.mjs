@@ -28,6 +28,7 @@ try{
  await new Promise((resolve,reject)=>{
   const timeout=setTimeout(()=>reject(Error('Two-profile browser timeout')),85000)
   timeout.unref()
+  const passed=new Set()
   server.on('request',req=>{
    const params=new URL(req.url,process.env.ORIGIN).searchParams
    const status=params.get('check')
@@ -35,7 +36,8 @@ try{
    console.log(status.slice(0,250))
    if(status==='owner ready')browser('listener',params.get('code'),390)
    if(status.startsWith('ERROR'))reject(Error(status))
-   if(status==='closed for listener')resolve()
+   if(status==='closed for listener'||status==='lyrics, offline copy, sound and appearance passed')passed.add(status)
+   if(passed.size===2)resolve()
   })
   browser('host',password,1360)
  })
