@@ -45,7 +45,28 @@ function publicCatalog(){
  const featured=catalog.featured.map(p=>({...p,keys:p.keys.filter(k=>visible.has(k))})).filter(p=>p.keys.length)
  return {songs,featured,banner:catalog.banner||''}
 }
+// Only the interactive launcher can issue owner links. Store hashes, never bearer values.
+const preview=env.MAHAWI_LINK_LOGIN==='1'
+const sessionFile=dir+'preview-sessions.json'
 const sessions=new Map(), hits=new Map()
+const scope=hash(origin+'|'+(env.OWNER_TOTP_BASE32||'')).toString('hex')
+if(preview&&fs.existsSync(sessionFile)){
+ const saved=JSON.parse(fs.readFileSync(sessionFile))
+ if(saved.scope===scope)for(const [id,s] of saved.sessions)if(s.until>Date.now())sessions.set(id,s)
+}
+function commitSessions(){
+ if(!preview)return
+ const tmp=sessionFile+'.'+token(8)
+ fs.writeFileSync(tmp,JSON.stringify({scope,sessions:[...sessions]}),{mode:0o600,flag:'wx',flush:true})
+ fs.renameSync(tmp,sessionFile)
+}
+let invitation
+export function issueOwnerLink(){
+ check(preview,403)
+ const value=token()
+ invitation={digest:hash(value),until:Date.now()+600000}
+ return origin+'/#owner='+value
+}
 const cookie=secure?'__Host-mahawi':'mahawi'
 function check(condition,status=400){
  if(!condition) throw Object.assign(Error(),{status})
@@ -112,7 +133,8 @@ async function handle(req,res){
  // A household can share one address. Bound polls separately from writes.
  const poll=path==='/api/room/poll'
  limit(poll?'poll:'+ip:ip,poll?1250:600)
- const sid=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
+ const rawSid=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
+ const sid=rawSid?hash(rawSid).toString('hex'):null
  const djCookie=secure?'__Host-mahawiDJ':'mahawiDJ'
  const djId=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(djCookie+'='))?.slice(djCookie.length+1)
  const session=sessions.get(sid)
@@ -127,7 +149,7 @@ async function handle(req,res){
     sessions:[...sessions.values()].filter(x=>x.until>Date.now()).map(x=>({id:x.id,agent:x.agent,until:x.until,current:x===session})),
     secure,secondFactor:!!env.OWNER_TOTP_BASE32})
   }
-  if(path==='/api/catalog')return json({...publicCatalog(),previewId:env.MAHAWI_PREVIEW_ID||null,otpRequired:!!env.OWNER_TOTP_BASE32,gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
+  if(path==='/api/catalog')return json({...publicCatalog(),linkLogin:preview,otpRequired:!!env.OWNER_TOTP_BASE32,gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
     insights:owner?stats.report():null,backup:owner?archive.status():null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id&&(owner||published(t)))
   const download=catalog.songs.find(t=>path==='/offline/'+t.id&&published(t)&&t.offline)
@@ -149,13 +171,17 @@ async function handle(req,res){
   limit('all-login',60)
   limit('login'+ip,6)
   res.setHeader('X-Mahawi-Login','credentials')
-  check(env.OWNER_PASSWORD?.length>=16&&typeof data.password==='string'&&timingSafeEqual(hash(data.password),hash(env.OWNER_PASSWORD)),403)
+  if(preview){
+   check(invitation&&invitation.until>Date.now()&&typeof data.link==='string'&&timingSafeEqual(hash(data.link),invitation.digest),403)
+  }else check(env.OWNER_PASSWORD?.length>=16&&typeof data.password==='string'&&timingSafeEqual(hash(data.password),hash(env.OWNER_PASSWORD)),403)
   check(verifyOtp(data.otp),403)
   res.removeHeader("X-Mahawi-Login")
-  const key=token()
+  if(preview)invitation=null
+  const key=token(),seconds=preview?2592000:28800
   sessions.delete(sid)
-  sessions.set(key,{id:token(12),agent:(req.headers['user-agent']||'unknown').slice(0,180),until:Date.now()+28800000})
-  res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(secure?'; Secure':''))
+  sessions.set(hash(key).toString('hex'),{id:token(12),agent:(req.headers['user-agent']||'unknown').slice(0,180),until:Date.now()+seconds*1000})
+  commitSessions()
+  res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+seconds+(secure?'; Secure':''))
   return json(true)
  }
  if(path==='/api/listening'){
@@ -213,11 +239,13 @@ async function handle(req,res){
   const found=[...sessions].find(([key,s])=>key!==sid&&s.id===data.id)
   check(found,404)
   sessions.delete(found[0])
+  commitSessions()
  }else if(path==='/api/schedule'){
   check(Number.isSafeInteger(data.at)&&data.at>=0&&data.at<8640000000000000&&songs.some(t=>t.id===data.id))
   save({...catalog,songs:songs.map(t=>t.id===data.id?{...t,publishAt:data.at}:t)})
  }else if(path==='/api/logout'){
   sessions.delete(sid)
+  commitSessions()
   res.setHeader('Set-Cookie',cookie+'=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'+(secure?'; Secure':''))
  }
  else if(upload){

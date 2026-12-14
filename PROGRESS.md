@@ -65,3 +65,6 @@ Codespaces preview fix. The launcher derives the external HTTPS origin from the 
 ### V29 Studio web design
 Restored the supplied DJ stylesheet and existing Figma layout, adapted the older HTML lyrics disclosure and updated the current service worker cache instead of reverting to v15. The optional floral-photos.css was absent. Retained pairing, splash, Gemini and Codespaces. Checked desktop and 390px views in Chromium, pair playback, offline, lyrics, dashboard navigation, shared DJ and simulated Codespaces.
 V30 owner login diagnostics. Preview IDs, conditional authenticator input and separate origin, credential and cookie errors. Tested rejection, pasted password whitespace, Chrome pair and simulated Codespaces.
+
+### V31
+Windows and Codespaces launchers use one-time owner links. Preview browsers remember owner access for 30 days. Regular links grant no admin access. Explicit authenticator and manual server password settings remain enforced. Tested isolated startup, link replay rejection, restart, persistent sign-out, simulated Codespaces, shared DJ and Chromium with separate owner and listener profiles. No live Codespace or Windows auto-open test.

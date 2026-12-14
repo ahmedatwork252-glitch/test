@@ -9,7 +9,8 @@ export async function request(action,data,file){
  if(action==='login'&&r.status===403){
   const reason=r.headers.get('X-Mahawi-Login')
   if(reason==='origin')throw Error('Wrong address. Open the exact URL printed by the running server in a new browser tab.')
-  if(reason==='credentials')throw Error(studio.otpRequired?'Check the current password and use a fresh six-digit authenticator code.':'Password rejected. Copy only the password from the running terminal. Restarting changes it.')
+  if(data.link)throw Error('This owner link expired, was already used, or needs a fresh authenticator code. Press Enter in the server terminal for a new link.')
+  if(reason==='credentials')throw Error(studio.otpRequired?'Check the current password and use a fresh six-digit authenticator code.':'Check your server owner password.')
   throw Error('Sign-in blocked. Open the current server URL in a new tab and check your GitHub sign-in if using Codespaces.')
  }
  if(r.status===409&&action==='upload')throw Error('An identical audio file is already in this studio.')
@@ -34,15 +35,27 @@ export function dashboard({modal,el,btn,state,render,rooms}){
   const label=el('label','field',name),x=el('input')
   x.type=type;x.value=value;label.append(x);v.append(label);return x
  }
+ if(!studio.owner&&studio.linkLogin===undefined){
+  status.textContent='Checking studio access…'
+  reload().then(()=>{
+   if(!status.isConnected)return
+   if(studio.linkLogin===undefined)status.textContent='Update the server and refresh this page.'
+   else dashboard({modal,el,btn,state,render,rooms})
+  }).catch(()=>{status.textContent='Reconnect to the studio and try again.'})
+  return
+ }
+ if(!studio.owner&&studio.linkLogin){
+  v.append(el('p','','This browser is in listener mode.'),el('p','sub','To manage the studio, open the private owner link from your server terminal. Press Enter there for a fresh link.'))
+  return
+ }
  if(!studio.owner){
   const password=input('Owner password','password')
   password.autocomplete='off'
-  if(studio.previewId)v.prepend(el('p','sub','Preview ID '+studio.previewId+' · Match this with your terminal. Use the password printed below that ID.'))
   const otp=studio.otpRequired===false?null:input('Authenticator code','text')
   if(otp){otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.maxLength=6}
   else v.append(el('p','sub','No authenticator code required.'))
   const login=action('Sign in',async()=>{
-   const value=studio.previewId?password.value.trim():password.value
+   const value=password.value
    if(!value)throw Error('Enter your owner password.')
    if(otp&&studio.otpRequired&&!/^\d{6}$/.test(otp.value.trim()))throw Error('Enter the six-digit code from your authenticator app.')
    await request('login',{password:value,otp:otp?.value.trim()||''})

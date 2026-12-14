@@ -7,7 +7,7 @@ This branch extends the web app and the existing GPL SimpMusic build kit. See [P
 1. Download the [feature branch ZIP](https://github.com/ahmedatwork252-glitch/test/archive/refs/heads/feature/mahawi-tulip.zip) and choose **Extract All**. Keep all the files together.
 2. Open the extracted folder. If Windows created a second folder with the same name, open it too. Double-click **Start-MahawiPlay.cmd** next to **server.mjs**. You need Node.js 24 or newer. Node 26 is supported.
 3. Keep the window open and go to [MahawiPlay on this computer](http://127.0.0.1:8080) if your browser does not open. Choose **Skip** to go straight to Home.
-4. Select **Import audio** for private files or **Owner dashboard** to manage the shared catalog. The one-click launcher prints a new owner password in its window on every launch. Keep it private. Stop the server with Ctrl+C.
+4. Select **Import audio** for private files or **Owner dashboard** to manage the shared catalog. The launcher opens your private owner link on Windows. If needed, open the link printed in the terminal yourself. Keep it private. Stop the server with Ctrl+C.
 
 The launcher sets a local-only address and omits the YouTube key. If port 8080 is busy, close the earlier MahawiPlay console or use the manual server with a different PORT. Your server catalog lives under .mahawi in the launch folder. Before switching to a new ZIP, stop the old process and copy that entire private folder to the new location. Never put it in web/ or commit it.
 
@@ -41,6 +41,12 @@ The launcher sets a local-only address and omits the YouTube key. If port 8080 i
 | Owner dashboard | Drop up to 12 files for a batch, or schedule a single song for a local date and time. Reopen the catalog to see newly released songs. The server checks access on every stream and download. Already saved copies remain on devices. Exact duplicate audio bytes are rejected. |
 | Owner dashboard → Server & sessions | Review free disk space, uptime, opted-in play counts, recovery snapshot dates and owner devices. The view updates every ten seconds. Revoke other sign-ins by session. |
 | Profile → Backup & restore | Use a new long passphrase for the encrypted .mahawi export. It includes library references and diary entries with resized photos. It excludes login data, original songs, server snapshots and lyrics. Use the same passphrase to restore. Existing references must resolve against the current catalog. Diary entries merge by track ID. There is no passphrase reset. |
+
+### Passwordless preview access
+
+For Start-MahawiPlay.cmd, Start-Gemini.cmd and node launch.mjs, open the **private owner link** on your own browser. It works once for 10 minutes. Press Enter in an interactive server terminal to replace it. A configured authenticator still applies. The app clears the fragment from the address bar. Never share the link, terminal or browser profile. Use separate browser profiles if sharing a computer.
+
+The browser stays signed in for 30 days across server restarts on the same address with the same private data folder. Use Sign out to forget this browser or Server & sessions to revoke another. The regular app address grants listener access only on a separate browser. It does not grant access to a private Codespace. Manual server.mjs hosting retains password sign-in.
 
 ### Private listening and invitations
 

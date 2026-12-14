@@ -23,6 +23,9 @@ import {setupRecognition} from "./recognition.js";
 import {romanize,parts,parseLRC,parseLyrics,parseTTML,validateTimedLines,wordProgress,lookupLyrics,lineAt,norm} from "./lyrics.js";
 import * as cloud from "./cloud.js";
 /* MahawiPlay web client. GPL-3.0-or-later. No private keys. */
+// Strip the single-use fragment before rendering, sharing or navigating.
+let ownerLink=location.hash.match(/^#owner=([a-f0-9]{64})$/)?.[1]
+if(ownerLink)history.replaceState(null,'',location.pathname+location.search)
 const $=id=>document.getElementById(id);
 const API="https://api.audius.co/v1";
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem("mp8:"+k))??d}catch{return d}};
@@ -183,7 +186,33 @@ const playbackSettings=transport({audio,state,step,modal,btn,el,read,write})
 const memories=keepsake({read,write,el,btn,modal,state,allTracks,collection,dbOperation,saveState})
 const journal=garden({el,btn,read,write,state,audio,modal,render,collection,findTrack,step,playbackSettings})
 const ownerPanel=()=>dashboard({modal,el,btn,state,render,rooms})
+async function claimOwner(){
+ const v=modal('Owner dashboard')
+ const status=el('p','sub','Opening your studio…')
+ const otp=el('input')
+ const signIn=async()=>{
+  if(!ownerLink)return
+  submit.disabled=true
+  try{
+   await request('login',{link:ownerLink,otp:otp.value.trim()})
+   ownerLink=null
+   await reload()
+   if(!studio.owner)throw Error('Allow cookies and open the private link in a new tab.')
+   render()
+   if(status.isConnected&&$("modal").open)ownerPanel()
+  }catch(err){status.textContent=err.message;submit.disabled=false}
+ }
+ const submit=btn("Continue",signIn,"primary")
+ v.append(status)
+ if(!studio.linkLogin){status.textContent="Open the link from the current launcher.";return}
+ if(!studio.otpRequired)return signIn()
+ status.textContent='Enter your authenticator code to continue.'
+ otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.maxLength=6
+ otp.setAttribute('aria-label','Authenticator code')
+ v.append(otp,submit);otp.focus()
+}
 reload().then(()=>{
+ if(ownerLink)return claimOwner()
  const params=new URLSearchParams(location.hash.slice(1))
  const shared=studio.songs.find(t=>params.get("song")===t.id)
  if(shared){
@@ -191,7 +220,7 @@ reload().then(()=>{
   render()
  }
  else render()
-}).catch(()=>{})
+}).catch(()=>{if(ownerLink)notice("Cannot reach the owner server. Open a fresh link from your terminal.")})
 
 const lyricTheme=createArtworkTheme($("fullLyrics"));let playerArt="";const playerPaletteRoot=document.createElement("div");const computePlayerTheme=createArtworkTheme(playerPaletteRoot);async function updatePlayerPalette(art){if(art===playerArt)return;playerArt=art;await computePlayerTheme(art);if(playerArt!==art)return;for(const key of ["base","top"])document.documentElement.style.setProperty("--player-"+key,playerPaletteRoot.style.getPropertyValue("--lyric-bg"+(key==="top"?"-top":"")))}
 async function playTrack(t,q,options={}){if(!t)return false;if(t.metadataOnly){catalogOptions(t);return false}if(t.blocked){notice("This recording is restricted by its provider.");return false}const version=++playVersion;recoveryUsed=!!options.recover;lastPlaybackPosition=Number(options.position)||0;hadPlayback=false;if(state.current&&!audio.paused&&audio.currentTime<20&&state.current.source!=="sequence"&&!options.recover&&audio.duration-audio.currentTime>8)record(state.current,"skips");audio.pause();audio.removeAttribute("src");audio.load();if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}state.current=t;state.queue=Array.isArray(q)&&q.length?q.filter(x=>!x.blocked&&!x.metadataOnly):[t];state.index=state.queue.findIndex(x=>x.key===t.key);if(state.index<0){state.queue.unshift(t);state.index=0}recorded=false;activeLine=-1;state.lyrics=[];state.lyricsRaw=null;updatePlayer();loadLyricsCache(t);try{let src;if(t.source==="sequence"&&options.sequence){src=blobURL=URL.createObjectURL(options.sequence)}else if(t.source==="upload"&&/^[a-f0-9]{32}$/.test(t.id)){src="/audio/"+t.id}else if(t.source==="local"){const file=await dbOperation("readonly",s=>s.get(t.id));if(version!==playVersion)return;if(!file?.blob)throw Error("Local audio file is missing");blobURL=URL.createObjectURL(file.blob);src=blobURL}else if(t.source==="commons"||t.source==="navidrome"){src=authorizedStream(t,read("personalQuality",0))}else{if(t.source!=="audius"||!idOK(t.id))throw Error("Invalid track ID");src=API+"/tracks/"+encodeURIComponent(t.id)+"/stream?app_name=MahawiPlay"}if(version!==playVersion)return;audio.src=src;if(options.restore||options.recover){const seek=()=>{if(version===playVersion&&Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(Number(options.position)||0,Math.max(0,audio.duration-.25)))};audio.addEventListener("loadedmetadata",seek,{once:true});audio.load();if(options.restore)return true}await audio.play();if(version===playVersion){notice("");return !audio.paused}}catch(e){if(version===playVersion)notice("This recording isn’t available right now. Try another version.")}}
@@ -456,7 +485,7 @@ $("voiceSettings").onclick=companion.settingsDialog;
 verses({state,audio,btn,el,modal,showLyrics,storeLyrics,read,write,jumpLyric})
 const splash=$("splash");requestAnimationFrame(()=>requestAnimationFrame(()=>splash?.remove()))
 const initial=location.hash.slice(1);if(["home","search","chart","artists","library"].includes(initial))state.page=initial;
-render();Promise.all([loadLocal(),loadCatalog()]).then(async()=>{await restorePlayback();if(state.page!=="search")render()});refreshHome();updatePlayer();if(!read("onboarded",false)&&!initial.startsWith("join=")&&!initial.startsWith("room="))onboarding();
+render();Promise.all([loadLocal(),loadCatalog()]).then(async()=>{await restorePlayback();if(state.page!=="search")render()});refreshHome();updatePlayer();if(!ownerLink&&!read("onboarded",false)&&!initial.startsWith("join=")&&!initial.startsWith("room="))onboarding();
 if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(/^join=[a-f0-9]{10}$/.test(initial)){$("modal").close();rooms()}
 if(initial.startsWith("room="))rooms(new URLSearchParams(initial).get("mode")==="just_us"?"just_us":"jam");

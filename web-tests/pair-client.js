@@ -24,7 +24,8 @@ async function run(){
  $('#profile').click()
  if(host){
   await click('Owner dashboard')
-  $('#modalBody input[type=password]').value=params.get('host')
+  const passwordField=await wait(()=>$('#modalBody input[type=password]'),'manual owner form')
+  passwordField.value=params.get('host')
   await click('Sign in')
   await click('Upload song')
   const fields=$('#modalBody').querySelectorAll('input[type=text]')
