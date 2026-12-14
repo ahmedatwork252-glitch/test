@@ -1,57 +1,53 @@
-/* Mahawi "record club" skin. Loaded last: changes layout as well as colour. */
-:root{--bg:#1d14b8;--panel:#120c75;--card:#2b21d0;--muted:#d5d0ff;--pink:#ff5fa2;--soft:#ffc2dc;--cream:#fff3e3;--ink:#0e0a3d;--orange:#ff8a3d}
-body{background:var(--bg)}
-body main,body:not([data-page=home]) main{background:transparent!important;position:relative;z-index:1}
-body::before{content:"";position:fixed;inset:-20%;background:radial-gradient(35% 35% at 20% 30%,#ff5fa2aa,transparent 70%),radial-gradient(35% 35% at 80% 65%,#ff8a3d88,transparent 70%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
-h1{font-size:clamp(3rem,9vw,6.5rem)!important;font-weight:900;letter-spacing:-.06em;line-height:.9}
-header{align-items:flex-end}header .greeting .avatar{display:none}
-.section-head h2{font-size:clamp(1.8rem,4vw,2.8rem)!important;font-weight:900;letter-spacing:-.04em}
-/* Home banner */
-body[data-page=home] .hero{display:block!important;background:var(--pink)!important;color:var(--ink);border-radius:40px;padding:clamp(24px,5vw,56px);position:relative;overflow:hidden;min-height:240px}
-.hero *{position:relative;z-index:1;color:inherit}
-body .hero::after{content:"";position:absolute;z-index:0;width:320px;aspect-ratio:1;right:-80px;top:-40px;border-radius:50%;background:repeating-radial-gradient(circle,#0e0a3d 0 5px,#2a2370 6px 8px);-webkit-mask:radial-gradient(circle,transparent 12%,#000 13%);mask:radial-gradient(circle,transparent 12%,#000 13%);animation:spin 8s linear infinite}
-.hero input{color:var(--ink);background:var(--cream)}
-/* Cards become records */
-body .rail{grid-auto-columns:minmax(170px,220px);gap:22px;padding:12px 4px}
-body .rail .tile{background:var(--cream)!important;color:var(--ink);border-radius:999px 999px 28px 28px;padding:12px 12px 18px;text-align:center;transition:transform .25s}
-body .rail .tile small{color:#4b4580}
-body .rail .tile .cover{border-radius:50%!important;border:8px solid var(--ink);aspect-ratio:1}
-.rail .tile:hover{transform:translateY(-10px) rotate(-2deg)}
-.rail .tile:hover .cover{animation:spin 3s linear infinite}
-body .jump-grid .jump-item{background:var(--orange);color:var(--ink);border-radius:999px;overflow:hidden}
-body .jump-grid .jump-item:nth-child(3n+2){background:var(--pink)}
-body .jump-grid .jump-item:nth-child(3n){background:var(--cream)}
-body .jump-item .cover{border-radius:50%}
-body .library-entry,body .trackrow{background:#ffffff17;border-radius:22px}
-body .browse-tile{border-radius:36px}
+/* Mahawi studio skin: sidebar, gradient banner, square art, now-playing rail, player bar. */
+:root{--bg:#121014;--panel:#1a171e;--card:#221e28;--muted:#9f98a8;--pink:#ff4f93;--violet:#7b5cff;--blue:#3c6bff;--grad:linear-gradient(120deg,#3c6bff,#8d55ff 45%,#ff4f93 80%,#ff8a5c)}
+body{background:#08070a}
+body main,body:not([data-page=home]) main{background:var(--bg)!important;min-width:0}
+header .greeting .avatar{display:none}
+h1{font-size:clamp(1.8rem,3vw,2.5rem)!important;font-weight:750;letter-spacing:-.03em}
+.section-head h2{font-size:1.45rem!important;font-weight:700}
+/* Banner */
+body[data-page=home] .hero{display:flex!important;align-items:center;min-height:280px;padding:clamp(24px,4vw,44px);border-radius:28px;background:var(--grad)!important;background-size:220% 220%!important;animation:flow 12s ease-in-out infinite alternate;color:#fff;position:relative;overflow:hidden}
+.hero>*{position:relative;z-index:1}.hero h2{font-size:clamp(2rem,3.6vw,3.2rem)!important;font-weight:800}
+.hero p,.hero .hero-kicker{color:#fffd!important}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:340px;height:340px;border-radius:42% 58% 63% 37%;background:#ffffff2e;animation:spin 16s linear infinite}
+.hero-search{display:flex;gap:8px;flex-wrap:wrap}
+.hero-search input{background:#0004;border:1px solid #fff5;color:#fff;border-radius:999px;padding:12px 18px;min-width:0}
+.hero-search input::placeholder{color:#fffc}
+.hero-search button{background:#fff!important;color:#17101f!important}
+/* Art cards */
+body .rail{gap:18px;padding:8px 0}
+body .rail .tile{background:transparent!important;padding:0;border-radius:18px;transition:transform .25s}
+body .rail .tile .cover{aspect-ratio:1;border-radius:18px!important;box-shadow:0 14px 28px #0008}
+.rail .tile:hover{transform:translateY(-8px)}
+.rail .tile:hover .cover{box-shadow:0 18px 36px #7b5cff77}
+body .jump-grid .jump-item{background:var(--card);border-radius:16px;overflow:hidden;transition:background .2s}
+body .jump-grid .jump-item:hover{background:#322b3d}
+body .trackrow{background:var(--card);border-radius:14px;margin-bottom:8px}
+body .library-entry{background:var(--card);border-radius:18px}
 button{border-radius:999px}
-.primary,#detailPlay,body .player .controls .play{background:var(--orange)!important;color:var(--ink)!important}
-button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
-body .player{background:var(--cream);color:var(--ink);border:0;border-radius:999px;box-shadow:0 14px 40px #0007}
-body .player button,body .player span,body .player small{color:var(--ink)}
-body .player .mini-art{border-radius:50%;overflow:hidden}
-body .side{background:var(--panel)}
-.side .big-art,.side .big-art .cover{border-radius:50%!important;overflow:hidden}
-.side.playing .big-art{animation:spin 9s linear infinite}
-body[data-page=mahawi] #view::before{content:"";display:block;width:min(220px,55vw);aspect-ratio:1;margin:0 auto 28px;border-radius:44% 56% 62% 38%;background:conic-gradient(var(--pink),var(--orange),var(--cream),var(--pink));animation:spin 6s linear infinite}
-#view{animation:enter .5s cubic-bezier(.2,.9,.3,1.2)}
-#nav button{font-weight:800;border-radius:999px}
-#nav button.active{background:var(--cream)!important;color:var(--ink)}
+.primary,#detailPlay,body .player .controls .play{background:#fff!important;color:#17101f!important}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.big-art,.side .big-art .cover{border-radius:22px!important;overflow:hidden}
+.side.playing .big-art{animation:glow 3s ease-in-out infinite}
+body[data-page=mahawi] #view::before{content:"";display:block;height:180px;margin-bottom:24px;border-radius:28px;background:var(--grad);background-size:220% 220%;animation:flow 5s ease-in-out infinite alternate}
+#view{animation:enter .4s ease-out}
 @media(min-width:701px){
- body .shell,body .shell.details-hidden{grid-template-columns:minmax(0,1fr);padding-bottom:120px}
- body aside{position:fixed;z-index:20;inset:12px 16px auto;width:auto;height:68px;display:flex;flex-direction:row;align-items:center;gap:18px;padding:0 22px;background:var(--panel);border-radius:999px;overflow:hidden}
- body aside #nav{display:flex;flex-direction:row;margin:0 auto;gap:4px}
- body aside #nav button{padding:8px 16px;width:auto}
- aside .desktop-shortcuts,aside .sidebar-playlists,aside .aside-bottom small,aside .aside-bottom a[href="floral-credits.json"]{display:none}
- aside .aside-bottom{display:flex;gap:14px;align-items:center;margin:0;padding:0;font-size:12px}
- body main{padding:104px clamp(20px,6vw,90px) 32px}
- body .player{left:max(16px,calc(50vw - 560px));right:max(16px,calc(50vw - 560px));bottom:14px;width:auto;padding:12px 28px}
- body .side.open,body .side.immersive{top:92px;bottom:120px;right:16px;border-radius:32px}
+ body .shell,body .shell.details-hidden{grid-template-columns:230px minmax(0,1fr);padding:14px 14px 116px;background:#08070a}
+ body aside{position:sticky;top:14px;height:calc(100dvh - 130px);overflow:auto;padding:24px 18px;border-radius:24px 0 0 24px;background:linear-gradient(170deg,#3a1b3f,#1a171e 40%)}
+ body main{padding:8px 30px 30px}
+ body #nav button{width:100%;padding:10px 14px;border-radius:12px}
+ body #nav button.active{background:#ffffff14;box-shadow:inset -3px 0 var(--pink);color:#fff}
+ body .player{left:14px;right:14px;bottom:14px;width:auto;border:1px solid #ffffff17;border-radius:24px;background:#1d1924ee;padding:12px 24px}
+ body .side.open,body .side.immersive{top:14px;bottom:116px;right:14px;border-radius:24px}
 }
-@media(min-width:701px) and (max-width:1000px){aside .brand,aside .aside-bottom a{display:none}}
-@media(max-width:700px){body aside{background:var(--panel);border-radius:28px 28px 0 0}body .player{background:var(--cream)}body[data-page=home] .hero{border-radius:28px}}
+@media(min-width:1100px){
+ body .shell,body .shell.details-hidden{grid-template-columns:230px minmax(0,1fr) 312px}
+ body .shell .side:not(.open):not(.immersive){display:block;position:sticky;top:14px;width:auto;height:calc(100dvh - 130px);border:0;border-radius:0 24px 24px 0;box-shadow:none;background:var(--panel)}
+}
+@media(max-width:700px){body[data-page=home] .hero{min-height:220px;border-radius:22px}}
+@keyframes flow{to{background-position:100% 100%}}
 @keyframes spin{to{rotate:360deg}}
-@keyframes drift{to{transform:translate(8%,-7%) scale(1.15)}}
-@keyframes enter{from{opacity:0;transform:translateY(40px)}}
+@keyframes glow{50%{box-shadow:0 0 50px #7b5cffaa}}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body.reduce-motion *,body.reduce-motion::before,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important}
