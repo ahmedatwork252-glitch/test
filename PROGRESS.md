@@ -31,3 +31,7 @@
 ## Release blockers
 
 Do not distribute this preview until the existing notice, exact-package and native release reviews are complete. No release switches have been changed. Before release, verify Android hardware playback, authorized YouTube embedding with a restricted server key, live Audius availability, accessibility and localization, and an offline browser cold start. The static Pages workflow cannot serve the owner and room API. No merge, deployment or production signing was performed.
+
+## V17–25 work
+
+- V22. Preserved SimpMusic widgets and car service. Added private offline studio saves, deletion, notification artwork, offline Bluetooth skip and paused-service expiry. Clean native patch test passed. Physical device checks remain.

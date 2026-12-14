@@ -19,6 +19,22 @@ public final class MahawiLocalService extends Service {
     private AudioManager manager;
     private AudioFocusRequest focus;
     private boolean ready;
+    private String savedId;
+    private android.graphics.Bitmap cover;
+    private final Handler idle=new Handler(Looper.getMainLooper());
+    private final Runnable expire=()->{if(ready&&!player.isPlaying())stopSelf();};
+    private void skip(int direction){
+        java.util.List<String> keys=MahawiOffline.keys(this);
+        int current=keys.indexOf(savedId);
+        if(current>=0)MahawiOffline.play(this,keys.get((current+direction+keys.size())%keys.size()));
+    }
+    private void metadata(){
+        MediaMetadata.Builder data=new MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE,title)
+            .putLong(MediaMetadata.METADATA_KEY_DURATION,player.getDuration());
+        if(cover!=null)data.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,cover);
+        session.setMetadata(data.build());
+    }
     private String title = "MahawiPlay";
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) { pause(); }
@@ -33,6 +49,8 @@ public final class MahawiLocalService extends Service {
             .setOnAudioFocusChangeListener(change -> { if (change < 0) pause(); }).build();
         session = new MediaSession(this,CHANNEL);
         session.setCallback(new MediaSession.Callback() {
+            @Override public void onSkipToNext(){skip(1);}
+            @Override public void onSkipToPrevious(){skip(-1);}
             @Override public void onPlay() { resume(); }
             @Override public void onPause() { pause(); }
             @Override public void onStop() { stopSelf(); }
@@ -55,12 +73,13 @@ public final class MahawiLocalService extends Service {
         boolean playing = ready && player.isPlaying();
         session.setPlaybackState(new PlaybackState.Builder()
             .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE |
-                PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_STOP)
+                PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SEEK_TO | PlaybackState.ACTION_STOP |
+                (savedId==null?0:PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS))
             .setState(!ready ? PlaybackState.STATE_BUFFERING :
                 playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
                 ready ? player.getCurrentPosition() : 0,playing ? 1f : 0f).build());
         Notification n = new Notification.Builder(this,CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(title)
+            .setLargeIcon(cover).setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(title)
             .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0,1))
             .addAction(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
                 playing ? "Pause" : "Play",action(playing ? "pause" : "play"))
@@ -71,13 +90,14 @@ public final class MahawiLocalService extends Service {
     private void pause() {
         if (ready && player.isPlaying()) {
             player.pause();
+            idle.removeCallbacks(expire);idle.postDelayed(expire,15*60*1000L);
             manager.abandonAudioFocusRequest(focus);
             publish();
         }
     }
     private void resume() {
         if (ready && manager.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-            player.start();
+            idle.removeCallbacks(expire);player.start();
             publish();
         }
     }
@@ -91,11 +111,17 @@ public final class MahawiLocalService extends Service {
         }
         ready=false;
         if (player!=null) player.release();
+        idle.removeCallbacks(expire);
+        savedId=null;cover=null;
         player=new MediaPlayer();
         publish();
         try {
             boolean studio=MahawiStudio.valid(uri);
-            if (studio) {
+            if ("mahawi-offline".equals(uri.getScheme())) {
+                savedId=uri.getLastPathSegment();
+                if(!MahawiOffline.file(this,savedId).isFile())throw new IllegalArgumentException();
+                title=MahawiOffline.index(this).getString(savedId,"Saved song");
+            } else if (studio) {
                 title=intent.getStringExtra("label");
             } else {
             if (!"content".equals(uri.getScheme()) ||
@@ -112,15 +138,21 @@ public final class MahawiLocalService extends Service {
             player.setOnPreparedListener(p -> {
                 if (p!=player) return;
                 ready=true;
-                session.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,title)
-                    .putLong(MediaMetadata.METADATA_KEY_DURATION,p.getDuration()).build());
+                metadata();
+                MahawiCompanion.IO.execute(()->{
+                    android.graphics.Bitmap image=MahawiOffline.artwork(this,uri,intent.getByteArrayExtra("art"));
+                    if(image!=null)idle.post(()->{
+                        if(ready&&player==p){cover=image;metadata();publish();}
+                    });
+                });
                 session.setActive(true);
                 publish();
                 resume();
             });
             player.setOnErrorListener((p,what,extra)->{stopSelf(id);return true;});
             player.setOnCompletionListener(p->stopSelf(id));
-            if(studio) {
+            if(savedId!=null)player.setDataSource(MahawiOffline.file(this,savedId).getPath());
+            else if(studio) {
                 java.util.Map<String,String> headers=new java.util.HashMap<>();
                 headers.put("android-allow-cross-domain-redirect","0");
                 player.setDataSource(this,uri,headers);
@@ -134,6 +166,7 @@ public final class MahawiLocalService extends Service {
     }
     @Override public void onDestroy() {
         ready=false;
+        idle.removeCallbacksAndMessages(null);
         unregisterReceiver(noisy);
         manager.abandonAudioFocusRequest(focus);
         if(player!=null)player.release();

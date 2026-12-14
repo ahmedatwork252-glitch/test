@@ -38,6 +38,7 @@ final class MahawiStudio {
         address.setHint("https://music.example.org");
         address.setText(app.prefs.getString("studio_url",""));
         list.addView(address);
+        app.button(list,"Offline music",()->MahawiOffline.show(app));
         TextView status=app.text("Enter your MahawiPlay server address. Only public studio songs are listed.");
         LinearLayout results=app.column();
         app.button(list,"Load studio",()->{
@@ -65,8 +66,15 @@ final class MahawiStudio {
                                 Intent play=new Intent(app.activity,MahawiLocalService.class)
                                     .setData(Uri.parse(base+"/audio/"+song.optString("id")))
                                     .putExtra("label",label);
+                                String art=song.optString("art");
+                                if(art.startsWith("data:image/webp;base64,")&&art.length()<=100000){
+                                    try{play.putExtra("art",android.util.Base64.decode(art.substring(23),android.util.Base64.DEFAULT));}
+                                    catch(IllegalArgumentException ignored){}
+                                }
                                 app.activity.startForegroundService(play);
                             });
+                            if(song.optBoolean("offline"))app.button(results,"Save offline",()->
+                                MahawiOffline.save(app,base,song.optString("id"),label,status));
                         }
                     });
                 } catch(Exception e){

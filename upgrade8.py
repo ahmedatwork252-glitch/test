@@ -94,6 +94,7 @@ def patch(root):
     fun chooseMahawiAudio() { mahawiFile.launch(arrayOf("audio/*")) }
 """))
     shutil.copy2(HERE/"patches/MahawiStudio.java",companion.parent/"MahawiStudio.java")
+    shutil.copy2(HERE/"patches/MahawiOffline.java",companion.parent/"MahawiOffline.java")
     assets=root/"androidApp/src/main/assets/mahawi"
     assets.mkdir(parents=True,exist_ok=True)
     for name in ("floral-tulip.jpg","floral-rose.jpg","floral-credits.json"):

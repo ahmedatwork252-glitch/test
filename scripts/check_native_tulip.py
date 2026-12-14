@@ -31,3 +31,7 @@ assert "MahawiStudio.valid(uri)" in service
 assert '"/api/catalog"' in (java/"MahawiStudio.java").read_text()
 assert "foojay-resolver" not in (root/"settings.gradle.kts").read_text()
 assert "player.setDataSource(this,uri,headers)" in service
+offline=(java/"MahawiOffline.java").read_text()
+assert '"/offline/"' in offline and 'setInstanceFollowRedirects(false)' in offline
+assert 'METADATA_KEY_ALBUM_ART' in service and 'onSkipToNext' in service
+assert "android.media.browse.MediaBrowserService" in (main/"AndroidManifest.xml").read_text()
