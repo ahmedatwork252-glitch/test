@@ -2,12 +2,18 @@
 
 This branch extends the web app and the existing GPL SimpMusic build kit. See [PROGRESS.md](PROGRESS.md) for checks and remaining work. There is no approved APK or public deployment for this branch. The older build-kit guide below is historical.
 
+## Quick settings
+
+Select Settings in the navigation bar. Use Daylight mode for high contrast, or switch back to your previous theme. Find shared uploads in Shared music, featured playlists and announcements in Home highlights, and sign-out and access controls in Storage & devices. These shared controls require your private browser session.
+
+Use Settings → AI settings to save the Gemini API key once. The key stays encrypted on the server until removed or replaced. Retain the private .mahawi directory and its encryption key. A browser session expiring does not erase the saved key. Deleting the Codespace or losing the storage or key can make it unrecoverable.
+
 ## Windows quick start
 
 1. Download the [feature branch ZIP](https://github.com/ahmedatwork252-glitch/test/archive/refs/heads/feature/mahawi-tulip.zip) and choose **Extract All**. Keep all the files together.
 2. Open the extracted folder. If Windows created a second folder with the same name, open it too. Double-click **Start-MahawiPlay.cmd** next to **server.mjs**. You need Node.js 24 or newer. Node 26 is supported.
 3. Keep the window open and go to [MahawiPlay on this computer](http://127.0.0.1:8080) if your browser does not open. Choose **Skip** to go straight to Home.
-4. Select **Import audio** for private files or **Owner dashboard** to manage the shared catalog. The launcher opens your private owner link on Windows. If needed, open the link printed in the terminal yourself. Keep it private. Stop the server with Ctrl+C.
+4. Select **Import audio** for private files or **Settings → Shared music** to manage the shared catalog. The launcher opens your private owner link on Windows. If needed, open the link printed in the terminal yourself. Keep it private. Stop the server with Ctrl+C.
 
 The launcher sets a local-only address and omits the YouTube key. If port 8080 is busy, close the earlier MahawiPlay console or use the manual server with a different PORT. Your server catalog lives under .mahawi in the launch folder. Before switching to a new ZIP, stop the old process and copy that entire private folder to the new location. Never put it in web/ or commit it.
 
@@ -16,13 +22,13 @@ The launcher sets a local-only address and omits the YouTube key. If port 8080 i
 | Where | What to do |
 | --- | --- |
 | Home | Pick Daily mix, Memories or Appearance. Choose Plum, Petal, Midnight, Mood or Artwork. Toggle home sections. |
-| Profile → Playback | Set speed, sequential crossfade or a sleep timer. Swipe across the large cover to skip. The lock screen uses browser Media Session support. |
-| Profile → Sound studio | Play a local or studio file first. Enable ten EQ bands, bass boost, dynamic volume leveling and live spectrum. Reload for direct playback if an external stream blocks Web Audio. Gapless mode combines two or more matching, uncompressed local PCM WAVs into one temporary timeline. |
+| Settings → Playback | Set speed, sequential crossfade or a sleep timer. Swipe across the large cover to skip. The lock screen uses browser Media Session support. |
+| Settings → Sound studio | Play a local or studio file first. Enable ten EQ bands, bass boost, dynamic volume leveling and live spectrum. Reload for direct playback if an external stream blocks Web Audio. Gapless mode combines two or more matching, uncompressed local PCM WAVs into one temporary timeline. |
 | Library | Create a playlist, then add songs from track options. Drag tracks in Edit playlist or the queue. Alt plus Up or Down works with keyboard focus. |
 | Fullscreen lyrics → Aa | Import LRC, adjust timing, size and blur. In Lyrics workshop mark lines while listening. Supply your own permitted line translations and confirm permission for a lyric card. Genuine word timestamps are needed for word highlighting. |
 | Mahawi | Try “recommend calm music”, “play [exact song title]” or “find by lyrics [saved phrase]”. The local ranker uses likes, genres, history and catalog metadata. No model download. Voice recognition depends on browser support and may use the browser provider after consent. |
 | Memories | Monthly and yearly summaries live in this browser. Every ten minutes grows a tulip. Time capsule appears for catalog songs last heard more than thirty days ago. |
-| Owner dashboard | Upload up to twelve files per batch. Edit tracks, attach artwork, rename artists, update the home announcement and feature playlists containing only your studio tracks. Save metadata and artwork separately. |
+| Settings → Shared music | Upload up to twelve files per batch. Edit tracks, attach artwork, rename artists, update the home announcement and feature playlists containing only your studio tracks. Save metadata and artwork separately. |
 | Listen Together | Host a room, share its link or code, then select Play for everyone. Guests can vote, chat, react and suggest studio uploads. Save Our Playlist copies the current ranked list to the local library. Sharing with another device requires HTTPS hosting. |
 | Studio track options → Music letter | Copy a link containing your personal note. Anyone with the link can read it. MahawiPlay does not send it automatically. |
 
@@ -30,17 +36,17 @@ The launcher sets a local-only address and omits the YouTube key. If port 8080 i
 
 | Location | What to try |
 | --- | --- |
-| Home → Appearance | Pick a theme, accent color or artwork-driven palette. Use Profile → Reduce motion to stop animated artwork and stories. |
+| Home → Appearance | Pick a theme, accent color or artwork-driven palette. Use Settings → Reduce motion to stop animated artwork and stories. |
 | Home → For you | Browse automatic genre groups, save them as playlists, discover less familiar artists, or open listening stories. Choose a month or year. The aura color comes from your most-played artists. On this day needs prior-year listening dates on this browser. |
 | Song options | Similar songs ranks available catalog recordings by shared metadata. Music diary stores one note and an optional resized photo per recording in this browser. Keep your original photos. |
-| Profile → Sound studio | With a studio upload or local file playing, enable the equalizer, try Vocals, Warm, Bass or Clarity and adjust balance. The enabled analyser animates the tulip with audio energy. Vocal enhancement uses EQ, without separating stems. |
-| Profile → Playback | Mark A and then B at least half a second later. Change songs to reset. Choose Equal power, Smooth or Linear for sequential fades. Sleep Journey reduces volume during the last minute. A personal Navidrome server can receive a requested maximum bitrate on the next track. No other provider is transcoded. |
+| Settings → Sound studio | With a studio upload or local file playing, enable the equalizer, try Vocals, Warm, Bass or Clarity and adjust balance. The enabled analyser animates the tulip with audio energy. Vocal enhancement uses EQ, without separating stems. |
+| Settings → Playback | Mark A and then B at least half a second later. Change songs to reset. Choose Equal power, Smooth or Linear for sequential fades. Sleep Journey reduces volume during the last minute. A personal Navidrome server can receive a requested maximum bitrate on the next track. No other provider is transcoded. |
 | Fullscreen lyrics → Aa | Toggle translations, backing vocals, Arabic transliteration, focus mode and fullscreen. Timed JSON lines can include background set to true with explicit start and end times. The romanization helper cannot guess unwritten vowels. Card export needs permission. |
 | Mahawi | Try “Make a calm playlist of 6 songs” and review the actual matches before saving. Voice settings include English, Arabic and Somali where the browser supports them. Voice services may process speech externally after consent. |
 | Listen Together | Lock the room to stop new joins. Open Friends & privacy to request or accept a connection. It lasts for the current room. Remember nickname saves only a local label. Names are unverified. Connections receive no history by default. |
-| Owner dashboard | Drop up to 12 files for a batch, or schedule a single song for a local date and time. Reopen the catalog to see newly released songs. The server checks access on every stream and download. Already saved copies remain on devices. Exact duplicate audio bytes are rejected. |
-| Owner dashboard → Server & sessions | Review free disk space, uptime, opted-in play counts, recovery snapshot dates and owner devices. The view updates every ten seconds. Revoke other sign-ins by session. |
-| Profile → Backup & restore | Use a new long passphrase for the encrypted .mahawi export. It includes library references and diary entries with resized photos. It excludes login data, original songs, server snapshots and lyrics. Use the same passphrase to restore. Existing references must resolve against the current catalog. Diary entries merge by track ID. There is no passphrase reset. |
+| Settings → Shared music | Drop up to 12 files for a batch, or schedule a single song for a local date and time. Reopen the catalog to see newly released songs. The server checks access on every stream and download. Already saved copies remain on devices. Exact duplicate audio bytes are rejected. |
+| Settings → Storage & devices → Server & sessions | Review free disk space, uptime, opted-in play counts, recovery snapshot dates and owner devices. The view updates every ten seconds. Revoke other sign-ins by session. |
+| Settings → Backup & restore | Use a new long passphrase for the encrypted .mahawi export. It includes library references and diary entries with resized photos. It excludes login data, original songs, server snapshots and lyrics. Use the same passphrase to restore. Existing references must resolve against the current catalog. Diary entries merge by track ID. There is no passphrase reset. |
 
 ### Passwordless preview access
 
@@ -78,7 +84,7 @@ export OWNER_PASSWORD
 node server.mjs
 ```
 
-Open http://127.0.0.1:8080 and choose Profile → Owner dashboard. With no password configured, login is disabled. Only the server owner can publish music or manage the shared room. There is no registration. Profile also contains playback, language, motion, backup, YouTube and listening options. To feature a playlist, create it on this device and add exclusively studio uploads using the track menus.
+Open http://127.0.0.1:8080 and choose Settings → Connect this browser. With no password configured, login is disabled. Only the server owner can publish music or manage the shared room. There is no registration. Profile also contains playback, language, motion, backup, YouTube and listening options. To feature a playlist, create it on this device and add exclusively studio uploads using the track menus.
 
 ## Hosting with no hosting subscription
 
@@ -92,7 +98,7 @@ The web library is browser-local. The unencrypted export contains playlist, hist
 
 Room names are unverified. Blocks last for the room and use a browser cookie. Clearing cookies or changing devices defeats this kind of block. The room stores its latest 30 messages and reactions in memory. Other visitors cannot administer it. No permanent guest accounts are created.
 
-Play counts are off by default. Profile → Share studio play counts sends a random browser ID and the studio song key while playing. The dashboard reports opted-in browsers, active in the last minute, and playback starts. Counts are approximate, refreshed on dashboard reload and capped at 50,000 distinct browser hashes. They do not measure verified people.
+Play counts are off by default. Settings → Share studio play counts sends a random browser ID and the studio song key while playing. The dashboard reports opted-in browsers, active in the last minute, and playback starts. Counts are approximate, refreshed on dashboard reload and capped at 50,000 distinct browser hashes. They do not measure verified people.
 
 The server keeps up to seven daily snapshots of a nonempty catalog under .mahawi/recovery using hard links on the same filesystem. A deleted track can remain there. These snapshots do not protect against disk loss. Keep an independent private copy. To recover, stop the server, preserve the existing folder, copy a dated snapshot into a new empty .mahawi folder and restart. Check the catalog before retiring the old copy. A snapshot includes audio and catalog information only. Browser settings, local files and analytics are separate.
 
@@ -151,7 +157,7 @@ See CHANGES.md for exact scope, limits, license and attribution.
 </details>
 
 ### Optional Gemini DJ for the web companion
-Run one Node process on persistent storage. For a desktop preview double-click Start-MahawiPlay.cmd. In Profile → Owner dashboard → Mahawi AI enter an unbilled Google AI Studio key, select access, set a daily limit and save. Test saved connection sends one synthetic selection request. Mahawi cannot check Google billing. Never commit keys. Start-Gemini.cmd still supports an environment key for one session. A saved key takes precedence.
+Run one Node process on persistent storage. For a desktop preview double-click Start-MahawiPlay.cmd. In Settings → AI settings enter an unbilled Google AI Studio key, select access, set a daily limit and save. Test saved connection sends one synthetic selection request. Mahawi cannot check Google billing. Never commit keys. Start-Gemini.cmd still supports an environment key for one session. A saved key takes precedence.
 
 For other devices use the same always-on HTTPS origin with ORIGIN, TLS_KEY, TLS_CERT and OWNER_PASSWORD configured as described above. Loopback desktop preview is local only. Each web client sends requests to this one server. Only the server calls Gemini. The Android native player has no DJ settings screen.
 

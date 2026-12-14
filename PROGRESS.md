@@ -68,3 +68,6 @@ V30 owner login diagnostics. Preview IDs, conditional authenticator input and se
 
 ### V31
 Windows and Codespaces launchers use one-time owner links. Preview browsers remember owner access for 30 days. Regular links grant no admin access. Explicit authenticator and manual server password settings remain enforced. Tested isolated startup, link replay rejection, restart, persistent sign-out, simulated Codespaces, shared DJ and Chromium with separate owner and listener profiles. No live Codespace or Windows auto-open test.
+
+### V32 web settings
+Replaced the separate dashboard with searchable Settings, direct AI settings, Shared music, Home highlights and Storage & devices. Daylight mode is opt-in and remembered. Server permissions remain in place. Checked Settings and key persistence after server restart with a synthetic credential in Chromium. Listener could not see the key input. Reviewed phone-width and desktop screens and ran browser-pair, start, codespaces, origin, shared-dj, dj, tulip, lyrics, v8 and provider-v7. No live Gemini key or physical phone used.

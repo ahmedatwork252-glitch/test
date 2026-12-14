@@ -14,7 +14,7 @@ export function summary(log,prefix){
 }
 export function garden({el,btn,read,write,state,audio,modal,render,collection,findTrack,playbackSettings}){
  const log=read('months',{})
- const themes=['Plum','Petal','Midnight','Mood','Artwork']
+ const themes=['Daylight','Plum','Petal','Midnight','Mood','Artwork']
  const mood=t=>/happy|dance|joy|pop/i.test(t?.genre+' '+t?.mood)?'Petal':/ambient|sleep|calm|lofi/i.test(t?.genre+' '+t?.mood)?'Midnight':'Plum'
  function paint(){
   const accent=read("accent","")
@@ -79,5 +79,5 @@ export function garden({el,btn,read,write,state,audio,modal,render,collection,fi
   v.append(btn('Midnight & sleep timer',()=>{write('theme','Midnight');paint();playbackSettings()}))
  }
  const visible=name=>read('show:'+name,true)
- return {visible,settings,memories,played:()=>update(true)}
+ return {visible,paint,settings,memories,played:()=>update(true)}
 }
