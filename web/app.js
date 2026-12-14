@@ -1,3 +1,4 @@
+import {discovery} from './discovery.js'
 import {shortlist} from "./taste.js"
 import {keepsake} from './keepsake.js'
 import {verses} from './verse.js'
@@ -94,6 +95,7 @@ function renderDiscovery(v){
  const shortcuts=el("div","quick")
  shortcuts.append(btn("Daily mix",()=>recommend(daily(poolForMix()))),btn("Listen Together",()=>rooms()),btn("For you",memories.explore),btn("More",()=>$("profile").click()))
  v.append(shortcuts)
+ finder.home(v)
  section(v,"Featured",studio.featured,p=>tile(p.name,"Owner selection","",()=>collection(p.name,p.keys.map(findTrack).filter(Boolean))))
  section(v,"From the studio",studio.songs,t=>trackTile(t,studio.songs))
  }
@@ -317,7 +319,7 @@ function openSettings(){
   v.append(box);groups.push({box,rows,name})
  }
  group("Listening",[
-  ["YouTube",()=>video({modal,el,btn,audio,settings:openSettings})],["Playback",playbackSettings],["Sound studio",soundPanel],["Listen Together",()=>rooms("jam")],
+  ["YouTube",()=>video({modal,el,btn,audio,render,settings:openSettings})],["Playback",playbackSettings],["Sound studio",soundPanel],["Listen Together",()=>rooms("jam")],
   ["Appearance",journal.settings],["Voice & greetings",()=>companion.settingsDialog()],
   [read("autoLyrics",true)?"Disable automatic lyrics":"Enable automatic lyrics",()=>{write("autoLyrics",!read("autoLyrics",true));openSettings()}]
  ])
@@ -403,18 +405,22 @@ $("queueBtn").onclick=()=>{const v=modal("Play queue");v.append(el("p","sub","Dr
 };
 $("modalClose").onclick=()=>$("modal").close();
 function openMood(){if($("chat").open)return;
- const showAccess=enabled=>{
+ finder.reset()
+ const showAccess=(enabled,youtube)=>{
+  studio.youtube=!!youtube
+  $("ytConsent").hidden=!youtube
   studio.gemini=enabled
   $("djConsent").hidden=!enabled
   $("djPair").hidden=!!enabled
  }
- showAccess(studio.gemini)
+ showAccess(studio.gemini,studio.youtube)
  $("djPair").open=false
- request("dj-access").then(r=>showAccess(r.gemini)).catch(()=>showAccess(false))
- $("djEnabled").checked=false
+ request("dj-access").then(r=>showAccess(r.gemini,r.youtube)).catch(()=>showAccess(false))
+ $("djEnabled").checked=read("geminiConversation",false)
+ $("ytEnabled").checked=read("ytConversation",false)
  $("companionStage").classList.toggle("djStill",!!read("reduce",false))
  $("djResults").replaceChildren();$("djAnswer").textContent="";lastRequest="";playedPicks=[]
- $("messages").replaceChildren();$("chat").querySelector(".sub").textContent="Try a mood, an artist or a song title.";$("chat").showModal();companion.open()}
+ $("messages").replaceChildren();$("chat").querySelector(".sub").textContent="Say “find” and a title, or ask for the top artists.";$("chat").showModal();companion.open()}
 $("mahawi").onclick=openMood;$("headerMood").onclick=openMood;
 $("chatClose").onclick=()=>$("chat").close();$("chat").addEventListener("close",()=>companion.close());
 $("headerFavorites").onclick=()=>{setPage("library");state.subpage={title:"Liked songs",tracks:state.liked};render()};$("sideLiked").onclick=()=>$("headerFavorites").click();$("sidePlaylists").onclick=()=>{libraryKind="Playlists";setPage("library")};$("sideCreate").onclick=newPlaylist;$("browserBack").onclick=()=>history.back();$("browserForward").onclick=()=>history.forward();$("mobileDevice").onclick=()=>$("deviceBtn").click();$("detailDevice").onclick=()=>$("deviceBtn").click();$("headerSettings").onclick=()=>$("profile").click();$("headerHistory").onclick=()=>collection("Listening history",state.history);$("lyricExpand").onclick=()=>$("lyricFull").click();$("detailTogether").onclick=()=>rooms("jam");$("deviceBtn").onclick=async()=>{const v=modal("Audio output");v.append(el("p","sub","Default system audio output"));if(!audio.setSinkId||!navigator.mediaDevices?.enumerateDevices)return;try{const devices=await navigator.mediaDevices.enumerateDevices();for(const d of devices.filter(x=>x.kind==="audiooutput"&&x.deviceId))v.append(btn(d.label||"Audio output",async()=>{try{await audio.setSinkId(d.deviceId);$("modal").close()}catch{v.append(el("p","sub","This output could not be selected."))}}))}catch{}};
@@ -423,6 +429,8 @@ $("detailMore").onclick=()=>state.current?trackMenu(state.current):notice("Choos
 $("detailShare").onclick=async()=>{const t=state.current;if(!t){notice("Choose a song first.");return}if(!["audius","commons","upload"].includes(t.source)){notice("Private files stay on this device.");return}const url=t.source==="upload"?location.origin+"/#song="+t.id:t.source==="commons"?t.external:"https://audius.co/search?query="+encodeURIComponent(t.title+" "+t.artist);try{if(navigator.share)await navigator.share({title:t.title,text:t.title+" — "+t.artist,url});else{await navigator.clipboard.writeText(url);notice("Music search link copied.")}}catch{notice("Sharing was unavailable.")}};
 $("moodChoices").addEventListener("click",async e=>{const b=e.target.closest("[data-mood]");if(!b)return;const mood=b.dataset.mood;for(const x of $("moodChoices").children)x.classList.toggle("chosen",x===b);const map={Relaxed:"chill",Happy:"happy",Focused:"focus",Energetic:"workout"};$("chat").close();state.filter="tracks";setPage("search");await search(map[mood]);});
 
+$("djEnabled").onchange=()=>{write("geminiConversation",$("djEnabled").checked);finder.reset()}
+$("ytEnabled").onchange=()=>{write("ytConversation",$("ytEnabled").checked);finder.reset()}
 let replyBusy=false,lastRequest="",playedPicks=[];
 function musicStatus(text){$("voiceStatus").textContent="";$("djAnswer").textContent=text;companion.reply(text,true)}
 function recommend(tracks){
@@ -440,10 +448,10 @@ async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;repl
  const cloudDJ=studio.gemini&&$("djEnabled").checked
  const more=/^(more|another|something else|more like this|غيرها|kale)$/i.test(q)
  const panel=$("djResults")
+ const useVideo=studio.youtube&&$("ytEnabled").checked
+ if(!/^(?:who |play (?:the )?(?:first|second|third|it|that)|watch )/i.test(q))panel.replaceChildren()
+ if(await finder.handle(q,cloudDJ,useVideo,panel))return
  panel.replaceChildren()
- if(/^(hello|hi|hey|salaan|مرحبا|help|what can you do)[!?. ]*$/i.test(q)){
-  musicStatus("I can pick a mix, search your library or play a song. Try “calm Somali music” or “play” and a title.");return
- }
  if(more&&!lastRequest){musicStatus("Tell me a mood first, then ask for more.");return}
  if(more||(!/^(play|pause|skip|next|previous|resume|search|find|create|make|generate|lyrics)\b/i.test(q)&&(cloudDJ||tasteRequest(q)||/surprise|pick|choose|mix|music|songs/i.test(q)))){
   if(q.length>400){musicStatus("Please use 400 characters or fewer.");return}
@@ -546,6 +554,8 @@ $("conversationHistory").onclick=()=>recognition.open();
 const localIndex=localRecognition({dbOperation,listTracks:()=>state.local});
 const recognition=setupRecognition({cloud,read,write,stopVoice:()=>companion.stop(),renderResult:renderRecognition,localIndex});
 const companion=setupCompanion({audio,submit:submitChat,recognize:()=>recognition.open(),read,write,notice});
+const finder=discovery({el,btn,modal,audio,render,settings:openSettings,tracks:()=>poolForMix(),playTrack,answer:musicStatus,chat:$("chat"),companion,submit:submitChat})
+
 
 $("voiceSettings").onclick=companion.settingsDialog;
 $("djSettings").onclick=()=>{$("chat").close();aiSettings(settingsUI())}

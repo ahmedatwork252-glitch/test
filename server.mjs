@@ -139,6 +139,39 @@ function stream(req,res,path,type){
  input.on('error',()=>res.destroy()).pipe(res)
  res.on('close',()=>input.destroy())
 }
+// In-memory only. Never persist YouTube media or query history.
+let popularCache
+const canWatch=owner=>!!dj.videoKey()&&(owner||dj.videoStatus().shared)
+async function youtubeVideos(data){
+ const chart=data.chart===true
+ const region=/^[A-Z]{2}$/.test(data.region)?data.region:'US'
+ if(chart&&popularCache?.until>Date.now()&&popularCache.region===region)return popularCache.items
+ const params=chart?{chart:'mostPopular',regionCode:region,part:'snippet,status',maxResults:'20'}:
+  {q:clean(data.query),type:'video',videoEmbeddable:'true',videoSyndicated:'true',part:'snippet',maxResults:'8'}
+ const query=new URLSearchParams({...params,videoCategoryId:'10'})
+ const url='https://www.googleapis.com/youtube/v3/'+(chart?'videos':'search')+'?'+query
+ const response=await fetch(url,{
+  headers:{'X-Goog-Api-Key':dj.videoKey()},redirect:'error',signal:AbortSignal.timeout(7000)
+ })
+ if(!response.ok){
+  const info=await response.json().catch(()=>null)
+  const reason=info?.error?.errors?.[0]?.reason
+  check(!['quotaExceeded','dailyLimitExceeded','rateLimitExceeded'].includes(reason)&&response.status!==429,429)
+  check(false,502)
+ }
+ const {items}=await response.json()
+ check(Array.isArray(items),502)
+ const rows=[]
+ for(const i of items){
+  const id=chart?i?.id:i?.id?.videoId,s=i?.snippet
+  if(typeof id!=='string'||!/^[a-zA-Z0-9_-]{11}$/.test(id)||!s?.title||!s.channelTitle)continue
+  if(chart&&(!i.status?.embeddable||i.status.privacyStatus!=='public'))continue
+  const art=s.thumbnails?.medium?.url||s.thumbnails?.default?.url||''
+  rows.push({id,title:s.title,artist:s.channelTitle,art:/^https:\/\/i\.ytimg\.com\//.test(art)?art:''})
+ }
+ if(chart)popularCache={region,items:rows,until:Date.now()+900000}
+ return rows
+}
 async function handle(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Cache-Control','no-store')
@@ -158,7 +191,7 @@ async function handle(req,res){
  const session=sessions.get(sid)
  const owner=!!session&&session.until>Date.now()
  if(req.method==='GET'||req.method==='HEAD'){
-  if(path==='/api/dj-access')return json({gemini:dj.allowed(owner,djId)})
+  if(path==='/api/dj-access')return json({youtube:canWatch(owner),gemini:dj.allowed(owner,djId)})
   if(path==='/api/youtube-settings'){check(owner,403);return json(dj.videoStatus())}
   if(path==='/api/dj-settings'){check(owner,403);return json(dj.status())}
   if(path==='/api/health'){
@@ -168,7 +201,7 @@ async function handle(req,res){
     sessions:[...sessions.values()].filter(x=>x.until>Date.now()).map(x=>({id:x.id,agent:x.agent,until:x.until,current:x===session})),
     secure,secondFactor:!!env.OWNER_TOTP_BASE32})
   }
-  if(path==='/api/catalog')return json({...publicCatalog(),previewProof,linkLogin:preview,otpRequired:!!env.OWNER_TOTP_BASE32,gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
+  if(path==='/api/catalog')return json({...publicCatalog(),previewProof,linkLogin:preview,otpRequired:!!env.OWNER_TOTP_BASE32,youtube:canWatch(owner),gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
     insights:owner?stats.report():null,backup:owner?archive.status():null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id&&(owner||published(t)))
   const download=catalog.songs.find(t=>path==='/offline/'+t.id&&published(t)&&t.offline)
@@ -214,19 +247,7 @@ async function handle(req,res){
   check(key,503)
   check(dj.videoStatus().shared||(owner&&sessions.get(sid)?.until>Date.now()),403)
   limit('video'+ip,5);limit('video-global',15)
-  const query=new URLSearchParams({q:clean(data.query),type:'video',videoEmbeddable:'true',videoSyndicated:'true',part:'snippet',maxResults:'8'})
-  const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+query,{
-   headers:{'X-Goog-Api-Key':key},redirect:'error',signal:AbortSignal.timeout(7000)
-  })
-  if(!response.ok){
-   const info=await response.json().catch(()=>null)
-   const reason=info?.error?.errors?.[0]?.reason
-   check(!['quotaExceeded','dailyLimitExceeded','rateLimitExceeded'].includes(reason)&&response.status!==429,429)
-   check(false,502)
-  }
-  const {items}=await response.json()
-  check(Array.isArray(items),502)
-  return json(items.filter(i=>/^[a-zA-Z0-9_-]{11}$/.test(i?.id?.videoId||'')&&i.snippet).map(i=>({id:i.id.videoId,title:i.snippet.title,artist:i.snippet.channelTitle})))
+  return json(await youtubeVideos(data))
  }
  if(path.startsWith('/api/room/')){
   if(poll)limit('member:'+ip+':'+String(data.member||'host').slice(0,48),75)
@@ -250,18 +271,19 @@ async function handle(req,res){
   return json({id})
  }
  const isOwner=owner&&sessions.get(sid)?.until>Date.now()
- if(path==='/api/dj'||path==='/api/dj-test'){
+ if(path==='/api/dj'||path==='/api/dj-test'||path==='/api/dj-talk'){
   const test=path==='/api/dj-test'
   if(test)check(isOwner,403)
   if(isOwner&&!dj.status().configured&&!test)return json({ids:[]})
   check(dj.allowed(isOwner,djId),403)
   limit('dj-global',4)
   if(!isOwner)limit('dj-guest'+ip,2)
+  if(path==='/api/dj-talk')return json({turn:await dj.run(data,true)})
   const ids=await dj.run(test?{prompt:'Select the only track',tracks:[{title:'Test',artist:'Fixture',genre:'Pop'}]}:data)
   return json(test?{ok:ids.includes(0)}:{ids})
  }
  check(isOwner,403)
- if(path==='/api/youtube-settings')return json(dj.configureVideo(data))
+ if(path==='/api/youtube-settings'){popularCache=null;return json(dj.configureVideo(data))}
  if(path==='/api/dj-settings')return json(dj.configure(data))
  const {songs,featured}=catalog
  if(path==='/api/revoke'){

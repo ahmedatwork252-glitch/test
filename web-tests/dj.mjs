@@ -11,3 +11,22 @@ assert.deepEqual(await choose(data,'test-key',mock),[1,0])
 assert.deepEqual(await choose(data,'',mock),[])
 assert.deepEqual(await choose(data,'test-key',async()=>({ok:false})),[])
 console.log('DJ filtering and fallback passed')
+import {credit,libraryMatches,topCredits} from '../web/discovery.js'
+import {converse} from '../gemini.mjs'
+const song=credit({title:'Moonlight (Official Audio)',artist:'Kite - Topic'})
+const unknown=credit({title:'Unknown song',artist:'Music uploads'})
+assert.equal(song.artistName,'Kite')
+assert.equal(unknown.artistName,'')
+assert.equal(credit({title:'Kite - Moonlight',artist:'KiteVEVO'}).song,'Moonlight')
+assert.equal(topCredits([song,song,unknown]).length,1)
+const match={key:'upload:x',title:'Moonlight',artist:'Kite'}
+assert.deepEqual(libraryMatches([match,{...match,key:'blocked',blocked:true},{...match,key:'other',artist:'Another'}],[song],'unrelated'),[match])
+const turn=output=>converse({prompt:'Find Moonlight',previous:''},'fake',async(url,options)=>{
+ assert.equal(options.headers['x-goog-api-key'],'fake')
+ return Response.json({candidates:[{content:{parts:[{text:JSON.stringify(output)}]}}]})
+})
+assert.equal((await turn({kind:'music',query:'Moonlight'})).query,'Moonlight')
+assert.equal(await turn({kind:'music',query:'Invented song'}),null)
+assert.equal(await turn({kind:'chat',reply:'https://example.org'}),null)
+assert.deepEqual(await turn({kind:'chat',reply:'How was your day?',id:'made up'}),{kind:'chat',reply:'How was your day?'})
+console.log('Conversational routing, artist credit and library matching passed')

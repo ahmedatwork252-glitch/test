@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import {randomBytes, createHash, createCipheriv, createDecipheriv} from 'node:crypto'
-import {choose} from './gemini.mjs'
+import {choose,converse} from './gemini.mjs'
 
 const digest=s=>createHash('sha256').update(s).digest('hex')
 const day=()=>new Date().toISOString().slice(0,10)
@@ -72,7 +72,14 @@ export function djAccess(dir,env,check){
   save({...s,devices,invite:null})
   return {value,id}
  }
- async function run(data){
+ async function run(data,talk=false){
+  if(talk){
+   check(used()<s.cap,429)
+   check(typeof data.prompt==='string'&&data.prompt.trim()&&data.prompt.length<=400)
+   check(typeof data.previous==='string'&&data.previous.length<=600)
+   save({...s,date:day(),used:used()+1})
+   return converse(data,key()).catch(()=>null)
+  }
   check(used()<s.cap,429)
   check(typeof data.prompt==='string'&&data.prompt.trim()&&data.prompt.length<=400&&Array.isArray(data.tracks)&&data.tracks.length>0&&data.tracks.length<=32)
   check(data.tracks.every(t=>t&&typeof t.title==='string'&&typeof t.artist==='string'&&typeof t.genre==='string'))

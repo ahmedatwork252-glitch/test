@@ -11,6 +11,12 @@ global.fetch=async(url,options)=>{
  if(new URL(url).hostname==='www.googleapis.com'){
   assert.equal(options.headers['X-Goog-Api-Key'],videoKey)
   assert(!url.includes(videoKey))
+  assert.equal(new URL(url).searchParams.get('videoCategoryId'),'10')
+  if(new URL(url).pathname.endsWith('/videos')){
+   assert.equal(new URL(url).searchParams.get('chart'),'mostPopular')
+   const snippet={title:'Test',channelTitle:'Kite - Topic'}
+   return Response.json({items:[true,false].map((embeddable,i)=>({id:'abcdefghij'+i,snippet,status:{embeddable,privacyStatus:'public'}}))})
+  }
   assert.equal(new URL(url).searchParams.get('videoEmbeddable'),'true')
   return Response.json({items:[{id:{videoId:'abcdefghijk'},snippet:{title:'Fixture',channelTitle:'Test'}}]})
  }
@@ -49,6 +55,10 @@ try{
  await post(yt,ytSave,owner)
  assert(!fs.readFileSync('.mahawi/dj.enc').includes(videoKey))
  await post('youtube',search,'',403)
+ await post('youtube',{chart:true,region:'US'},'',403)
+ const videos=await post('youtube',{chart:true,region:'US'},owner)
+ assert.deepEqual(videos.result.map(v=>v.id),['abcdefghij0'])
+ await post('dj-talk',{prompt:'Hello',previous:''},'',403)
  const invite=(await post(settings,{action:'invite'},owner)).result
  const guest=await post('dj-link',invite)
  await post('dj-link',invite,'',403)

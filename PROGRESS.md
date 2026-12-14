@@ -77,3 +77,6 @@ Handle a loopback Origin or a removed Origin at the forwarding boundary. Require
 
 ### V34 YouTube web settings
 Separate YouTube Data API key in the encrypted server store, owner-only settings, optional listener search, test, replace and disconnect. Existing visible online embed retained. Tested with synthetic keys and simulated Google responses including restart and Gemini isolation. No live Google credentials used.
+
+### V35 web discovery
+Short Gemini conversation with one previous exchange, expressive browser speech, Home music chart with region picker, attributed artist suggestions and library matching. Added consent toggles and voice follow-ups. Passed simulated Gemini, YouTube, speech and Chromium flow including library match, chart and embedded player dismissal. Launcher, Codespaces simulation, browser pair, server and local regression tests passed. No live API keys used and no Android changes.

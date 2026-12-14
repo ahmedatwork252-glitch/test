@@ -34,6 +34,12 @@ export async function video(ui){
   },{threshold:.5})
   observer.observe(frame)
  }
+ if(ui.selected){
+  status.textContent=ui.selected.title+' · '+ui.selected.channel
+  root.append(player)
+  play(ui.selected)
+  return
+ }
  const active=()=>status.isConnected&&root.closest('dialog')?.open
  function errorText(e){
   return ({403:'Search is private on this server.',429:'Search limit reached. Check the YouTube quota or try later.',502:'Google rejected the request. Check the key and enable YouTube Data API v3.',503:'YouTube search needs a saved API key.'})[e.status]||'Unable to reach YouTube. Check the connection and retry.'
@@ -76,7 +82,7 @@ export async function video(ui){
    const update=async data=>{
     await request('youtube-settings',data)
     key.value=''
-    if(active())await video(ui)
+    if(active()){await video({...ui,query:null});ui.render?.()}
    }
    controls.append(action(saved.configured?'Save changes':'Save YouTube key',async()=>{
     const value=key.value.trim()
@@ -97,5 +103,6 @@ export async function video(ui){
    root.append(details)
   }else status.textContent='Online only · YouTube'
   root.append(q,go,player,results)
+  if(ui.query){q.value=ui.query;await search()}
  }catch(e){status.textContent=errorText(e)}
 }

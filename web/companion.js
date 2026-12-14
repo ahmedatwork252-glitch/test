@@ -19,7 +19,9 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   if(settings.language==="so"&&!voice){$("voiceStatus").textContent="No Somali voice is installed. Text conversation remains available.";return}
   if(mode==="recognition"||mode==="listening")return;
   if(utterance){utterance=null;synth.cancel()}
-  const u=new SpeechSynthesisUtterance(text);u.lang=settings.language==="so"?"so-SO":settings.language==="ar"?"ar-SA":"en-US";if(voice)u.voice=voice;u.volume=settings.volume;u.rate=.94;u.pitch=1.04;
+  const u=new SpeechSynthesisUtterance(text);u.lang=settings.language==="so"?"so-SO":settings.language==="ar"?"ar-SA":"en-US";if(voice)u.voice=voice;u.volume=settings.volume;const tone=reaction(text)
+  u.rate=tone==="excited"?1.06:["caring","sleepy","calm"].includes(tone) ? 0.90 : 0.98
+  u.pitch=["excited","happy"].includes(tone)?1.09:tone==="caring" ? 0.96 : 1;
   utterance=u;
   u.onstart=()=>{if(utterance!==u)return;setMode("speaking");$("voiceStatus").textContent="Mahawi is speaking…";if(!audio.paused&&audioVolume===null){audioVolume=audio.volume;audio.volume=Math.min(audio.volume,.2)}};
   u.onboundary=()=>{if(utterance!==u)return;stage.classList.remove("syllable");void stage.offsetWidth;stage.classList.add("syllable")};
