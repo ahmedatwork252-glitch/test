@@ -115,6 +115,14 @@ export function dashboard({modal,el,btn,state,render,rooms}){
   v.replaceChildren(status)
   const files=input('Choose up to 12 MP3 or WAV files','file')
   files.multiple=true;files.accept='.mp3,.wav'
+  const drop=el('div','dropzone','Drop authorized audio here or use the file picker')
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')}
+  drop.ondragleave=()=>drop.classList.remove('drag')
+  drop.ondrop=e=>{
+   e.preventDefault();drop.classList.remove('drag')
+   files.files=e.dataTransfer.files;drop.textContent=files.files.length+' selected'
+  }
+  v.append(drop)
   const artist=input('Artist for all tracks'),album=input('Album'),license=input('License'),rights=input('I can share all selected files','checkbox')
   const completed=new Set()
   v.append(action('Start upload',async()=>{
