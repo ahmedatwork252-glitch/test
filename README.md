@@ -184,3 +184,11 @@ Select TULIP to type or speak. The current conversation is shown while the sheet
 On Search enter Song and Singer and press Search. A single “title by artist” also works. Submitted song searches include the online YouTube music lookup if enabled on this server. Typing alone does not send a YouTube request. Authorized video matches open in a visible official player inside the app. Streaming availability is controlled by the provider.
 
 Lyrics previews use saved lyrics or unambiguous LRCLIB matches when automatic lyrics are enabled. Imported and uploaded tracks use saved lyrics or manual import. For synchronized karaoke on a playable audio track choose Karaoke and provide matching timed lyrics if needed. The YouTube player is separate and displays plain lyrics when matched.
+
+### TULIP playback commands
+
+Try “Play [song] by [artist]”, “Watch [song] by [artist]”, “Play audio [song] by [artist]” or “Play [song] by [artist] in karaoke”. Use a unique title and artist to play directly. Choose a result when several versions match. Enable YouTube search in TULIP for video requests.
+
+Videos use the online, visible YouTube embed. Opening a video loads the official YouTube IFrame API script into the page. The application does not request raw YouTube audio. Use the video sheet buttons, its command field or Talk for pause, resume, skip, previous, mute and volume commands. Next and previous use videos from the current results. Browser restrictions may require pressing Play in the embed. The player closes when hidden or offline. Audio and synchronized karaoke use separate playable recordings with timed lyrics.
+
+Test command routing with node web-tests/dj.mjs.

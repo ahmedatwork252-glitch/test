@@ -75,3 +75,34 @@ body .player #now:after{content:'';position:absolute;inset:39%;border-radius:50%
 body.discSpins .player #now{animation:spinRecord 8s linear infinite}
 @keyframes spinRecord{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){body.discSpins .player #now,#chat .tulipBloom{animation:none}}
+
+/* Floating media sheet. Controls and lyrics sit outside the video viewport. */
+body #modal[open]:has(#modalBody.videoGlass){
+ position:fixed;inset:auto 20px 22px auto;margin:0;width:min(600px,calc(100vw - 40px));
+ max-width:100vw;max-height:calc(100dvh - 40px);padding:16px;border-radius:26px;
+ background:linear-gradient(135deg,#312538f5,#17141dee);backdrop-filter:blur(26px);
+ border:1px solid #fff3;box-shadow:0 16px 65px #09051075;overflow:auto
+}
+#modal:has(.videoGlass)::backdrop{backdrop-filter:none;background:#0c061332}
+#modal:has(.videoGlass) .dialog-head{position:static;margin:0 0 6px;background:none}
+#modalBody.videoGlass{display:flex;flex-direction:column;gap:10px;min-width:0}
+.videoGlass>*{flex-shrink:0}
+.videoGlass .ytScreen{width:100%;aspect-ratio:16/9;min-height:200px;min-width:200px;background:black}
+.videoGlass iframe{display:block;width:100%;height:100%;border:none}
+.videoGlass .videoTitle{font:600 15px/1.4 system-ui;overflow-wrap:anywhere}
+.videoGlass .videoTransport,.videoGlass .videoCommand{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.videoGlass .videoCommand input,.videoGlass .videoTransport input{margin:0;flex:1;min-width:92px;max-width:100%}
+.videoGlass .videoCommand input{width:100%;font-size:16px}
+.videoGlass button{padding:10px 15px;background:var(--card);color:inherit;border:1px solid #947e9d4f}
+.videoGlass .videoTransport button:nth-child(2){background:#ffcee4;color:#39112e}
+.videoGlass button:disabled{opacity:.48}
+.videoGlass .videoStatus{margin:0;font-size:13px;color:var(--muted)}
+.videoGlass .songWords h3{margin:0 0 8px;font-size:14px}
+.videoGlass .songLines{max-height:112px}
+@media(max-width:640px){
+ body #modal[open]:has(#modalBody.videoGlass){inset:auto 0 0;width:100%;max-height:100dvh;border-radius:22px 22px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+ .videoGlass .videoTransport button{flex:1;padding-inline:9px}
+ .videoGlass .videoTransport input{flex-basis:100%}
+ .videoGlass .videoCommand button{padding-inline:9px}
+}
+@media(max-height:490px){.videoGlass .ytScreen{aspect-ratio:auto;height:60dvh}.videoGlass .videoTitle{font-size:12px}}

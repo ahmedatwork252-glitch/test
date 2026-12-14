@@ -1,3 +1,4 @@
+import {openKaraoke} from './playback.js'
 import {lyricsPanel} from './song-lyrics.js'
 import {credit} from './discovery.js'
 import {request,studio} from './studio.js'
@@ -44,11 +45,11 @@ export function songFinder({el,btn,modal,audio,read,dbOperation,imageBox,playTra
   const t=exact||{title:best.song,artist:best.artistName,art:best.art}
   top.append(imageBox(t.art,'cover songSleeve'))
   info.append(el('small','',exact?'Matching recording':match?'YouTube · online':'YouTube · related result'),el('h2','',t.title),el('p','',t.artist||'Channel · '+(best?.channel||'Unknown')))
-  const watch=r=>video({modal,el,btn,audio,settings,render,selected:r})
+  const watch=r=>video({modal,el,btn,audio,settings,render,selected:r,queue:rows})
   if(exact){
    info.append(btn('Play song',()=>playTrack(t,state.results),'primary'))
    info.append(btn('Karaoke',async()=>{
-    if(state.current?.key===t.key||await playTrack(t,state.results))document.getElementById('lyricFull').click()
+    if(state.current?.key===t.key&&!audio.paused||await playTrack(t,state.results))openKaraoke()
    }))
   }else info.append(btn('Watch here',()=>watch(best),'primary'))
   top.append(info);box.append(top)

@@ -1,3 +1,4 @@
+import {openKaraoke} from './playback.js'
 import {fold,parseCommand} from './catalog-v4.js'
 import {searchLocal} from './local-search-v8.js'
 import {request,studio} from './studio.js'
@@ -52,12 +53,12 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   }).finally(()=>{pending=null})
   return pending
  }
- function watch(t){
+ function watch(t,queue=last){
   if(chat.open)chat.close()
-  video({modal,el,btn,audio,render,settings,selected:t})
+  video({modal,el,btn,audio,render,settings,selected:t,queue})
  }
- function card(t){
-  const button=btn('',()=>watch(t),'ytCard')
+ function card(t,queue){
+  const button=btn('',()=>watch(t,queue),'ytCard')
   const art=el('div','ytArt')
   if(t.art){
    const img=el('img');img.alt='';img.src=t.art;img.loading='lazy';img.referrerPolicy='no-referrer'
@@ -96,7 +97,7 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   section.append(head,rail);root.append(section)
   popular().then(rows=>{
    if(!section.isConnected)return
-   rail.replaceChildren(...rows.slice(0,10).map(card))
+   rail.replaceChildren(...rows.slice(0,10).map(t=>card(t,rows)))
    if(!rows.length)rail.textContent='No music chart for this region. Try Search YouTube.'
    const names=topCredits(rows)
    if(names.length){
@@ -198,7 +199,7 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   if(rows.length){
    const names=topCredits(rows)
    if(names.length)panel.append(el('strong','',chart?'Artists in the YouTube chart · '+region:'Artists from the results'),artistButtons(rows))
-   const rail=el('div','ytRail');rail.append(...rows.slice(0,8).map(card))
+   const rail=el('div','ytRail');rail.append(...rows.slice(0,8).map(t=>card(t,rows)))
    panel.append(el('strong','','YouTube · online only'),rail)
   }
   const t=local[0],r=rows[0]
@@ -212,5 +213,46 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   document.getElementById('djAnswer').scrollIntoView({block:'nearest'})
   return true
  }
- return {home,handle,reset}
+ async function play_song(spec,allowVideo){
+  const {title,artist,mode}=spec
+  const epoch=companion.epoch
+  const valid=()=>chat.open&&epoch===companion.epoch
+  const matches=(name,by)=>fold(name)===fold(title)&&(!artist||fold(by)===fold(artist))
+  const audioMatches=tracks().filter(t=>!t.blocked&&!t.metadataOnly&&matches(t.title,t.artist))
+  async function playAudio(t){
+   chat.close()
+   if(await playTrack(t,audioMatches)&&mode==='karaoke')openKaraoke()
+  }
+  if(mode!=='video'&&audioMatches.length===1){await playAudio(audioMatches[0]);return true}
+  const panel=document.getElementById('djResults')
+  if(mode!=='video'&&audioMatches.length>1){
+   panel.replaceChildren(...audioMatches.map(t=>btn(t.title+' · '+t.artist+' · '+t.source,()=>playAudio(t))))
+   answer('I found several versions. Which one?')
+   return true
+  }
+  // Audio-only and karaoke requests must never use a hidden video.
+  if(mode==='audio'||mode==='karaoke')return false
+  if(!allowVideo){
+   if(mode==='video'){answer('Enable YouTube in TULIP to find a video.');return true}
+   return false
+  }
+  let rows
+  try{rows=(await request('youtube',{query:[title,artist].filter(Boolean).join(' ').slice(0,120)})).map(credit)}
+  catch{rows=[]}
+  if(!valid()||!document.getElementById('ytEnabled').checked)return true
+  if(!rows.length){
+   if(mode!=='video')return false
+   answer('No playable video returned. Check your connection or try a different title.')
+   return true
+  }
+  const exact=rows.filter(r=>matches(r.song,r.artistName)||(artist&&fold(r.song)===fold(artist+' '+title)))
+  last=rows;lastLocal=[];offer=''
+  if(exact.length===1){watch(exact[0],rows);return true}
+  const rail=el('div','ytRail')
+  rail.append(...rows.map(t=>card(t,rows)))
+  panel.replaceChildren(rail)
+  answer(exact.length?'Several versions match. Pick one to play.':'I couldn’t confirm an exact match. Do any of these look right?')
+  return true
+ }
+ return {home,handle,reset,play_song}
 }

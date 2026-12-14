@@ -39,3 +39,31 @@ assert.equal(matchLyrics([lyricFixture],'moonlight','kite'),'A test line')
 assert.equal(matchLyrics([lyricFixture],'moonlight','another'),null)
 assert.equal(matchLyrics([lyricFixture,{...lyricFixture,plainLyrics:'Alternate text'}],'moonlight','kite'),null)
 console.log('Title, singer, wrong-artist rejection and ambiguous lyrics passed')
+import {parsePlayback,music_control,videoDevice,audioDevice} from '../web/playback.js'
+for(const [phrase,mode] of [
+ ['Play the video for Moonlight by Kite','video'],
+ ['TULIP, play the song “Moonlight” by Kite in karaoke','karaoke'],
+ ['Play audio Moonlight by Kite','audio'],
+ ['Play Moonlight by Kite','auto'],
+ ['ii daar muuqaal Moonlight by Kite','video'],
+ ['شغل فيديو Moonlight بصوت Kite','video']
+])assert.deepEqual(parsePlayback(phrase),{action:'play_song',title:'Moonlight',artist:'Kite',mode})
+assert.equal(parsePlayback('watch the first one'),null)
+assert.equal(parsePlayback('show me top artists'),null)
+assert.equal(parsePlayback('untrusted player.destroy()'),null)
+assert.equal(parsePlayback('الصوت ٥٥').value,55)
+const events=[],player={
+ pauseVideo:()=>events.push('pause'),playVideo:()=>events.push('play'),
+ mute:()=>events.push('mute'),unMute:()=>events.push('unmute'),
+ getVolume:()=>97,setVolume:n=>events.push(n)
+}
+const device=videoDevice(player,dir=>{events.push(dir);return true})
+for(const q of ['pause','resume','skip','previous','set volume to 37%','volume up','mute'])await music_control(parsePlayback(q),device)
+assert.deepEqual(events,['pause','play',1,-1,37,'unmute',100,'unmute','mute'])
+const local={volume:.5,paused:true,play(){this.paused=false},pause(){this.paused=true}}
+const localDevice=audioDevice(local,()=>false,v=>local.volume=v)
+await music_control(parsePlayback('play'),localDevice)
+await music_control(parsePlayback('volume 20'),localDevice)
+assert.equal(local.volume,.2)
+assert.equal(local.paused,false)
+console.log('TULIP mode parsing and audio/video controller mapping passed')

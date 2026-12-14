@@ -1,8 +1,9 @@
-import {lyricsPanel} from './song-lyrics.js'
+import {glassPlayer} from './glass-player.js'
 import {request,studio,reload} from './studio.js'
 export async function video(ui){
- const {modal,el,btn,audio,settings}=ui
- const root=modal('YouTube'),q=el('input'),results=el('div'),player=el('div')
+ if(ui.selected)return glassPlayer(ui)
+ const {modal,el,btn,settings}=ui
+ const root=modal('YouTube'),q=el('input'),results=el('div')
  root.classList.add('settingsPage')
  const back=btn('‹ Settings',settings,'back-link')
  const status=el('p','sub','Checking YouTube access…')
@@ -11,51 +12,16 @@ export async function video(ui){
  q.placeholder='Search YouTube'
  q.setAttribute('aria-label','Search YouTube')
  q.maxLength=120
- const stop=()=>player.replaceChildren()
- const controller=new AbortController()
- const options={signal:controller.signal}
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},options)
- window.addEventListener('offline',stop,options)
- window.addEventListener('mahawi-sleep',stop,options)
- window.addEventListener('pagehide',stop,options)
- audio.addEventListener('play',stop,options)
- root.closest('dialog').addEventListener('close',()=>{stop();controller.abort()},{once:true})
- function play(t){
-  if(!navigator.onLine||document.hidden)return
-  audio.pause()
-  const frame=el('iframe')
-  frame.title=t.title
-  frame.src='https://www.youtube.com/embed/'+t.id+'?playsinline=1'
-  frame.allowFullscreen=true
-  frame.style.cssText='width:100%;min-width:200px;height:max(200px,30vh);border:none'
-  player.replaceChildren(frame)
-  frame.scrollIntoView({block:'center'})
-  const observer=new IntersectionObserver(([entry])=>{
-   if(!frame.isConnected||entry.intersectionRatio<.5){frame.remove();observer.disconnect()}
-  },{threshold:.5})
-  observer.observe(frame)
- }
- if(ui.selected){
-  status.textContent=ui.selected.title+' · '+ui.selected.channel
-  root.append(player)
-  play(ui.selected)
-  if(ui.selected.artistName){
-   let enabled=true
-   try{enabled=localStorage.getItem('mp8:autoLyrics')!=='false'}catch{}
-   lyricsPanel(root,{title:ui.selected.song,artist:ui.selected.artistName},null,el,enabled)
-  }
-  return
- }
  const active=()=>status.isConnected&&root.closest('dialog')?.open
  function errorText(e){
   return ({403:'Search is private on this server.',429:'Search limit reached. Check the YouTube quota or try later.',502:'Google rejected the request. Check the key and enable YouTube Data API v3.',503:'YouTube search needs a saved API key.'})[e.status]||'Unable to reach YouTube. Check the connection and retry.'
  }
  async function search(){
   if(!q.value.trim()||!navigator.onLine){results.textContent='Go online and enter a song or artist.';return}
-  stop();results.textContent='Searching…';go.disabled=true
+  results.textContent='Searching…';go.disabled=true
   try{
    const videos=await request('youtube',{query:q.value.trim()})
-   results.replaceChildren(...videos.map(t=>btn(t.title+' · '+t.artist,()=>play(t))))
+   results.replaceChildren(...videos.map(t=>btn(t.title+' · '+t.artist,()=>glassPlayer({...ui,selected:t,queue:videos}))))
    if(!videos.length)results.textContent='No embeddable results.'
   }catch(e){results.textContent=errorText(e)}finally{go.disabled=false}
  }
@@ -108,7 +74,7 @@ export async function video(ui){
    details.append(el('summary','','API key & sharing'),label,help,share,controls)
    root.append(details)
   }else status.textContent='Online only · YouTube'
-  root.append(q,go,player,results)
+  root.append(q,go,results)
   if(ui.query){q.value=ui.query;await search()}
  }catch(e){status.textContent=errorText(e)}
 }

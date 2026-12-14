@@ -1,3 +1,4 @@
+import {parsePlayback,audioDevice,music_control,openKaraoke} from './playback.js'
 import {songFinder} from './song-view.js'
 import {discovery} from './discovery.js'
 import {shortlist} from "./taste.js"
@@ -209,7 +210,7 @@ let data=kind==="tracks"?mergeRecordings([...local,...remote,...(remote.length?[
 async function openArtist(a){if(a.mbid){const sub={title:a.name,art:a.art,bio:a.bio,artist:a,tracks:[],loading:true};state.subpage=sub;render();try{sub.tracks=await artistRecordings(a)}catch{notice("Artist catalog unavailable.")}sub.loading=false;if(state.subpage===sub)render();return}const sub={title:a.name,art:a.art,bio:a.bio,artist:a,tracks:[],loading:true};state.subpage=sub;render();try{sub.tracks=unique(arr(await api("/users/"+a.id+"/tracks",{limit:50})).map(normalizeTrack));write("artist:"+a.id,sub.tracks)}catch{sub.tracks=read("artist:"+a.id,[]);notice("Artist feed unavailable. Showing cached tracks.")}sub.loading=false;if(state.subpage===sub)render()}
 async function openPlaylist(p){if(p.source==="musicbrainz"){const v=modal(p.name);v.append(el("p","sub","Album metadata · playback not provided"),btn("View on MusicBrainz",()=>window.open(p.external,"_blank","noopener,noreferrer")));return}const sub={title:p.name,art:p.art,kind:p.kind,tracks:[],loading:true};state.subpage=sub;render();try{sub.tracks=unique(arr(await api("/playlists/"+p.id+"/tracks",{limit:100})).map(normalizeTrack));write("playlist:"+p.id,sub.tracks)}catch{sub.tracks=read("playlist:"+p.id,[]);notice("Playlist feed unavailable. Showing cached tracks.")}sub.loading=false;if(state.subpage===sub)render()}
 function openLocalPlaylist(p){state.subpage={title:p.name,art:p.art||"",localPlaylist:p,tracks:p.keys.map(k=>findTrack(k)||p.tracks?.find(t=>t.key===k)).filter(Boolean)};render()}
-function modal(title){$("modal").scrollTop=0;$("modalBody").scrollTop=0;$("modal").classList.remove("track-sheet");$("modalBody").classList.remove("onboarding","just-us","preferencesGrid","settingsPage","aiPage");$("modalTitle").textContent=title;$("modalBody").replaceChildren();if(!$("modal").open)$("modal").showModal();return $("modalBody")}
+function modal(title){$("modal").scrollTop=0;$("modalBody").scrollTop=0;$("modal").classList.remove("track-sheet");$("modalBody").classList.remove("onboarding","just-us","preferencesGrid","settingsPage","aiPage","videoGlass");$("modalTitle").textContent=title;$("modalBody").replaceChildren();if(!$("modal").open)$("modal").showModal();return $("modalBody")}
 function newPlaylist(){const v=modal("Create a playlist");const f=el("form","searchform");const i=el("input");i.placeholder="Playlist name";i.required=true;i.maxLength=100;f.append(i,el("button","primary","Create"));f.onsubmit=e=>{e.preventDefault();if(!i.value.trim())return;state.lists.push({id:crypto.randomUUID(),name:i.value.trim(),keys:[],tracks:[]});saveState();$("modal").close();setPage("library")};v.append(f)}
 function editLocalTrack(t){const v=modal("Edit recording information");const fields={};for(const key of ["title","artist","album","genre","language"]){const label=el("label","tag-field",key[0].toUpperCase()+key.slice(1));const input=el("input");input.value=t[key]||"";input.maxLength=300;input.setAttribute("aria-label","Recording "+key);label.append(input);v.append(label);fields[key]=input}const label=el("label","tag-field","Album artwork (optional)");const file=el("input");file.type="file";file.accept="image/jpeg,image/png,image/webp";file.id="localCoverFile";label.append(file);v.append(label);const result=el("p","sub","Changes affect this device's copy only.");v.append(result,btn("Save recording information",async()=>{try{const original=await dbOperation("readonly",s=>s.get(t.id));if(!original)throw Error("Recording missing");const edit={};for(const [key,input] of Object.entries(fields))edit[key]=input.value.trim();if(!edit.title||!edit.artist){result.textContent="Title and artist are required.";return}if(file.files[0]){edit.art=await optimizeCover(file.files[0]);if(!edit.art){result.textContent="Choose a supported image under 5 MB.";return}}const updated={...original,...edit,metadataSource:"user"};await dbOperation("readwrite",s=>s.put(updated));const {blob,...summary}=updated;const replace=x=>x.key===t.key?summary:x;for(const key of ["history","liked","queue","results"])state[key]=state[key].map(replace);state.lists.forEach(p=>{p.tracks=(p.tracks||[]).map(replace)});if(state.current?.key===t.key){state.current=summary;$("art").dataset.track="";$("fullLyricsArt").dataset.track="";updatePlayer()}saveState();await loadLocal();$("modal").close();render();notice("Recording information saved.")}catch(e){result.textContent="Unable to update this file."}},"primary"))}
 function trackMenu(t){if(t.source==="sequence"){soundPanel();return}const v=modal(t.title);$("modal").classList.add("track-sheet");const header=el("div","sheet-track"),info=el("div");info.append(el("strong","",t.title),el("small","",t.artist));header.append(imageBox(t.art),info);v.append(header);v.append(el("p","sub",[t.artist,t.originalSource||t.source,t.license||"No redistribution permission supplied"].join(" · ")));v.append(el("p","sub",explain(t,state,read("genres",[]))),btn("Music diary",()=>memories.diary(t)),btn("Similar songs",()=>{
@@ -546,6 +547,35 @@ async function submitChat(q){
  const more=/^(more|another|something else|more like this|غيرها|kale)$/i.test(q)
  const panel=$("djResults")
  const useVideo=studio.youtube&&$("ytEnabled").checked
+ const command=parsePlayback(q)
+ if(command&&command.action!=='play_song'){
+  const device=audioDevice(audio,dir=>{
+   const n=state.index+dir
+   if(!state.queue.length||(!state.repeat&&!(dir>0&&state.shuffle&&state.queue.length>1)&&(n<0||n>=state.queue.length)))return false
+   step(dir);return true
+  },value=>{$("volume").value=value;$("volume").dispatchEvent(new Event("input"))})
+  const message=await music_control(command,state.current||['mute','unmute','volume','adjust'].includes(command.action)?device:null)
+  if(turn===turnId)musicStatus(message)
+  return
+ }
+ if(command?.action==='play_song'){
+  panel.replaceChildren()
+  if(await finder.play_song(command,useVideo)||turn!==turnId)return
+  const query=[command.title,command.artist].filter(Boolean).join(" ")
+  state.filter="tracks"
+  const rows=await search(query)||[]
+  if(turn!==turnId)return
+  const playable=rows.filter(t=>!t.blocked&&!t.metadataOnly)
+  const exact=playable.filter(t=>fold(t.title)===fold(command.title)&&(!command.artist||fold(t.artist)===fold(command.artist)))
+  const start=async t=>{
+   $("chat").close()
+   if(await playTrack(t,playable)&&command.mode==="karaoke")openKaraoke()
+  }
+  if(exact.length===1){await start(exact[0]);return}
+  for(const t of playable.slice(0,6))panel.append(btn(t.title+" · "+t.artist,()=>start(t)))
+  musicStatus(playable.length?"Choose a recording to continue.":"I couldn’t find a playable audio recording for that request.")
+  return
+ }
  if(!/^(?:who |play (?:the )?(?:first|second|third|it|that)|watch )/i.test(q))panel.replaceChildren()
  if(await finder.handle(q,cloudDJ,useVideo,panel)||turn!==turnId)return
  panel.replaceChildren()

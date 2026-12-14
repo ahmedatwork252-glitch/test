@@ -176,7 +176,7 @@ async function handle(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
- res.setHeader('Content-Security-Policy',"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https://www.youtube.com")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https: blob: data:; media-src 'self' https: blob:; connect-src 'self' https:; frame-src https://www.youtube.com")
  if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000')
  const json=value=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(value))}
  const path=req.url.split('?')[0], ip=req.socket.remoteAddress
