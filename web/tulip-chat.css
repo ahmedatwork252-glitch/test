@@ -106,3 +106,24 @@ body #modal[open]:has(#modalBody.videoGlass){
  .videoGlass .videoCommand button{padding-inline:9px}
 }
 @media(max-height:490px){.videoGlass .ytScreen{aspect-ratio:auto;height:60dvh}.videoGlass .videoTitle{font-size:12px}}
+
+/* Karaoke follows the official video clock below the unmodified iframe. */
+.videoKaraoke{display:grid;gap:7px;min-width:0}
+.vkHead,.vkTools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.vkHead strong{margin-inline-end:auto}
+.videoKaraoke button{font-size:13px;padding:8px 12px}
+.vkStatus{font-size:13px;color:var(--muted)}
+.videoGlass .vkLines{position:relative;max-height:146px;padding:8px;overscroll-behavior:contain;scrollbar-width:thin}
+.videoKaraoke.expanded .vkLines{max-height:min(34dvh,320px)}
+.videoKaraoke .vkLine{display:block;width:100%;white-space:pre-wrap;background:transparent;border:0;border-radius:10px;text-align:center;font:600 16px/1.45 system-ui;color:var(--muted);padding:9px;overflow-wrap:anywhere}
+.videoKaraoke.expanded .vkLine{font-size:21px}
+.videoKaraoke .vkLine[aria-current]{background:#492547;color:#ffdeee;font-weight:750}
+.videoKaraoke .vkLine[aria-current] .sung{color:#ff9cca}
+.videoKaraoke .vkTools label{font-size:13px}
+.videoKaraoke .vkTools input[type=number]{padding:6px!important;width:94px}
+.videoKaraoke [hidden]{display:none!important}
+body[data-theme=Daylight] #modalBody .videoKaraoke .vkLine{background:transparent!important;color:#59465c!important}
+body[data-theme=Daylight] #modalBody .videoKaraoke .vkLine[aria-current]{background:#631946!important;color:#fff!important}
+body[data-theme=Daylight] #modalBody .videoKaraoke .vkLine[aria-current] .sung{color:#ffbadf}
+#modalBody .videoKaraoke .vkLine[aria-current]{box-shadow:inset 4px 0 #ed569e}
+#modalBody .videoKaraoke .vkTools input[type=number]{width:84px;padding:6px}

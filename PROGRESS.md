@@ -86,3 +86,6 @@ TULIP conversation sheet, MAJESTY greeting, interruptible replies, title and art
 
 ### V37 web playback
 Added TULIP playback mode parsing and a shared music_control handler for audio and official YouTube player methods. Sandboxed visible video in a floating sheet, with separate transport controls and a queue of returned IDs. Tested with simulated IFrame API events and Chromium including offline teardown, audio volume and karaoke. Browser pair, origin, shared DJ, Codespaces, launcher, lyric and provider checks passed. Live YouTube and microphone behavior remain device-dependent and unverified. The YouTube IFrame API script loads when a video opens. No new package, native change or deployment.
+
+### V38 YouTube karaoke
+Automatic line and enhanced LRC word highlighting below the visible YouTube player using its official time methods. Includes line seeking, offset, follow, expand and per-selection local LRC import. Tested both themes with a simulated player and simulated lyrics, video switching, no-match, file import, teardown, owner and listener regression. Live YouTube and LRCLIB not tested. The original vocals remain unchanged.

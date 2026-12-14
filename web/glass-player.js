@@ -1,5 +1,6 @@
 import {music_control,videoDevice,parsePlayback} from './playback.js'
-import {lyricsPanel} from './song-lyrics.js'
+import {videoKaraoke} from './video-karaoke.js'
+import {credit} from './credits.js'
 
 let pending
 function iframeAPI(){
@@ -23,7 +24,7 @@ export function glassPlayer({modal,el,btn,audio,selected,queue=[]}){
  const allowed=t=>t&&typeof t.id==='string'&&/^[\w-]{11}$/.test(t.id)
  if(!allowed(selected))return
  const items=Array.from(new Map([...queue,selected].filter(allowed).map(t=>[t.id,t])).values())
- let startRequested=true
+ let startRequested=true,clearLyrics
  let index=items.findIndex(t=>t.id===selected.id),player,device,visible=false,ready=false,dead=false,recognizer
  const root=modal('YouTube'),dialog=root.closest('dialog')
  root.classList.add('videoGlass')
@@ -64,7 +65,7 @@ export function glassPlayer({modal,el,btn,audio,selected,queue=[]}){
   rec.onend=()=>{recognizer=null}
   try{rec.start();label.textContent='Listening…'}catch{recognizer=null;label.textContent='Microphone unavailable.'}
  }))
- root.append(title,screen,controls,command,label,caption)
+ root.append(title,screen,controls,caption,command,label)
  const listeners=new AbortController(),options={signal:listeners.signal}
  const active=()=>!dead&&screen.isConnected&&dialog.open
  function capabilities(){
@@ -76,12 +77,8 @@ export function glassPlayer({modal,el,btn,audio,selected,queue=[]}){
   frame.title=t.title
   title.textContent=t.title+' · '+(t.channel||t.artist)
   capabilities()
-  caption.replaceChildren()
-  if(t.artistName){
-   let enabled=true
-   try{enabled=localStorage.getItem('mp8:autoLyrics')!=='false'}catch{}
-   lyricsPanel(caption,{title:t.song,artist:t.artistName},null,el,enabled)
-  }
+  clearLyrics?.()
+  clearLyrics=videoKaraoke({root:caption,track:t.song?t:credit(t),el,btn,player:()=>ready?player:null})
  }
  function change(dir){
   if(!items[index+dir]||!active()||!visible||document.hidden)return false
@@ -107,7 +104,7 @@ export function glassPlayer({modal,el,btn,audio,selected,queue=[]}){
  }
  function dispose(){
   if(dead)return
-  dead=true;listeners.abort();observer.disconnect();changes.disconnect()
+  dead=true;clearLyrics?.();listeners.abort();observer.disconnect();changes.disconnect()
   recognizer?.abort()
   clearTimeout(timer)
   try{player?.destroy()}finally{frame.remove()}

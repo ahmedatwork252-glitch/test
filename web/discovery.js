@@ -4,18 +4,8 @@ import {searchLocal} from './local-search-v8.js'
 import {request,studio} from './studio.js'
 import {video} from './video.js'
 
-function decode(s){
- return s.replace(/&(?:amp|quot|lt|gt|#39|#x27);/gi,x=>({'&amp;':'&','&quot;':'"','&lt;':'<','&gt;':'>','&#39;':"'",'&#x27;':"'"})[x.toLowerCase()])
-}
-export function credit(row){
- const channel=decode(row.artist),title=decode(row.title)
- const short=title.replace(/\s*[[(](?:official|lyrics?|music video|audio|visualizer)[^\])]*[\])]\s*$/i,'').trim()
- const parts=short.split(/\s+[-–—]\s+/)
- const tagged=/(?: - Topic|VEVO)$/i.test(channel)
- const name=channel.replace(/(?: - Topic|VEVO)$/i,'').trim()
- const same=parts.length===2&&fold(parts[0]).replaceAll(' ','')===fold(name).replaceAll(' ','')
- return {...row,title,channel,artistName:same?parts[0]:tagged?name:'',song:same?parts[1]:short}
-}
+import {credit} from './credits.js'
+export {credit}
 export function libraryMatches(tracks,rows,query){
  const eligible=tracks.filter(t=>t.key&&!t.blocked&&!t.metadataOnly&&t.artist&&t.title)
  const exact=[]
@@ -230,8 +220,8 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
    answer('I found several versions. Which one?')
    return true
   }
-  // Audio-only and karaoke requests must never use a hidden video.
-  if(mode==='audio'||mode==='karaoke')return false
+  // Karaoke can also use visible YouTube playback. Audio-only never uses video.
+  if(mode==='audio')return false
   if(!allowVideo){
    if(mode==='video'){answer('Enable YouTube in TULIP to find a video.');return true}
    return false

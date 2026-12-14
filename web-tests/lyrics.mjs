@@ -14,3 +14,9 @@ assert.equal(romanize('قَلَم'),'qalam')
 const voices=parts([{at:1},{at:1,background:true},{at:3}])
 assert.equal(voices.harmony[0].index,1)
 assert.equal(voices.main[1].index,2)
+
+import {credit} from '../web/credits.js'
+import {lyricCandidate} from '../web/video-karaoke.js'
+assert.deepEqual(lyricCandidate(credit({title:'Moonlight (Official Audio)',artist:'Kite - Topic'})),{title:'Moonlight',artist:'Kite'})
+assert.deepEqual(lyricCandidate(credit({title:'Kite - Moonlight [Official Video]',artist:'Label'})),{title:'Moonlight',artist:'Kite'})
+assert.equal(lyricCandidate(credit({title:'Unknown',artist:'Label'})),null)
