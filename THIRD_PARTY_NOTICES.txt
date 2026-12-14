@@ -19,3 +19,9 @@ The build must collect the complete copyright/license/NOTICE files of resolved p
 Artwork: Pink tulip 2025.jpg (CC0); Pink Rose Closeup With Black Background.jpg (CC BY 4.0). Build-generated floral-credits.json records actual authors, source URLs and licenses. For CC BY include attribution and indicate cropping/masking. External album/artist art has separate rights. No Spotify branding or Figma sample images approved for shipping.
 
 No approval of FFmpeg variant, proprietary SDKs, font files, model weights, or hosted content is implied. See DEPENDENCY_LICENSE_REPORT.md and generated CI inventory.
+
+Supplemental MIT texts from the exact source tags are retained in
+licensing/notices/esbuild-linux-x64-0.25.12.txt and
+licensing/notices/tokenizer-token-0.3.0.txt. The npm inventory includes them
+when the corresponding installed package lacks its own notice file. This does
+not establish binary provenance or confer distribution approval.

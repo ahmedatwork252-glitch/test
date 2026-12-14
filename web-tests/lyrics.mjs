@@ -9,3 +9,8 @@ assert.equal(matched({title:"Fixture",artist:"Artist",album:"Album"},{trackName:
 assert.equal(matched({title:"Fixture",artist:"Artist",album:"Album"},{trackName:"fixture",artistName:"artist",albumName:"wrong",duration:100},100),false);
 assert.equal(matched({title:"Fixture",artist:"Artist"},{trackName:"fixture",artistName:"artist",duration:104},100),false);
 console.log("LRC timestamp, offset, active line and exact metadata checks passed.");
+import {parts,romanize} from '../web/lyrics.js'
+assert.equal(romanize('قَلَم'),'qalam')
+const voices=parts([{at:1},{at:1,background:true},{at:3}])
+assert.equal(voices.harmony[0].index,1)
+assert.equal(voices.main[1].index,2)

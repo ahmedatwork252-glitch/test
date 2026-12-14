@@ -41,3 +41,21 @@ export async function lookupLyrics(t,duration,signal){
  return {syncedLyrics:typeof raw.syncedLyrics==="string"?raw.syncedLyrics:null,plainLyrics:typeof raw.plainLyrics==="string"?raw.plainLyrics:null,provider:"LRCLIB",format:"lrc",alignment:"source",version:6};
 }
 export function lineAt(rows,time,offset=0){let low=0,high=rows.length-1,n=-1;const pos=time+offset/1000;while(low<=high){const mid=(low+high)>>1;if(rows[mid].at<=pos){n=mid;low=mid+1}else high=mid-1}return n>=0&&rows[n].end!=null&&pos>=rows[n].end?-1:n}
+
+// Optional Arabic transliteration. Missing short vowels cannot be inferred.
+const arabicLatin={'ا':'ā','أ':'a','إ':'i','آ':'ā','ء':'ʾ','ؤ':'ʾ','ئ':'ʾ','ب':'b','ت':'t','ث':'th','ج':'j','ح':'ḥ','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'ṣ','ض':'ḍ','ط':'ṭ','ظ':'ẓ','ع':'ʿ','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'a','و':'w','ي':'y','ى':'ā','َ':'a','ُ':'u','ِ':'i','ْ':'','ً':'an','ٌ':'un','ٍ':'in','ـ':''}
+export function romanize(text){
+ let result='',last=''
+ for(const c of text.normalize('NFC')){
+  if(c==='ّ'){result+=last;continue}
+  const v=arabicLatin[c]??c
+  result+=v
+  if(!/\p{M}/u.test(c))last=v
+ }
+ return result
+}
+export function parts(lines){
+ const main=[],harmony=[]
+ lines.forEach((line,index)=>(line.background?harmony:main).push({...line,index}))
+ return {main,harmony}
+}

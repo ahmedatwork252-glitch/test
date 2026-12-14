@@ -1,0 +1,43 @@
+name: Windows launcher test
+on:
+  pull_request:
+    paths:
+      - 'Start-MahawiPlay.cmd'
+      - 'launch.mjs'
+      - '.github/workflows/launcher-check.yml'
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Start from an unrelated working directory under a nested extraction path
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'Mahawi test (1)\test-feature-mahawi-tulip'
+          New-Item -ItemType Directory -Path $dest | Out-Null
+          Copy-Item -Path Start-MahawiPlay.cmd,*.mjs,web -Destination $dest -Recurse
+          $env:MAHAWI_TEST='1'
+          $log=Join-Path $env:RUNNER_TEMP 'local-start.log'
+          $batch=Join-Path $dest 'Start-MahawiPlay.cmd'
+          $p=Start-Process -FilePath $env:ComSpec -ArgumentList "/d /c call `"$batch`"" -WorkingDirectory $env:RUNNER_TEMP -PassThru -RedirectStandardOutput $log
+          try {
+            for ($i=0; $i -lt 25; $i++) {
+              Start-Sleep -Milliseconds 500
+              if (Select-String -Path $log -SimpleMatch 'Press Ctrl+C' -Quiet) { break }
+            }
+            if ($p.HasExited) { throw 'Launcher exited early' }
+            $page=Invoke-WebRequest 'http://127.0.0.1:8080/'
+            if ($page.Content -notmatch 'MahawiPlay') { throw 'UI did not load' }
+            if (-not (Test-Path -LiteralPath (Join-Path $dest '.mahawi'))) { throw 'Wrong app directory' }
+          } finally {
+            if (-not $p.HasExited) { $p.Kill($true) }
+            Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue
+          }

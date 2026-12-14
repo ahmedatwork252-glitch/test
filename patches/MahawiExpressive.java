@@ -34,6 +34,8 @@ final class MahawiExpressive {
  TextView headline=text("Discover something beautiful.",28);headline.setGravity(Gravity.CENTER);l.addView(headline);
  face=new Face(activity);face.expression="closed";l.addView(face,new LinearLayout.LayoutParams(-1,d(210)));
  greeting=text("",17);greeting.setGravity(Gravity.CENTER);l.addView(greeting);status=text("Waking up…",12);status.setGravity(Gravity.CENTER);l.addView(status);
+ if(activity instanceof MainActivity)l.addView(button("Play an audio file",()->{close();((MainActivity)activity).chooseMahawiAudio();}));
+ l.addView(button("My studio",()->{close();MahawiStudio.open(owner);}));
  l.addView(button("Discover music",()->{close();owner.catalog(false);}));
  l.addView(button("Microphone diagnostics",this::microphoneTest));
  l.addView(text("Native recognition is not yet connected. Test your microphone locally.",12));l.addView(button("Floral photo credits",()->{try{java.io.InputStream in=activity.getAssets().open("mahawi/floral-credits.json");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();byte[] buf=new byte[2048];int n;while((n=in.read(buf))>0)out.write(buf,0,n);in.close();new AlertDialog.Builder(activity).setTitle("Floral photography").setMessage(out.toString("UTF-8")).setPositiveButton("Close",null).show();}catch(Exception e){status.setText("Photo credits are unavailable in this build.");}}));

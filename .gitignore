@@ -1,0 +1,16 @@
+.env*
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+uploads/
+.mahawi/
+node_modules/
+__pycache__/
+upstream/
+*.apk
+*.aab
+local.properties
+.gradle/
+build/
