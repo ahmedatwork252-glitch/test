@@ -6,14 +6,6 @@ header .greeting .avatar{display:none}
 h1{font-size:clamp(1.8rem,3vw,2.5rem)!important;font-weight:750;letter-spacing:-.03em}
 .section-head h2{font-size:1.45rem!important;font-weight:700}
 /* Banner */
-body[data-page=home] .hero{display:flex!important;align-items:center;min-height:280px;padding:clamp(24px,4vw,44px);border-radius:28px;background:var(--grad)!important;background-size:220% 220%!important;animation:flow 12s ease-in-out infinite alternate;color:#fff;position:relative;overflow:hidden}
-.hero>*{position:relative;z-index:1}.hero h2{font-size:clamp(2rem,3.6vw,3.2rem)!important;font-weight:800}
-.hero p,.hero .hero-kicker{color:#fffd!important}
-.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:340px;height:340px;border-radius:42% 58% 63% 37%;background:#ffffff2e;animation:spin 16s linear infinite}
-.hero-search{display:flex;gap:8px;flex-wrap:wrap}
-.hero-search input{background:#0004;border:1px solid #fff5;color:#fff;border-radius:999px;padding:12px 18px;min-width:0}
-.hero-search input::placeholder{color:#fffc}
-.hero-search button{background:#fff!important;color:#17101f!important}
 /* Art cards */
 body .rail{gap:18px;padding:8px 0}
 body .rail .tile{background:transparent!important;padding:0;border-radius:18px;transition:transform .25s}
@@ -44,7 +36,6 @@ body[data-page=mahawi] #view::before{content:"";display:block;height:180px;margi
  body .shell,body .shell.details-hidden{grid-template-columns:230px minmax(0,1fr) 312px}
  body .shell .side:not(.open):not(.immersive){display:block;position:sticky;top:14px;width:auto;height:calc(100dvh - 130px);border:0;border-radius:0 24px 24px 0;box-shadow:none;background:var(--panel)}
 }
-@media(max-width:700px){body[data-page=home] .hero{min-height:220px;border-radius:22px}}
 @keyframes flow{to{background-position:100% 100%}}
 @keyframes spin{to{rotate:360deg}}
 @keyframes glow{50%{box-shadow:0 0 50px #7b5cffaa}}
@@ -88,3 +79,29 @@ body .player button,body .detail-controls button{transition:transform .15s}
 body .player button:active,body .detail-controls button:active{transform:scale(.9)}
 body .detail-controls button{min-width:44px;min-height:44px}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+/* Phone design */
+@media(max-width:700px){
+ body main{background:radial-gradient(130% 30% at 0 0,#5a2478 0,transparent 100%),var(--bg)!important}
+ body main h1{font-size:2.4rem!important}
+ body .chips button{border:0;border-radius:999px;background:#ffffff14}
+ body .chips .active{background:linear-gradient(120deg,#8d55ff,#ff4f93);color:#fff}
+ body .browse-grid{gap:14px}
+ body .browse-grid .browse-tile{height:128px;border-radius:24px;font-size:1.3rem;font-weight:800;box-shadow:inset 0 -60px 60px #0006,0 10px 24px #0007}
+ body .browse-tile:nth-child(odd){background-image:linear-gradient(140deg,#ffffff38,transparent 60%)}
+ body .browse-tile:nth-child(even){background-image:linear-gradient(220deg,#ffffff38,transparent 60%)}
+ body .browse-tile:active,body .library-entry:active{transform:scale(.96)}
+ body .player{margin-inline:10px;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,#43246b,#6b2450)!important;box-shadow:0 10px 30px #000a}
+ body aside{background:#17121ff2!important;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px #0008}
+ body #nav button.active .ui-icon{color:var(--pink);filter:drop-shadow(0 0 8px #ff4f93)}
+ body .library-overview .library-entry{padding:10px;border:1px solid #ffffff14}
+ /* settings and other popups slide up as sheets */
+ body dialog#modal{width:100%;max-width:100%;max-height:86dvh;margin:auto 0 0;border-radius:30px 30px 0 0;background:linear-gradient(170deg,#2d1a45,#17131d 45%)}
+ body #modalBody:has(h4){grid-template-columns:1fr 1fr}
+}
+/* DJ screen */
+body dialog#chat{background:radial-gradient(90% 45% at 50% 22%,#5b2a9e,transparent),#0d0a14}
+#chat #companionStage{width:min(260px,68vw);aspect-ratio:1;margin:0 auto;border-radius:50%;display:grid;place-items:center;position:relative}
+#chat #companionStage::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#3c6bff,#8d55ff,#ff4f93,#ff8a5c,#3c6bff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 0);animation:spin 5s linear infinite}
+#chat .companion-question{font-size:1.7rem;font-weight:800}
+#chat button{border-radius:18px}
+#chat form{border-radius:999px;border:1px solid #8d55ff88}
