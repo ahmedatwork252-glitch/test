@@ -15,15 +15,16 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
  function say(text,{greeting=false}={}){
   if(!chat.open||!synth||!window.SpeechSynthesisUtterance){$("voiceStatus").textContent="Speech output is unavailable in this browser.";return}
   if(greeting&&settings.mute)return;
-  const voice=pickVoice(settings.language);
-  if(settings.language==="so"&&!voice){$("voiceStatus").textContent="No Somali voice is installed. Text conversation remains available.";return}
+  const lang=/[\u0600-\u06ff]/.test(text)?"ar":/\b(soo|dhageysato|heesta|salaan|waan|maxaad|waxaan|waxaad|muusig)\b/i.test(text)?"so":settings.language
+  const voice=pickVoice(lang);
+  if(lang==="so"&&!voice){$("voiceStatus").textContent="No Somali voice is installed. Text conversation remains available.";return}
   if(mode==="recognition"||mode==="listening")return;
   if(utterance){utterance=null;synth.cancel()}
-  const u=new SpeechSynthesisUtterance(text);u.lang=settings.language==="so"?"so-SO":settings.language==="ar"?"ar-SA":"en-US";if(voice)u.voice=voice;u.volume=settings.volume;const tone=reaction(text)
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang==="so"?"so-SO":lang==="ar"?"ar-SA":"en-US";if(voice)u.voice=voice;u.volume=settings.volume;const tone=reaction(text)
   u.rate=tone==="excited"?1.06:["caring","sleepy","calm"].includes(tone) ? 0.90 : 0.98
   u.pitch=["excited","happy"].includes(tone)?1.09:tone==="caring" ? 0.96 : 1;
   utterance=u;
-  u.onstart=()=>{if(utterance!==u)return;setMode("speaking");$("voiceStatus").textContent="Mahawi is speaking…";if(!audio.paused&&audioVolume===null){audioVolume=audio.volume;audio.volume=Math.min(audio.volume,.2)}};
+  u.onstart=()=>{if(utterance!==u)return;setMode("speaking");$("voiceStatus").textContent="TULIP is speaking…";if(!audio.paused&&audioVolume===null){audioVolume=audio.volume;audio.volume=Math.min(audio.volume,.2)}};
   u.onboundary=()=>{if(utterance!==u)return;stage.classList.remove("syllable");void stage.offsetWidth;stage.classList.add("syllable")};
   const done=(error)=>{if(utterance!==u)return;utterance=null;if(audioVolume!==null){audio.volume=audioVolume;audioVolume=null}setMode("idle");if(error)$("voiceStatus").textContent="Voice unavailable. You can still type or choose a mood.";else{$("voiceStatus").textContent="Ready";if(greeting){stage.classList.add("wink");schedule(()=>stage.classList.remove("wink"),420)}}};
   u.onend=()=>done(false);u.onerror=()=>done(true);synth.speak(u);
@@ -41,7 +42,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   stop();opened=true;startBeat()
   stage.classList.add("bloom")
   stage.classList.toggle("reduce-motion",settings.reduced)
-  const name=settings.nickname?" "+settings.nickname:""
+  const name=", MAJESTY"
   const hour=new Date().getHours()
   const hello=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening"
   const line=settings.language==="ar"?"مرحبًا"+name+"، ماذا تحب أن تسمع؟":
@@ -49,7 +50,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
    hello+name+"! What would you like to hear?"
   const greet=settings.greeting==="session"?!sessionGreeted:
    settings.greeting!=="never"&&Date.now()-lastGreeting>=(settings.greeting==="hourly"?3600000:30000)
-  chat.querySelector(".companion-question").textContent=greet?line:"What would you like to hear?"
+  chat.querySelector(".companion-question").textContent=greet?line:"What would you like to hear, MAJESTY?"
   $("voiceStatus").textContent=""
   if(greet){lastGreeting=Date.now();sessionGreeted=true;say(line,{greeting:true})}
  }
@@ -66,8 +67,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   rec.onend=()=>{if(speech!==rec)return;speech=null;if(audioVolume!==null){audio.volume=audioVolume;audioVolume=null}setMode("idle");randomBlink();if(!chat.open||!final.trim())return;const q=final.trim();if(/find (a |this |the )?song|what song is (this|playing)|heestan raadi/i.test(q)){recognize();return}submit(q,true)};
   try{rec.start()}catch{$("voiceStatus").textContent="Could not start microphone.";setMode("idle")}
  }
- function settingsDialog(){const d=document.createElement("dialog");d.className="voice-preferences";const h=document.createElement("h2");h.textContent="Mahawi preferences";d.append(h);function field(name,type,value,change,opts=[]){const l=document.createElement("label");l.textContent=name;const i=document.createElement(type==="select"?"select":"input");if(type==="select"){for(const [v,t] of opts){const o=document.createElement("option");o.value=v;o.textContent=t;i.append(o)}i.value=value}else{i.type=type;if(type==="checkbox")i.checked=value;else i.value=value;if(type==="range"){i.min=0;i.max=1;i.step=.1}if(type==="text")i.maxLength=40}i.onchange=()=>{change(type==="checkbox"?i.checked:type==="range"?Number(i.value):i.value);write("voiceSettings",settings);stage.style.setProperty("--motion",String(settings.intensity));stage.classList.toggle("reduce-motion",settings.reduced)};l.append(i);d.append(l)}
- field("Nickname","text",settings.nickname,v=>settings.nickname=v.trim().slice(0,40)||"");
+ function settingsDialog(){const d=document.createElement("dialog");d.className="voice-preferences";const h=document.createElement("h2");h.textContent="TULIP voice";d.append(h);function field(name,type,value,change,opts=[]){const l=document.createElement("label");l.textContent=name;const i=document.createElement(type==="select"?"select":"input");if(type==="select"){for(const [v,t] of opts){const o=document.createElement("option");o.value=v;o.textContent=t;i.append(o)}i.value=value}else{i.type=type;if(type==="checkbox")i.checked=value;else i.value=value;if(type==="range"){i.min=0;i.max=1;i.step=.1}if(type==="text")i.maxLength=40}i.onchange=()=>{change(type==="checkbox"?i.checked:type==="range"?Number(i.value):i.value);write("voiceSettings",settings);stage.style.setProperty("--motion",String(settings.intensity));stage.classList.toggle("reduce-motion",settings.reduced)};l.append(i);d.append(l)}
  field("Language","select",settings.language,v=>settings.language=v,[["en","English"],["ar","العربية"],["so","Somali (if installed)"]]);
  field("Voice","select",settings.voice,v=>settings.voice=v,[["","Automatic"],...voices().filter(v=>/^(en|ar|so)/i.test(v.lang)).map(v=>[v.voiceURI,v.name+" ("+v.lang+")"])]);
  field("Voice volume","range",settings.volume,v=>settings.volume=v);

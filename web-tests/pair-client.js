@@ -18,7 +18,7 @@ window.addEventListener('error',e=>report('ERROR '+e.message))
 async function run(){
  await click('Skip')
  $("#mahawi").click()
- await wait(()=>$('#chat').open&&$('#chat .companion-question').textContent.includes('Good '),'greeting')
+ await wait(()=>$('#chat').open&&$('#chat .companion-question').textContent.includes('MAJESTY'),'greeting')
  if(!$('#chat .companion-question').getBoundingClientRect().height||!$('#voiceStart').getBoundingClientRect().width||$('#chat').scrollWidth>$('#chat').clientWidth+2)throw Error('Assistant layout '+innerWidth)
  $('#chatClose').click()
  $('#profile').click()
@@ -115,8 +115,14 @@ async function run(){
   await report('private diary round trip')
   $('#nav [data-page="search"]').click()
   const search=await wait(()=>$('#liveSearch'),'search field')
-  search.value='Fixtur'
+  search.value='Morning'
+  $('#singerSearch').value='Fixture'
   search.form.requestSubmit()
+  await wait(()=>$('.songSheet .songInfo')?.innerText.includes('Morning'),'title and singer')
+  const freshSearch=$('#liveSearch')
+  $('#singerSearch').value=''
+  freshSearch.value='Fixtur'
+  freshSearch.form.requestSubmit()
   await wait(()=>$('#view .trackrow .meta')?.textContent.includes('Morning'),'typo match')
   const artists=[...document.querySelectorAll('#view .chips button')].find(x=>x.textContent==='Artists')
   artists.click()

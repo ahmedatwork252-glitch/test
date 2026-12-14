@@ -30,3 +30,12 @@ assert.equal(await turn({kind:'music',query:'Invented song'}),null)
 assert.equal(await turn({kind:'chat',reply:'https://example.org'}),null)
 assert.deepEqual(await turn({kind:'chat',reply:'How was your day?',id:'made up'}),{kind:'chat',reply:'How was your day?'})
 console.log('Conversational routing, artist credit and library matching passed')
+import {songQuery} from '../web/song-view.js'
+import {matchLyrics} from '../web/song-lyrics.js'
+assert.deepEqual(songQuery('Moonlight by Kite'),{title:'Moonlight',artist:'Kite'})
+assert.deepEqual(songQuery('Side by Side',' Kite '),{title:'Side by Side',artist:'Kite'})
+const lyricFixture={trackName:'Moonlight',artistName:'Kite',plainLyrics:'A test line'}
+assert.equal(matchLyrics([lyricFixture],'moonlight','kite'),'A test line')
+assert.equal(matchLyrics([lyricFixture],'moonlight','another'),null)
+assert.equal(matchLyrics([lyricFixture,{...lyricFixture,plainLyrics:'Alternate text'}],'moonlight','kite'),null)
+console.log('Title, singer, wrong-artist rejection and ambiguous lyrics passed')

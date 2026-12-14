@@ -116,6 +116,8 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
    answer(text)
   }
   const intent=parseCommand(q)
+  const language=/[\u0600-\u06ff]/.test(q)?'ar':/\b(hees|heesta|salaan|ii|yaa|kale|daar|raadi|maxaad|fanaaniinta)\b/i.test(q)?'so':'en'
+  const localize=(en,so,ar)=>language==='ar'?ar:language==='so'?so:en
   if(!['none','search','play_search'].includes(intent.action)||/^(?:find by lyrics|lyrics containing|create|generate|make|samee|أنشئ|اصنع)\b/i.test(q))return false
   if(q.length>400){speak('Please keep your request under 400 characters.');return true}
   const yes=/^(?:yes|sure|yes please|go ahead|haan|نعم)[.!]?$/i.test(q)
@@ -126,7 +128,7 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   const artist=lastLocal[0]?.artist||first?.artistName
   if(/^(who (sings|sang|is the artist)|whose song|who is this by|من يغني|yaa qaaday)/i.test(q)&&!/(?:sings|sang)\s+(?!it|this|that)/i.test(q)){
    if(artist)offer='artist'
-   speak(artist?'The artist is '+artist+'. Want more by them?':first?'The channel is '+first.channel+'. I can’t confirm the performer.':'Which song do you mean?');return true
+   speak(artist?localize('The artist is '+artist+'. Want more by them?','Waxaa qaadaya '+artist+'. Heeso kale ma kuu raadiyaa?','الفنان هو '+artist+'. هل تريد المزيد من أغانيه؟'):first?'The channel is '+first.channel+'. I can’t confirm the performer.':'Which song do you mean?');return true
   }
   const pick=q.match(/^(?:play|open|watch) (?:the )?(first|second|third|1|2|3|it|that)(?: one)?[.!]?$/i)
   if(pick&&(first||lastLocal.length)){
@@ -163,7 +165,7 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   }
   if(chart&&!yt){speak('Enable YouTube in Mahawi to check the chart.');return true}
   if(greet&&!query){
-   speak(/thank/i.test(q)?'Anytime! Want one more song?':'Hey! I’m here with you. What are you in the mood for today?')
+   speak(localize(/thank/i.test(q)?'Anytime! Want one more song?':'What are you in the mood for today?','Maxaad maanta jeclaan lahayd inaad dhageysato?','ماذا تحب أن تسمع اليوم؟'))
    return true
   }
   if(!query&&!chart&&!yt)return false
@@ -204,8 +206,8 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   if(chart&&r){
    const names=topCredits(rows).slice(0,3).map(t=>t.artistName)
    speak(names.length?'On the '+region+' music chart I found '+names.join(', ')+'. Which artist should we explore?':'Here’s the '+region+' music chart. Pick a video to watch.')
-  }else if(t)speak((error?'YouTube didn’t respond, but I found ':'I found ')+t.title+' by '+t.artist+' in your song lists. Want me to play it?')
-  else if(r)speak(r.artistName?'Try '+r.song+' by '+r.artistName+'. I found it on YouTube.':'I found '+r.title+' on the YouTube channel '+r.channel+'.')
+  }else if(t)speak(localize((error?'YouTube didn’t respond, but I found ':'I found ')+t.title+' by '+t.artist+' in your song lists. Want me to play it?','Waxaan helay '+t.title+' oo uu qaado '+t.artist+'. Ma kuu daaraa?','وجدت '+t.title+' بصوت '+t.artist+' في مكتبتك. هل أشغّلها؟'))
+  else if(r)speak(localize(r.artistName?'Try '+r.song+' by '+r.artistName+'. I found it on YouTube.':'I found '+r.title+' on the YouTube channel '+r.channel+'.','Waxaan helay '+r.title+' oo ku jirta kanaalka '+r.channel+'.','وجدت '+r.title+' على قناة '+r.channel+'.'))
   else speak(error?'YouTube is unavailable and I couldn’t match that locally. Try again shortly.':'I couldn’t match that. Can you give me a few words from the title or the artist’s name?')
   document.getElementById('djAnswer').scrollIntoView({block:'nearest'})
   return true

@@ -1,3 +1,4 @@
+import {songFinder} from './song-view.js'
 import {discovery} from './discovery.js'
 import {shortlist} from "./taste.js"
 import {keepsake} from './keepsake.js'
@@ -76,11 +77,19 @@ const scrollPositions={};let searchTimer=0,searchAbort=null;
 function setPage(page,fromHistory=false){clearTimeout(searchTimer);searchAbort?.abort();scrollPositions[state.page]=window.scrollY;state.page=page;state.subpage=null;notice("");state.searchVersion++;if(!fromHistory&&location.hash!=="#"+page)history.pushState(null,"","#"+page);render();requestAnimationFrame(()=>window.scrollTo(0,scrollPositions[page]||0))}
 window.addEventListener("popstate",()=>{const page=location.hash.slice(1);setPage(["home","search","chart","artists","library"].includes(page)?page:"home",true)});
 document.querySelector(".brand").addEventListener("click",e=>{e.preventDefault();setPage("home")});
+let singer='',typedTitle=''
+function submitSong(title,artist=''){
+ typedTitle=title.trim()
+ singer=artist.trim()
+ state.filter='tracks'
+ songs.search(typedTitle,singer)
+ search([typedTitle,singer].filter(Boolean).join(' '),true)
+}
 function hero(root){
  const h=el("div","hero");const c=el("div");
- const f=el("form","hero-search");const input=el("input");input.placeholder="Search music, artists, playlists…";input.setAttribute("aria-label","Search music from home");input.required=true;
+ const f=el("form","hero-search");const input=el("input");input.placeholder="Song by singer, artist or playlist…";input.setAttribute("aria-label","Search music from home");input.required=true;
  const submit=el("button","hero-submit","⌕");submit.setAttribute("aria-label","Submit search");f.append(submit,input);
- f.onsubmit=e=>{e.preventDefault();state.filter="tracks";setPage("search");search(input.value)};
+ f.onsubmit=e=>{e.preventDefault();setPage('search');submitSong(input.value)};
  c.append(f);h.append(c);root.append(h);
 }
 let homeFilter="All",libraryFilter="",librarySort="recent",libraryKind="All";
@@ -90,7 +99,7 @@ function renderDiscovery(v){
  if(homeFilter==="All"){
  if(studio.banner)v.append(el("p","bulletin",studio.banner))
  const garden=el("section","garden")
- garden.append(el("h2","","Your music, today"),btn("Ask Mahawi",openMood),el("i"),el("i"))
+ garden.append(el("h2","","Your music, today"),btn("Ask TULIP",openMood),el("i"),el("i"))
  if(journal.visible("Welcome"))v.append(garden)
  const shortcuts=el("div","quick")
  shortcuts.append(btn("Daily mix",()=>recommend(daily(poolForMix()))),btn("Listen Together",()=>rooms()),btn("For you",memories.explore),btn("More",()=>$("profile").click()))
@@ -128,15 +137,52 @@ function editPlaylist(p){const v=modal("Edit playlist");const input=el("input");
   saveState();editPlaylist(p);openLocalPlaylist(p)
  })
 }
-function onboarding(){let step=0;const choices=[["Somali","English","Arabic","Hindi","Other"],["Pop","Hip-hop","R&B","Afrobeats","Jazz","Classical","Electronic","Traditional"]];function done(){write("onboarded",true);saveState();$("modal").close();render()}function screen(){const v=modal(["Welcome to MahawiPlay","Your languages","Your favorite genres","Your favorite artists","Meet Mahawi"][step]);v.classList.add("onboarding");v.append(el("p","stepLabel","Step "+(step+1)+" of 5"));if(step===0)v.append(el("div","onboard-flower","✿"),el("h2","","What do you love listening to?"));if(step===1||step===2){const key=step===1?"languages":"genres";const selected=step===1?state.languages:read("genres",[]);const grid=el("div","chips onboarding-options");for(const item of choices[step-1])grid.append(btn(item,()=>{const a=selected.includes(item)?selected.filter(x=>x!==item):[...selected,item];if(step===1)state.languages=a;else write(key,a);saveState();screen()},selected.includes(item)?"active":""));v.append(grid)}if(step===3){const grid=el("div","grid");for(const a of unique([...state.favorites,...state.artists],"id").slice(0,20))grid.append(tile(a.name,state.favorites.some(f=>f.id===a.id)?"Selected":"Artist",a.art,()=>{followArtist(a);screen()},true,state.favorites.some(f=>f.id===a.id)));v.append(grid);if(!grid.children.length)v.append(el("p","sub","Artist discovery is available later from Profile."))}if(step===4)v.append(el("div","onboard-flower","✿"),el("p","sub","Meet your expressive musical companion. You can choose when to use voice."));const actions=el("div","modal-actions");if(step>0)actions.append(btn("Back",()=>{step--;screen()}));actions.append(btn(step===4?"Meet Mahawi":"Continue",()=>{if(step===4){done();openMood()}else{step++;screen()}},"primary"),btn("Skip",done));v.append(actions)}screen()}
+function onboarding(){let step=0;const choices=[["Somali","English","Arabic","Hindi","Other"],["Pop","Hip-hop","R&B","Afrobeats","Jazz","Classical","Electronic","Traditional"]];function done(){write("onboarded",true);saveState();$("modal").close();render()}function screen(){const v=modal(["Welcome to MahawiPlay","Your languages","Your favorite genres","Your favorite artists","Meet TULIP"][step]);v.classList.add("onboarding");v.append(el("p","stepLabel","Step "+(step+1)+" of 5"));if(step===0)v.append(el("div","onboard-flower","✿"),el("h2","","What do you love listening to?"));if(step===1||step===2){const key=step===1?"languages":"genres";const selected=step===1?state.languages:read("genres",[]);const grid=el("div","chips onboarding-options");for(const item of choices[step-1])grid.append(btn(item,()=>{const a=selected.includes(item)?selected.filter(x=>x!==item):[...selected,item];if(step===1)state.languages=a;else write(key,a);saveState();screen()},selected.includes(item)?"active":""));v.append(grid)}if(step===3){const grid=el("div","grid");for(const a of unique([...state.favorites,...state.artists],"id").slice(0,20))grid.append(tile(a.name,state.favorites.some(f=>f.id===a.id)?"Selected":"Artist",a.art,()=>{followArtist(a);screen()},true,state.favorites.some(f=>f.id===a.id)));v.append(grid);if(!grid.children.length)v.append(el("p","sub","Artist discovery is available later from Profile."))}if(step===4)v.append(el("div","onboard-flower","✿"),el("p","sub","Meet your expressive musical companion. You can choose when to use voice."));const actions=el("div","modal-actions");if(step>0)actions.append(btn("Back",()=>{step--;screen()}));actions.append(btn(step===4?"Meet TULIP":"Continue",()=>{if(step===4){done();openMood()}else{step++;screen()}},"primary"),btn("Skip",done));v.append(actions)}screen()}
 function browseCategories(v){v.append(el("h2","search-top-label","Browse all"));const grid=el("div","browse-grid");for(const [name,color] of [["Somali","#a92156"],["Pop","#8c386a"],["Hip-Hop","#634183"],["Romantic","#9d3154"],["Chill","#256452"],["Afrobeats","#a15d24"],["Arabic","#2a587f"],["Workout","#923e36"],["Party","#6742a3"],["Focus","#39606f"],["Sleep","#40537d"],["Throwback","#79583c"]]){const b=btn(name,()=>{state.filter="tracks";search(name)},"browse-tile");b.style.background=color;const t=state.tracks.find(t=>t.art&&fold([t.genre,t.language,t.title,t.artist].join(" ")).includes(fold(name)));if(t)b.append(imageBox(t.art,"cover",""));grid.append(b)}v.append(grid)}
 function renderSidebarPlaylists(){const root=$("sidebarPlaylists");root.replaceChildren();for(const p of state.lists)root.append(btn(p.name,()=>{setPage("library");openLocalPlaylist(p)},"sidebar-playlist"))}
 function libraryEntry(title,description,art,action,artist=false,liked=false){const b=btn("",action,"library-entry");const cover=imageBox(art,artist?"portrait":"cover",liked?"♥":artist?title.slice(0,1):"♫");if(liked)cover.classList.add("liked-cover");const copy=el("div","library-copy");copy.append(el("strong","",title),el("small","",description));b.append(cover,copy);return b}
-function render(){document.body.dataset.page=state.page;renderSidebarPlaylists();const oldInput=document.activeElement;const searchFocused=oldInput?.id==="liveSearch";const cursor=searchFocused?oldInput.selectionStart:null;const v=$("view");v.replaceChildren();const labels={home:"Home",search:"Search",chart:"Mahawi Chart",artists:"Music encyclopedia",library:"Your library"};$("heading").textContent=state.subpage?.title||(state.page==="home"?"MahawiPlay":labels[state.page])||"Home";$("greetingText").textContent=state.page==="home"?(new Date().getHours()<12?"Good morning.":new Date().getHours()<18?"Good afternoon.":"Good evening."):"YOUR MUSIC, YOUR WAY";document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===state.page));
+function render(){document.body.dataset.page=state.page;renderSidebarPlaylists();const oldInput=document.activeElement;const searchFocused=["liveSearch","singerSearch"].includes(oldInput?.id);const cursor=searchFocused?oldInput.selectionStart:null;const v=$("view");v.replaceChildren();const labels={home:"Home",search:"Search",chart:"Mahawi Chart",artists:"Music encyclopedia",library:"Your library"};$("heading").textContent=state.subpage?.title||(state.page==="home"?"MahawiPlay":labels[state.page])||"Home";$("greetingText").textContent=state.page==="home"?(new Date().getHours()<12?"Good morning.":new Date().getHours()<18?"Good afternoon.":"Good evening."):"YOUR MUSIC, YOUR WAY";document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===state.page));
 if(state.subpage){const sub=state.subpage;v.append(btn("‹ Back",()=>{state.subpage=null;render()},"back-link"));const banner=el("div","detail-banner"+(sub.artist?" artist-banner":""));banner.append(imageBox(sub.art,"cover"));const copy=el("div","banner-copy");copy.append(el("p","eyebrow",sub.artist?"ARTIST PROFILE":sub.kind==="album"?"ALBUM":"COLLECTION"),el("h2","",sub.title));if(sub.bio)copy.append(el("p","sub",sub.bio));const controls=el("div","banner-actions");controls.append(btn("▶ Play",()=>{const playable=(sub.tracks||[]).filter(t=>!t.blocked&&!t.metadataOnly);if(playable.length)playTrack(playable[0],playable);else notice("No playable recording returned.")},"primary"));if(sub.artist)controls.append(btn(state.favorites.some(a=>a.id===sub.artist.id)?"Following":"Follow",()=>{followArtist(sub.artist);render()},"glass-button"));if(sub.localPlaylist)controls.append(btn("Edit playlist",()=>editPlaylist(sub.localPlaylist),"glass-button"));copy.append(controls);banner.append(copy);v.append(banner);if(sub.loading)v.append(el("p","statusline","Loading catalog…"));else {if(sub.artist&&sub.tracks?.length)v.append(el("h2","search-top-label","Popular songs"));trackList(v,sub.tracks||[])}return}
 if(state.page==="home"){hero(v);renderDiscovery(v);}
 
-if(state.page==="search"){const form=el("form","searchform");const i=el("input");i.id="liveSearch";i.placeholder="Search songs, artists or playlists";i.value=state.query;i.addEventListener("input",()=>{state.query=i.value;clearTimeout(searchTimer);state.searchVersion++;if(!i.value.trim()){state.results=[];render();return}searchTimer=setTimeout(()=>search(i.value),450)});i.required=true;i.setAttribute("aria-label","Search music");const go=el("button","primary","Search");const clear=btn("×",()=>{searchAbort?.abort();state.searchVersion++;state.query="";state.results=[];render();$("liveSearch")?.focus()},"","Clear search");form.append(i,clear,go,btn("Identify",()=>recognition.open(),"","Identify music from search"));form.onsubmit=e=>{e.preventDefault();clearTimeout(searchTimer);search(i.value)};v.append(form);if(searchFocused){i.focus({preventScroll:true});i.setSelectionRange(Math.min(cursor??i.value.length,i.value.length),Math.min(cursor??i.value.length,i.value.length))}const ch=el("div","chips");for(const [k,n] of [["tracks","Songs"],["artists","Artists"],["albums","Albums"],["playlists","Playlists"]])ch.append(btn(n,()=>{state.filter=k;search(state.query||i.value)},state.filter===k?"active":""));v.append(ch);if(state.query){if(state.filter==="tracks"){if(state.results.length){v.append(el("h3","search-top-label","Top result"));const top=el("div","top-result");top.append(trackRow(state.results[0],state.results));v.append(top);if(state.results.length>1){v.append(el("h3","search-top-label","Songs"));trackList(v,state.results.slice(1))}}else trackList(v,[])}else{const grid=el("div","grid");state.results.forEach(x=>grid.append(x.source==="collection"?tile(x.name,x.artist,x.art,()=>collection(x.name,x.items),state.filter==="artists"):state.filter==="artists"?artistTile(x):tile(x.name,x.artist,x.art,()=>openPlaylist(x))));v.append(grid);if(!state.results.length)v.append(el("p","statusline","No results to display."))}}else {const recent=read("searchHistory",[]);if(recent.length){v.append(el("h3","search-top-label","Recent searches"));const chips=el("div","chips");recent.slice(0,8).forEach(q=>chips.append(btn(q,()=>search(q))));chips.append(btn("Clear",()=>{write("searchHistory",[]);render()}));v.append(chips)}browseCategories(v);section(v,"Popular artists",state.artists.slice(0,12),a=>artistTile(a))};}
+if(state.page==="search"){
+ const form=el("form","songForm")
+ const i=el("input"),artist=el("input")
+ i.id="liveSearch";artist.id="singerSearch"
+ i.placeholder=state.filter==="tracks"?"Song title":"Search "+state.filter
+ i.value=typedTitle||state.query;artist.value=singer
+ i.maxLength=80;artist.maxLength=60
+ i.setAttribute("aria-label","Search music");artist.setAttribute("aria-label","Singer or artist")
+ const field=(name,node)=>{const label=el("label","",name);label.append(node);return label}
+ const clear=btn("Clear",()=>{searchAbort?.abort();clearTimeout(searchTimer);state.searchVersion++;state.query=typedTitle=singer="";songs.reset();state.results=[];render();$("liveSearch")?.focus()})
+ const go=el("button","primary","Search");go.type="submit"
+ const row=el("div","songActions")
+ row.append(go,clear,btn("Identify",()=>recognition.open(),"","Identify music from search"))
+ const isSong=state.filter==="tracks"
+ form.append(field(isSong?"Song":"Search",i))
+ if(isSong)form.append(field("Singer",artist))
+ form.append(row)
+ form.onsubmit=e=>{
+  e.preventDefault();clearTimeout(searchTimer)
+  if(!i.value.trim()&&(!isSong||!artist.value.trim())){i.focus();return}
+  if(isSong)submitSong(i.value,artist.value)
+  else search(i.value)
+ }
+ const edit=()=>{
+  clearTimeout(searchTimer);searchAbort?.abort();songs.reset();state.searchVersion++
+  typedTitle=i.value;singer=isSong?artist.value:""
+  state.query=[typedTitle,singer].filter(Boolean).join(" ").trim()
+  if(!state.query){state.results=[];render();return}
+  searchTimer=setTimeout(()=>search(state.query,true),550)
+ }
+ i.oninput=artist.oninput=edit
+ v.append(form)
+ if(searchFocused){
+  const next=oldInput.id==="singerSearch"&&isSong?artist:i
+  next.focus({preventScroll:true})
+  const pos=Math.min(cursor??next.value.length,next.value.length);next.setSelectionRange(pos,pos)
+ }
+ const ch=el("div","chips");for(const [k,n] of [["tracks","Songs"],["artists","Artists"],["albums","Albums"],["playlists","Playlists"]])ch.append(btn(n,()=>{state.filter=k;search(state.query||i.value)},state.filter===k?"active":""));v.append(ch);if(state.query){if(state.filter==="tracks"){songs.show(v);if(state.results.length){v.append(el("h3","search-top-label",v.querySelector(".songSheet")?"Catalog results":"Top result"));const top=el("div","top-result");top.append(trackRow(state.results[0],state.results));v.append(top);if(state.results.length>1){v.append(el("h3","search-top-label","Songs"));trackList(v,state.results.slice(1))}}else if(!v.querySelector(".songSheet"))trackList(v,[])}else{const grid=el("div","grid");state.results.forEach(x=>grid.append(x.source==="collection"?tile(x.name,x.artist,x.art,()=>collection(x.name,x.items),state.filter==="artists"):state.filter==="artists"?artistTile(x):tile(x.name,x.artist,x.art,()=>openPlaylist(x))));v.append(grid);if(!state.results.length)v.append(el("p","statusline","No results to display."))}}else {const recent=read("searchHistory",[]);if(recent.length){v.append(el("h3","search-top-label","Recent searches"));const chips=el("div","chips");recent.slice(0,8).forEach(q=>chips.append(btn(q,()=>search(q))));chips.append(btn("Clear",()=>{write("searchHistory",[]);render()}));v.append(chips)}browseCategories(v);section(v,"Popular artists",state.artists.slice(0,12),a=>artistTile(a))};}
 if(state.page==="chart"){v.append(el("p","sub","Provider community rankings · metadata entries cannot be streamed."));section(v,"Popular artists",state.artists,a=>artistTile(a));trackList(v,state.tracks);v.append(btn("Refresh",refreshHome));}
 if(state.page==="artists"){const f=el("form","searchform");const i=el("input");i.placeholder="Find an artist";f.append(i,el("button","primary","Search"));f.onsubmit=e=>{e.preventDefault();state.filter="artists";setPage("search");search(i.value)};v.append(f);const g=el("div","grid");unique([...state.favorites,...state.artists],"id").forEach(a=>g.append(artistTile(a)));v.append(g);if(!g.children.length)v.append(el("div","empty","Artist feed unavailable. Search for an artist or retry."));v.append(btn("Choose favorite artists",()=>preferences(false)),btn("Refresh",refreshHome));}
 if(state.page==="library"){const filters=el("div","chips library-filters");for(const k of ["All","Songs","Playlists","Artists","Albums","Local Music"])filters.append(btn(k,()=>{libraryKind=k;render()},libraryKind===k?"active":""));v.append(filters)
@@ -148,7 +194,9 @@ if(["Artists","Albums"].includes(libraryKind)){
  for(const name of new Set(library.map(t=>t[k]).filter(Boolean)))v.append(btn(name,()=>collection(name,library.filter(t=>t[k]===name))))
 }
 if(libraryKind==="Playlists"){section(v,"Your playlists",state.lists,p=>tile(p.name,p.keys.length+" tracks",p.art||"",()=>openLocalPlaylist(p)));v.append(btn("New playlist",newPlaylist,"primary"));return}if(libraryKind==="Artists"){section(v,"Followed artists",state.favorites,a=>artistTile(a));return}if(libraryKind==="Albums"){const albums=state.playlists.filter(p=>p.kind==="album");section(v,"Available albums",albums,p=>tile(p.name,p.artist,p.art,()=>openPlaylist(p)));if(!albums.length&&!library.some(t=>t.album))v.append(el("p","sub","No albums currently available."));return}if(libraryKind==="Local Music"){v.append(btn("Import audio",()=>$("files").click(),"primary"));trackList(v,state.local);return}const libTools=el("div","library-tools");const libInput=el("input");libInput.placeholder="Search your library";libInput.value=libraryFilter;libInput.addEventListener("input",()=>{libraryFilter=libInput.value;render();const next=document.querySelector(".library-tools input");next?.focus();next?.setSelectionRange(libraryFilter.length,libraryFilter.length)});const sort=el("select");for(const [k,n] of [["recent","Recently added"],["title","Title A–Z"],["artist","Artist A–Z"]]){const o=el("option","",n);o.value=k;sort.append(o)}sort.value=librarySort;sort.onchange=()=>{librarySort=sort.value;render()};libTools.append(libInput,sort);v.append(libTools);if(libraryFilter.trim()||librarySort!=="recent"){const q=fold(libraryFilter);const found=q?searchLocal(library,q,library.length):library;if(librarySort!=="recent")found.sort((a,b)=>String(a[librarySort]||"").localeCompare(String(b[librarySort]||"")));trackList(v,found);return}v.append(btn("＋ Import audio",()=>$("files").click(),"primary"),btn("＋ New playlist",newPlaylist));const overview=el("div","library-overview");overview.append(libraryEntry("Liked songs","Playlist · "+state.liked.length+" songs","",()=>$("headerFavorites").click(),false,true));for(const p of state.lists)overview.append(libraryEntry(p.name,"Playlist · "+p.keys.length+" tracks",p.art||p.tracks?.find(t=>t.art)?.art||"",()=>openLocalPlaylist(p)));for(const a of state.favorites)overview.append(libraryEntry(a.name,"Artist",a.art,()=>openArtist(a),true));v.append(overview);const h=el("h2","","Offline music");v.append(h);if(state.local.length)trackList(v,state.local);else v.append(el("div","empty","Import audio files you own or have permission to use. They will be stored in this browser for offline listening."));section(v,"Listening history",state.history,t=>trackTile(t,state.history));}}
-async function search(q){q=String(q||"").trim();if(!q)return;write("searchHistory",[q,...read("searchHistory",[]).filter(x=>x!==q)].slice(0,20));state.query=q;state.page="search";state.subpage=null;if(location.hash!=="#search")history.pushState(null,"","#search");searchAbort?.abort();searchAbort=new AbortController();const signal=searchAbort.signal;const version=++state.searchVersion,kind=state.filter;state.results=[];render();notice("Finding your music…");
+async function search(q,keepFields=false){
+ if(!keepFields){clearTimeout(searchTimer);typedTitle=singer='';songs.reset()}
+ q=String(q||"").trim();if(!q){render();return}write("searchHistory",[q,...read("searchHistory",[]).filter(x=>x!==q)].slice(0,20));state.query=q;state.page="search";state.subpage=null;if(location.hash!=="#search")history.pushState(null,"","#search");searchAbort?.abort();searchAbort=new AbortController();const signal=searchAbort.signal;const version=++state.searchVersion,kind=state.filter;state.results=[];render();notice("Finding your music…");
 const endpoint=kind==="tracks"?"/tracks/search":kind==="artists"?"/users/search":"/playlists/search";const fn=kind==="tracks"?normalizeTrack:kind==="artists"?normalizeArtist:normalizePlaylist;
 const localPool=allTracks()
 const immediate=kind==="tracks"?searchLocal(localPool,q):searchCollections(localPool,[...state.lists,...studio.featured],kind,q);if(immediate.length){state.results=immediate;render();notice("Showing saved results while searching online…")}
@@ -227,7 +275,7 @@ reload().then(()=>{
 
 const lyricTheme=createArtworkTheme($("fullLyrics"));let playerArt="";const playerPaletteRoot=document.createElement("div");const computePlayerTheme=createArtworkTheme(playerPaletteRoot);async function updatePlayerPalette(art){if(art===playerArt)return;playerArt=art;await computePlayerTheme(art);if(playerArt!==art)return;for(const key of ["base","top"])document.documentElement.style.setProperty("--player-"+key,playerPaletteRoot.style.getPropertyValue("--lyric-bg"+(key==="top"?"-top":"")))}
 async function playTrack(t,q,options={}){if(!t)return false;if(t.metadataOnly){catalogOptions(t);return false}if(t.blocked){notice("This recording is restricted by its provider.");return false}const version=++playVersion;recoveryUsed=!!options.recover;lastPlaybackPosition=Number(options.position)||0;hadPlayback=false;if(state.current&&!audio.paused&&audio.currentTime<20&&state.current.source!=="sequence"&&!options.recover&&audio.duration-audio.currentTime>8)record(state.current,"skips");audio.pause();audio.removeAttribute("src");audio.load();if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}state.current=t;state.queue=Array.isArray(q)&&q.length?q.filter(x=>!x.blocked&&!x.metadataOnly):[t];state.index=state.queue.findIndex(x=>x.key===t.key);if(state.index<0){state.queue.unshift(t);state.index=0}recorded=false;activeLine=-1;state.lyrics=[];state.lyricsRaw=null;updatePlayer();loadLyricsCache(t);try{let src;if(t.source==="sequence"&&options.sequence){src=blobURL=URL.createObjectURL(options.sequence)}else if(t.source==="upload"&&/^[a-f0-9]{32}$/.test(t.id)){src="/audio/"+t.id}else if(t.source==="local"){const file=await dbOperation("readonly",s=>s.get(t.id));if(version!==playVersion)return;if(!file?.blob)throw Error("Local audio file is missing");blobURL=URL.createObjectURL(file.blob);src=blobURL}else if(t.source==="commons"||t.source==="navidrome"){src=authorizedStream(t,read("personalQuality",0))}else{if(t.source!=="audius"||!idOK(t.id))throw Error("Invalid track ID");src=API+"/tracks/"+encodeURIComponent(t.id)+"/stream?app_name=MahawiPlay"}if(version!==playVersion)return;audio.src=src;if(options.restore||options.recover){const seek=()=>{if(version===playVersion&&Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(Number(options.position)||0,Math.max(0,audio.duration-.25)))};audio.addEventListener("loadedmetadata",seek,{once:true});audio.load();if(options.restore)return true}await audio.play();if(version===playVersion){notice("");return !audio.paused}}catch(e){if(version===playVersion)notice("This recording isn’t available right now. Try another version.")}}
-function updatePlayer(){const t=state.current;const art=safeImage(t?.art);$("playingContext").textContent=t?.album||"Now playing";updatePlayerPalette(art);$("details").style.setProperty("--art-bg",art?"url("+JSON.stringify(art)+")":"none");if($("fullLyricsArt").dataset.track!==String(t?.key||"")){$("fullLyricsArt").dataset.track=String(t?.key||"");$("fullLyricsArt").replaceChildren(imageBox(t?.art,"cover",""));$("fullLyricsTitle").textContent=t?.title||"Lyrics";$("fullLyricsArtist").textContent=t?.artist||"";if($("fullLyrics").open){lyricTheme(art);$("fullLyrics").style.setProperty("--verse-art",art?"url("+JSON.stringify(art)+")":"none")}}$("fullLyricsPlay").textContent=audio.paused?"▶":"Ⅱ";$("fullLyricsPlay").setAttribute("aria-label",audio.paused?"Play":"Pause");$("miniTitle").textContent=t?.title||"Nothing playing";$("miniArtist").textContent=t?.artist||"Pick a song";$("trackName").textContent=t?.title||"Choose a song";$("trackArtist").textContent=t?(t.artist+(t.source==="upload"?" · Studio · "+t.license:t.source==="audius"?" · Audius · Stream only":t.source==="commons"?" · "+t.license:t.originalSource?" · "+t.license:"")):"Your music will appear here.";$("like").textContent=t&&liked(t)?"♥":"♡";if($("art").dataset.track!==String(t?.key||"")){$("art").dataset.track=String(t?.key||"");$("art").replaceChildren(imageBox(t?.art,"cover"));$("now").replaceChildren(imageBox(t?.art,"mini-art"));}$("play").textContent=audio.paused?"▶":"Ⅱ";$("shuffle").classList.toggle("selected",state.shuffle);$("repeat").classList.toggle("selected",state.repeat);$("detailLike").textContent=t&&liked(t)?"♥":"♡";$("detailLike").classList.toggle("selected",!!t&&liked(t));$("detailLike").setAttribute("aria-label",t&&liked(t)?"Remove saved track":"Save track");$("detailPlay").textContent=audio.paused?"▶":"Ⅱ";$("detailShuffle").classList.toggle("selected",state.shuffle);$("detailRepeat").classList.toggle("selected",state.repeat);$("details").classList.toggle("playing",!audio.paused)}
+function updatePlayer(){document.body.classList.toggle("discSpins",!audio.paused);const t=state.current;const art=safeImage(t?.art);$("playingContext").textContent=t?.album||"Now playing";updatePlayerPalette(art);$("details").style.setProperty("--art-bg",art?"url("+JSON.stringify(art)+")":"none");if($("fullLyricsArt").dataset.track!==String(t?.key||"")){$("fullLyricsArt").dataset.track=String(t?.key||"");$("fullLyricsArt").replaceChildren(imageBox(t?.art,"cover",""));$("fullLyricsTitle").textContent=t?.title||"Lyrics";$("fullLyricsArtist").textContent=t?.artist||"";if($("fullLyrics").open){lyricTheme(art);$("fullLyrics").style.setProperty("--verse-art",art?"url("+JSON.stringify(art)+")":"none")}}$("fullLyricsPlay").textContent=audio.paused?"▶":"Ⅱ";$("fullLyricsPlay").setAttribute("aria-label",audio.paused?"Play":"Pause");$("miniTitle").textContent=t?.title||"Nothing playing";$("miniArtist").textContent=t?.artist||"Pick a song";$("trackName").textContent=t?.title||"Choose a song";$("trackArtist").textContent=t?(t.artist+(t.source==="upload"?" · Studio · "+t.license:t.source==="audius"?" · Audius · Stream only":t.source==="commons"?" · "+t.license:t.originalSource?" · "+t.license:"")):"Your music will appear here.";$("like").textContent=t&&liked(t)?"♥":"♡";if($("art").dataset.track!==String(t?.key||"")){$("art").dataset.track=String(t?.key||"");$("art").replaceChildren(imageBox(t?.art,"cover"));$("now").replaceChildren(imageBox(t?.art,"mini-art"));}$("play").textContent=audio.paused?"▶":"Ⅱ";$("shuffle").classList.toggle("selected",state.shuffle);$("repeat").classList.toggle("selected",state.repeat);$("detailLike").textContent=t&&liked(t)?"♥":"♡";$("detailLike").classList.toggle("selected",!!t&&liked(t));$("detailLike").setAttribute("aria-label",t&&liked(t)?"Remove saved track":"Save track");$("detailPlay").textContent=audio.paused?"▶":"Ⅱ";$("detailShuffle").classList.toggle("selected",state.shuffle);$("detailRepeat").classList.toggle("selected",state.repeat);$("details").classList.toggle("playing",!audio.paused)}
 function step(dir){if(!state.queue.length)return;if(state.current?.source==="sequence"){if(state.repeat||dir<0){audio.currentTime=0;audio.play().catch(()=>{})}return}let n=state.index+dir;if(state.shuffle&&state.queue.length>1&&dir>0){do{n=Math.floor(Math.random()*state.queue.length)}while(n===state.index)}if(n<0||n>=state.queue.length){if(!state.repeat)return;n=(n+state.queue.length)%state.queue.length}playTrack(state.queue[n],state.queue)}
 function fmt(s){s=Math.max(0,Math.floor(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 audio.onplaying=()=>{hadPlayback=true;updatePlayer();persistPlayback(true);if(!recorded&&state.current&&state.current.source!=="sequence"){recorded=true;journal.played();record(state.current,"plays");state.history=[state.current,...state.history.filter(t=>t.key!==state.current.key)].slice(0,100);saveState()}};
@@ -405,10 +453,17 @@ $("queueBtn").onclick=()=>{const v=modal("Play queue");v.append(el("p","sub","Dr
 };
 $("modalClose").onclick=()=>$("modal").close();
 function openMood(){if($("chat").open)return;
+ $("tulipScroll").scrollTop=0
+ $("tulipTurns").replaceChildren()
+ $("tulipRequest").textContent=""
+ $("chat").classList.remove("hasTurns")
+ $("extraTools").hidden=true
+ $("toolToggle").setAttribute("aria-expanded","false")
  finder.reset()
  const showAccess=(enabled,youtube)=>{
   studio.youtube=!!youtube
   $("ytConsent").hidden=!youtube
+  $("sharingNote").hidden=!enabled&&!youtube
   studio.gemini=enabled
   $("djConsent").hidden=!enabled
   $("djPair").hidden=!!enabled
@@ -420,7 +475,7 @@ function openMood(){if($("chat").open)return;
  $("ytEnabled").checked=read("ytConversation",false)
  $("companionStage").classList.toggle("djStill",!!read("reduce",false))
  $("djResults").replaceChildren();$("djAnswer").textContent="";lastRequest="";playedPicks=[]
- $("messages").replaceChildren();$("chat").querySelector(".sub").textContent="Say “find” and a title, or ask for the top artists.";$("chat").showModal();companion.open()}
+ $("messages").replaceChildren();$("chat").querySelector(".sub").textContent="Tell me a song, a singer or how you feel.";$("chat").showModal();companion.open()}
 $("mahawi").onclick=openMood;$("headerMood").onclick=openMood;
 $("chatClose").onclick=()=>$("chat").close();$("chat").addEventListener("close",()=>companion.close());
 $("headerFavorites").onclick=()=>{setPage("library");state.subpage={title:"Liked songs",tracks:state.liked};render()};$("sideLiked").onclick=()=>$("headerFavorites").click();$("sidePlaylists").onclick=()=>{libraryKind="Playlists";setPage("library")};$("sideCreate").onclick=newPlaylist;$("browserBack").onclick=()=>history.back();$("browserForward").onclick=()=>history.forward();$("mobileDevice").onclick=()=>$("deviceBtn").click();$("detailDevice").onclick=()=>$("deviceBtn").click();$("headerSettings").onclick=()=>$("profile").click();$("headerHistory").onclick=()=>collection("Listening history",state.history);$("lyricExpand").onclick=()=>$("lyricFull").click();$("detailTogether").onclick=()=>rooms("jam");$("deviceBtn").onclick=async()=>{const v=modal("Audio output");v.append(el("p","sub","Default system audio output"));if(!audio.setSinkId||!navigator.mediaDevices?.enumerateDevices)return;try{const devices=await navigator.mediaDevices.enumerateDevices();for(const d of devices.filter(x=>x.kind==="audiooutput"&&x.deviceId))v.append(btn(d.label||"Audio output",async()=>{try{await audio.setSinkId(d.deviceId);$("modal").close()}catch{v.append(el("p","sub","This output could not be selected."))}}))}catch{}};
@@ -429,13 +484,19 @@ $("detailMore").onclick=()=>state.current?trackMenu(state.current):notice("Choos
 $("detailShare").onclick=async()=>{const t=state.current;if(!t){notice("Choose a song first.");return}if(!["audius","commons","upload"].includes(t.source)){notice("Private files stay on this device.");return}const url=t.source==="upload"?location.origin+"/#song="+t.id:t.source==="commons"?t.external:"https://audius.co/search?query="+encodeURIComponent(t.title+" "+t.artist);try{if(navigator.share)await navigator.share({title:t.title,text:t.title+" — "+t.artist,url});else{await navigator.clipboard.writeText(url);notice("Music search link copied.")}}catch{notice("Sharing was unavailable.")}};
 $("moodChoices").addEventListener("click",async e=>{const b=e.target.closest("[data-mood]");if(!b)return;const mood=b.dataset.mood;for(const x of $("moodChoices").children)x.classList.toggle("chosen",x===b);const map={Relaxed:"chill",Happy:"happy",Focused:"focus",Energetic:"workout"};$("chat").close();state.filter="tracks";setPage("search");await search(map[mood]);});
 
-$("djEnabled").onchange=()=>{write("geminiConversation",$("djEnabled").checked);finder.reset()}
-$("ytEnabled").onchange=()=>{write("ytConversation",$("ytEnabled").checked);finder.reset()}
-let replyBusy=false,lastRequest="",playedPicks=[];
-function musicStatus(text){$("voiceStatus").textContent="";$("djAnswer").textContent=text;companion.reply(text,true)}
+$("djEnabled").onchange=()=>{write("geminiConversation",$("djEnabled").checked);interruptTurn();finder.reset()}
+$("ytEnabled").onchange=()=>{write("ytConversation",$("ytEnabled").checked);interruptTurn();finder.reset()}
+let turnId=0,lastRequest="",playedPicks=[];
+function musicStatus(text){
+ if(!$("chat").open)return
+ if(!/\bMAJESTY\b/i.test(text)){
+  const line=text.replace(/^(That|The|If|What|You|This|Please|Try|Here|Which|No|On|Tell|How|Do|Would|Your|We|Select|Enable|Check|Open|Go|Add|Import|Playback|Track|Voice|Connection|Music|Search)\b/,word=>word.toLowerCase())
+  text=/[\u0600-\u06ff]/.test(text)?"MAJESTY، "+line:"MAJESTY, "+line
+ }
+ $("voiceStatus").textContent="";$("djAnswer").textContent=text;companion.reply(text,true)}
 function recommend(tracks){
  if(!tracks.length){notice("Import or discover songs for your mix.");return}
- state.page="home";state.subpage={title:"Mahawi picks",tracks,bio:explain(tracks[0],state,read("genres",[]))}
+ state.page="home";state.subpage={title:"TULIP picks",tracks,bio:explain(tracks[0],state,read("genres",[]))}
  render()
 }
 function poolForMix(q=""){
@@ -444,13 +505,49 @@ function poolForMix(q=""){
 }
 function mixDialog(){const v=modal("Generate playlist");const i=el("input");i.placeholder="Optional mood or genre";const name=el("input");name.placeholder="Playlist name";name.value="Mahawi Mix";v.append(i,name,btn("Create mix",()=>{const tracks=poolForMix(i.value).slice(0,30);if(!tracks.length){v.append(el("p","sub","No matching playable recordings in your catalog. Search for more music first."));return}state.lists.push({id:crypto.randomUUID(),name:name.value.trim()||"Mahawi Mix",keys:tracks.map(t=>t.key),tracks});saveState();$("modal").close();$("chat").close();setPage("library");notice("Playlist created with "+tracks.length+" available recordings.")},"primary"))}
 function lyricSearch(phrase=""){const v=modal("Find by lyrics");v.append(el("p","sub","Search lyrics previously saved on this device. Global lyric-text search is not available."));const input=el("input");input.placeholder="Enter a lyric phrase";input.value=typeof phrase==="string"?phrase:"";const result=el("div");v.append(input,btn("Search saved lyrics",async()=>{result.replaceChildren();try{const rows=await dbOperation("readonly",x=>x.getAll(),"lyrics");const matches=rows.filter(x=>localLyricMatch(x.plainLyrics||parseLyrics(x).map(l=>l.text).join(" "),input.value));for(const row of matches){const t=findTrack(row.id);if(t)result.append(trackRow(t,[t]))}if(!result.children.length)result.append(el("p","sub","No matching saved recording."))}catch{result.append(el("p","sub","Saved lyrics could not be opened."))}},"primary"),result);if(input.value)v.querySelector("button").click()}
-async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;replyBusy=true;companion.thinking();try{
+function interruptTurn(){
+ turnId++
+ companion.stop()
+ if($("djAnswer").dataset.waiting){$("djAnswer").textContent="";delete $("djAnswer").dataset.waiting}
+}
+$("chat").addEventListener("close",interruptTurn)
+$("voiceStop").addEventListener("click",interruptTurn)
+$("voiceStart").addEventListener("click",interruptTurn,true)
+$("toolToggle").onclick=()=>{
+ const tools=$("extraTools")
+ tools.hidden=!tools.hidden
+ $("toolToggle").setAttribute("aria-expanded",String(!tools.hidden))
+}
+async function submitChat(q){
+ q=String(q||"").trim()
+ if(!q)return
+ interruptTurn()
+ const turn=turnId
+ const log=$("tulipTurns")
+ if($("tulipRequest").textContent){
+  const question=el('p','asked',$("tulipRequest").textContent),reply=el('p','responded',$("djAnswer").textContent)
+  question.dir=reply.dir="auto"
+  log.append(question,reply)
+  while(log.children.length>12)log.firstChild.remove()
+ }
+ $("chat").classList.add("hasTurns")
+ $("tulipRequest").textContent=q
+ $("djAnswer").textContent="Thinking…"
+ $("djAnswer").dataset.waiting="1"
+ $("tulipRequest").scrollIntoView({block:"nearest"})
+ companion.thinking();try{
  const cloudDJ=studio.gemini&&$("djEnabled").checked
+ if(/^(?:what(?:’s| is) your name|who are you)[?!. ]*$/i.test(q)){
+  musicStatus("I’m TULIP. I can find a song, check your library and help you play it here.");return
+ }
+ if(/^(?:how (?:do you|does .*?) (?:stream|play|find)|how does streaming)/i.test(q)){
+  musicStatus("I read the song and artist, check your library and enabled music sources, then show available recordings. Audio plays from the original source. Videos open in a visible embedded player.");return
+ }
  const more=/^(more|another|something else|more like this|غيرها|kale)$/i.test(q)
  const panel=$("djResults")
  const useVideo=studio.youtube&&$("ytEnabled").checked
  if(!/^(?:who |play (?:the )?(?:first|second|third|it|that)|watch )/i.test(q))panel.replaceChildren()
- if(await finder.handle(q,cloudDJ,useVideo,panel))return
+ if(await finder.handle(q,cloudDJ,useVideo,panel)||turn!==turnId)return
  panel.replaceChildren()
  if(more&&!lastRequest){musicStatus("Tell me a mood first, then ask for more.");return}
  if(more||(!/^(play|pause|skip|next|previous|resume|search|find|create|make|generate|lyrics)\b/i.test(q)&&(cloudDJ||tasteRequest(q)||/surprise|pick|choose|mix|music|songs/i.test(q)))){
@@ -471,7 +568,7 @@ async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;repl
    $("djAnswer").textContent="Choosing from your library…"
    const tracks=pool.map(t=>({title:t.title.slice(0,64),artist:String(t.artist||"").slice(0,48),genre:String(t.genre||"").slice(0,24),liked:liked(t)}))
    const {ids}=await request("dj",{prompt:q,tracks}).catch(()=>({ids:[]}))
-   if(!$("chat").open||epoch!==companion.epoch||!$("djEnabled").checked){$("djAnswer").textContent="";return}
+   if(!$("chat").open||epoch!==companion.epoch||!$("djEnabled").checked)return
    picks=ids.map(i=>pool[i]).filter(Boolean)
   }
   const count=Math.min(6,Number(q.match(/\b(\d+)\s+(?:tracks?|songs?)\b/i)?.[1])||6)
@@ -505,7 +602,10 @@ if(/^(hi|hello|hey|how are you|who are you|i am feeling|i'm feeling)\b/i.test(q)
  const text=q.replace(/^(?:find by lyrics|lyrics containing|ابحث بالكلمات) /i,"")
  $("chat").close();lyricSearch(text);return
 }
-const intent=parseCommand(q);if(intent.action==="none"){intent.action="search";intent.query=q}const answer=await runIntent(intent);musicStatus(answer||"No matching music available.")}catch{musicStatus("Music search is unavailable. Try again.")}finally{replyBusy=false}}
+const intent=parseCommand(q);if(intent.action==="none"){intent.action="search";intent.query=q}const answer=await runIntent(intent);if(turn===turnId)musicStatus(answer||"No matching music available.")
+ }catch{if(turn===turnId)musicStatus("Music search is unavailable. Try again.")}
+ finally{if(turn===turnId){delete $("djAnswer").dataset.waiting;$("djAnswer").scrollIntoView({block:"nearest"})}}
+}
 $("pairSubmit").onclick=async()=>{
  const input=$("pairCode"),code=input.value.trim()
  input.value=""
@@ -518,7 +618,7 @@ $("pairSubmit").onclick=async()=>{
 $("djPrompts").onclick=e=>{if(e.target.dataset.prompt)submitChat(e.target.dataset.prompt)}
 $("chatForm").onsubmit=e=>{e.preventDefault();const q=$("chatText").value.trim();$("chatText").value="";submitChat(q)};
 $("discoverMusic").onclick=()=>{$("chat").close();setPage("search")};
-$("generateMix").onclick=mixDialog;$("findByLyrics").onclick=lyricSearch;
+$("generateMix").onclick=mixDialog;$("findByLyrics").onclick=()=>lyricSearch();
 $("myRecommendations").onclick=()=>{const tracks=poolForMix();if(!tracks.length){musicStatus("Add or discover music to create recommendations.");return}$("chat").close();collection("Made for you",tracks)};
 
 let recognizedTrackKey=null;
@@ -554,6 +654,7 @@ $("conversationHistory").onclick=()=>recognition.open();
 const localIndex=localRecognition({dbOperation,listTracks:()=>state.local});
 const recognition=setupRecognition({cloud,read,write,stopVoice:()=>companion.stop(),renderResult:renderRecognition,localIndex});
 const companion=setupCompanion({audio,submit:submitChat,recognize:()=>recognition.open(),read,write,notice});
+const songs=songFinder({el,btn,modal,audio,read,dbOperation,imageBox,playTrack,state,settings:openSettings,render})
 const finder=discovery({el,btn,modal,audio,render,settings:openSettings,tracks:()=>poolForMix(),playTrack,answer:musicStatus,chat:$("chat"),companion,submit:submitChat})
 
 

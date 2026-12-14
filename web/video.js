@@ -1,3 +1,4 @@
+import {lyricsPanel} from './song-lyrics.js'
 import {request,studio,reload} from './studio.js'
 export async function video(ui){
  const {modal,el,btn,audio,settings}=ui
@@ -38,6 +39,11 @@ export async function video(ui){
   status.textContent=ui.selected.title+' · '+ui.selected.channel
   root.append(player)
   play(ui.selected)
+  if(ui.selected.artistName){
+   let enabled=true
+   try{enabled=localStorage.getItem('mp8:autoLyrics')!=='false'}catch{}
+   lyricsPanel(root,{title:ui.selected.song,artist:ui.selected.artistName},null,el,enabled)
+  }
   return
  }
  const active=()=>status.isConnected&&root.closest('dialog')?.open

@@ -33,7 +33,7 @@ export function language(read){
 Object.assign(labels,{
  'Welcome to MahawiPlay':'مرحبًا بك في MahawiPlay','Your music. Your mood. Your Mahawi.':'موسيقاك على مزاجك مع مهاوي.',
  'Your languages':'لغاتك','Your favorite genres':'أنواع الموسيقى المفضلة لديك','Your favorite artists':'فنانوك المفضلون',
- 'Meet Mahawi':'تعرّف على مهاوي','Good morning.':'صباح الخير','Good afternoon.':'طاب يومك','Good evening.':'مساء الخير',
+ 'Meet TULIP':'تعرّف على TULIP',Song:'الأغنية',Singer:'المغني','Song title':'عنوان الأغنية','Singer or artist':'اسم الفنان','Play song':'تشغيل الأغنية','Watch here':'شاهد هنا','Ask TULIP…':'اسأل TULIP…','Song search':'البحث عن أغنية','Good morning.':'صباح الخير','Good afternoon.':'طاب يومك','Good evening.':'مساء الخير',
  'Daily mix':'مزيج اليوم',Memories:'ذكرياتي',Appearance:'المظهر','Sound studio':'استوديو الصوت',
  'Music letter':'رسالة موسيقية','Choose a song':'اختر أغنية','Nothing playing':'لا توجد أغنية قيد التشغيل','Pick a song':'اختر أغنية',
  'Your music will appear here.':'ستظهر موسيقاك هنا.','Start your collection':'ابدأ مجموعتك',

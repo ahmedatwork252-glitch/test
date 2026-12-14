@@ -222,7 +222,7 @@ export async function aiSettings(ui){
   if(!status.isConnected)return
   if(!studio.owner){
    status.textContent=studio.gemini?'Gemini is available on this browser.':'Local song suggestions are available.'
-   v.append(btn('Open Mahawi',ui.openDJ,'primary'),el('p','sub',studio.linkLogin?'To save or change the shared API key, open your private link from the server terminal and return to AI settings.':'Connect your browser to manage the shared key.'))
+   v.append(btn('Open TULIP',ui.openDJ,'primary'),el('p','sub',studio.linkLogin?'To save or change the shared API key, open your private link from the server terminal and return to AI settings.':'Connect your browser to manage the shared key.'))
    if(!studio.linkLogin)v.append(btn('Connect this browser',()=>studioSettings(ui)))
    return
   }
@@ -271,12 +271,12 @@ export async function aiSettings(ui){
    const output=el('p','sub','One use within 10 minutes. A new code replaces the previous one. Pairing lasts 30 days.')
    v.append(action('Create pairing code',async()=>{
     const {code}=await request('dj-settings',{action:'invite'})
-    output.textContent='On the other browser open Mahawi → Pair browser. Code '+code
+    output.textContent='On the other browser open TULIP → Pair browser. Code '+code
    }),output)
   }
   for(const d of s.devices)v.append(action('Revoke '+d.id+' · expires '+new Date(d.until).toLocaleDateString(),async()=>{
    await request('dj-settings',{action:'revoke',id:d.id});await refresh()
   }))
-  v.append(el('p','sub','Tests and failed requests count toward the daily limit. Select Gemini DJ in Mahawi to share your request and song metadata.'),btn('Open Mahawi',ui.openDJ))
+  v.append(el('p','sub','Tests and failed requests count toward the daily limit. Select Gemini DJ in TULIP to share your request and song metadata.'),btn('Open TULIP',ui.openDJ))
  }catch(err){status.textContent=err.message}
 }

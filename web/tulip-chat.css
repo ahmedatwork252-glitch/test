@@ -1,0 +1,77 @@
+/* TULIP • self-contained conversation sheet */
+body #chat[open]{
+ --ink:#fff6fb;--sub:#dbcade;--bubble:#ffffff0d;--hair:#ffffff21;--action:#ffc5de;--onAction:#39122a;
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+ width:min(610px,96vw);max-width:100%;height:min(850px,94dvh);max-height:100dvh;padding:0;
+ overflow:hidden;gap:0;margin:auto;border:1px solid var(--hair);border-radius:30px;
+ background:radial-gradient(ellipse at 55% 26%,#51305388,transparent 52%),linear-gradient(155deg,#211927,#110f19 76%);
+ color:var(--ink);box-shadow:0 24px 80px #0006;text-align:start
+}
+body[data-theme=Daylight] #chat[open]{--ink:#22152c;--sub:#57485e;--bubble:#f2ecf7;--hair:#d9cde1;--action:#67194d;--onAction:white}
+#chat[open] .tulipHead{position:static;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0;padding:14px 18px;margin:0;background:none;border-bottom:1px solid var(--hair)}
+#chat .tulipHead h2{font:700 14px system-ui;letter-spacing:.22em;color:var(--ink);margin:0}
+#chat .tulipTools{justify-self:end;display:flex;gap:5px}
+#chat[open] .tulipHead button{border:1px solid var(--hair);border-radius:50%;width:38px;height:38px;padding:0;background:var(--bubble);color:var(--ink);font-size:19px;display:grid;place-items:center}
+#chat #tulipScroll{min-width:0;overflow:auto;padding:16px 24px;scrollbar-width:thin;overscroll-behavior:contain}
+#chat[open] #tulipScroll .mood-intro{height:auto;display:flex;flex-direction:column;justify-content:center;min-height:90%;padding:0;margin:auto;gap:14px}
+body #chat[open] #tulipScroll #companionStage{position:relative;isolation:isolate;display:grid;place-items:center;width:clamp(120px,23dvh,208px);height:auto;aspect-ratio:1;min-height:0;margin:0 auto;background:none}
+#chat #tulipScroll #companionStage:before{display:none}
+#chat .tulipBloom{position:absolute;inset:7% 8% 14%;filter:drop-shadow(0 12px 30px #df559958);animation:respire 4s ease-in-out infinite alternate}
+.tulipBloom i{position:absolute;bottom:0;left:22%;width:56%;height:92%;border:1px solid #fff6;transform-origin:50% 97%;background:linear-gradient(145deg,#fff3eb 1%,#ff92c7 22%,#e83386 65%,#761043);border-radius:95% 10% 80% 38%;transform:rotate(-32deg)}
+.tulipBloom i:nth-child(2){transform:scaleX(-1) rotate(-32deg)}
+.tulipBloom i:nth-child(3){height:80%;transform:rotate(-68deg);background:linear-gradient(135deg,#ffdbbb,#ff81b5 35%,#c81f63 79%)}
+.tulipBloom i:nth-child(4){height:80%;transform:scaleX(-1) rotate(-68deg);background:linear-gradient(130deg,#ffe1dd,#ed77ba 45%,#951a60)}
+.tulipBloom i:last-child{height:80%;border-radius:95% 10% 88% 30%;transform:rotate(-40deg) translate(10%,4%);background:linear-gradient(150deg,#fff6df,#ffa4c8 32%,#fb4689 65%,#ab205c)}
+#chat [data-mode=thinking] .tulipBloom{filter:hue-rotate(-44deg) drop-shadow(0 5px 25px #b794ff77)}
+#chat [data-mode=speaking] .tulipBloom,#chat [data-mode=listening] .tulipBloom{animation-duration:.52s}
+@keyframes respire{to{scale:1.045;translate:0 -5px}}
+#chat .reduce-motion .tulipBloom,#chat .djStill .tulipBloom{animation:none}
+#chat[open] #tulipScroll .companion-question{margin:0;max-width:440px;font:500 clamp(24px,4vw,34px)/1.17 Georgia,serif;letter-spacing:-.02em;color:var(--ink)}
+#chat #tulipScroll .sub{font-size:14px;line-height:1.45;color:var(--sub)}
+#chat[open] #tulipScroll #djPrompts{margin-top:4px;gap:7px}
+#chat[open] #djPrompts button,#chat #extraTools button{padding:11px 14px;color:var(--ink);background:var(--bubble);border:1px solid var(--hair);font-size:13px}
+#chat[open].hasTurns #tulipScroll .mood-intro{min-height:0;display:none}
+#chat #tulipScroll :is(#tulipRequest,.asked){max-width:86%;width:fit-content;margin:10px 0 12px auto;padding:10px 16px;border-radius:20px 20px 4px 20px;background:var(--bubble);color:var(--ink);overflow-wrap:anywhere}
+#chat #tulipScroll :is(#djAnswer,.responded){margin:10px 0 18px;text-align:start;color:var(--ink);font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+#chat #tulipScroll :is(#djAnswer,.responded):before{content:'TULIP';display:block;color:var(--action);font:700 11px system-ui;letter-spacing:.13em;margin-bottom:6px}
+#chat #tulipScroll :is(#djAnswer,#tulipRequest,.responded):empty{display:none}
+#chat #tulipScroll #djResults{border-radius:18px;gap:10px}
+#chat .tulipDock{border-top:1px solid var(--hair);padding:10px 20px max(12px,env(safe-area-inset-bottom));overflow:auto;max-height:44dvh}
+#chat #voiceStatus:not(:empty){display:block;font-size:12px;margin-bottom:6px;color:var(--sub)}
+#chat .tulipDock #chatForm{display:flex;align-items:center;background:var(--bubble);border:1px solid var(--hair);padding:6px;margin:0;gap:4px}
+#chat .tulipDock #chatForm #chatText{flex:1;padding:9px 4px;min-width:0;color:var(--ink);border:none!important;background:none!important}
+#chat .tulipDock #chatForm button{flex:none;display:grid!important;place-items:center;width:42px;height:42px;padding:0;border-radius:50%;font-size:22px;background:var(--action);color:var(--onAction)}
+#chat .tulipDock #chatForm #voiceStart{color:var(--ink);background:transparent}
+#chat .tulipDock #chatForm #voiceStop:disabled{display:none!important}
+#chat .tulipBar,#chat .tulipServices,#chat #extraTools:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+#chat .tulipBar button{color:var(--sub);padding:11px;font-weight:600;font-size:13px}
+#chat .tulipServices :is(#djConsent,#ytConsent,#djPair){order:0;color:var(--sub);font-size:13px}
+#chat .tulipServices label{padding:5px}
+#chat .tulipServices input[type=checkbox]{vertical-align:middle}
+#chat #sharingNote{font-size:11px;text-align:center;color:var(--sub);margin:4px auto 0;max-width:425px;line-height:1.45}
+#chat .tulipDock #findSong{display:block;border-radius:22px;width:auto;height:auto;padding:11px 14px;box-shadow:none}
+#chat #extraTools{padding-bottom:8px}
+@media(max-width:600px){body #chat[open]{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}#chat #tulipScroll{padding:14px}#chat .tulipDock{padding-inline:12px}}
+@media(max-height:580px){#chat #sharingNote,#chat[open] #tulipScroll #companionStage{display:none}#chat .tulipHead{padding-block:5px}}
+#view .songForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;background:var(--panel);border-radius:22px;padding:16px;margin:12px 0 18px}
+.songForm label{display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+#view .songForm input{font-size:16px;min-width:0;width:100%;padding:12px;background:var(--card);border-radius:14px;border:1px solid #a781b450;color:inherit}
+.songActions{display:flex;grid-column:1/-1;gap:8px;flex-wrap:wrap}
+.songActions button,.songInfo button{padding:11px 16px;border-radius:22px;background:var(--card);color:inherit}
+.songActions .primary{flex:1}
+.songSheet{border-radius:22px;background:var(--panel);padding:18px;margin-block:18px}
+.songHero{display:flex;gap:18px;align-items:center}
+.songHero .songSleeve{width:clamp(86px,22vw,158px);aspect-ratio:1;height:auto;flex:none;overflow:hidden;border-radius:16px}
+.songInfo{min-width:0;overflow-wrap:anywhere}
+.songInfo h2{font-size:clamp(19px,3vw,30px);margin:7px 0}
+.songInfo p{margin:4px 0 12px}
+.songInfo button{margin:3px}
+.songLines{white-space:pre-line;max-height:240px;overflow:auto;padding:15px;line-height:1.75;background:var(--card);border-radius:16px;overflow-wrap:anywhere}
+.songWords h3{margin:18px 0 10px}
+.ytRail .ytArt img{width:100%;height:100%;object-fit:cover;display:block}
+body .player{backdrop-filter:blur(28px) saturate(1.4)}
+body .player #now{border-radius:50%;position:relative;overflow:hidden}
+body .player #now:after{content:'';position:absolute;inset:39%;border-radius:50%;background:#130c1f;border:2px solid #fffe;box-shadow:0 0 0 4px #fff4}
+body.discSpins .player #now{animation:spinRecord 8s linear infinite}
+@keyframes spinRecord{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){body.discSpins .player #now,#chat .tulipBloom{animation:none}}
