@@ -71,3 +71,6 @@ Windows and Codespaces launchers use one-time owner links. Preview browsers reme
 
 ### V32 web settings
 Replaced the separate dashboard with searchable Settings, direct AI settings, Shared music, Home highlights and Storage & devices. Daylight mode is opt-in and remembered. Server permissions remain in place. Checked Settings and key persistence after server restart with a synthetic credential in Chromium. Listener could not see the key input. Reviewed phone-width and desktop screens and ran browser-pair, start, codespaces, origin, shared-dj, dj, tulip, lyrics, v8 and provider-v7. No live Gemini key or physical phone used.
+
+### V33 Codespaces sign-in
+Handle a loopback Origin or a removed Origin at the forwarding boundary. Require the exact browser origin plus same-origin Fetch Metadata or, when missing, the ephemeral proof from the uncached catalog. Retain host, owner link, cookie and permission checks. Simulated a rewritten origin with no Fetch Metadata in Chromium and verified login, owner health, AI settings, restart and listener permissions. Live private Codespace not accessed.

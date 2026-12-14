@@ -16,6 +16,24 @@ if(forwarded&&(!/^[a-z0-9-]+$/.test(env.CODESPACE_NAME||'')||!/^([a-z0-9-]+\.)+g
 const origin=forwarded?'https://'+env.CODESPACE_NAME+'-'+port+'.'+domain:env.ORIGIN||'http://127.0.0.1:'+port
 const hosts=new Set([new URL(origin).host])
 if(forwarded)for(const host of ['localhost','127.0.0.1','[::1]'])hosts.add(host+':'+port)
+// Codespaces can replace Origin with its local target. Require the exact
+// external browser origin and same-origin Fetch Metadata on that path.
+const localOrigins=new Set()
+if(forwarded)for(const name of ['localhost','127.0.0.1','[::1]']){
+ for(const scheme of ['http','https'])for(const suffix of ['',':'+port]){
+  localOrigins.add(scheme+'://'+name+suffix)
+ }
+}
+// Some forwarders also omit Fetch Metadata. A browser must first read the
+// uncached same-origin catalog. Never accept a cross-site Fetch Metadata value.
+const previewProof=forwarded?randomBytes(32).toString('hex'):undefined
+function validOrigin(headers){
+ if(headers.origin===origin)return true
+ const site=headers['sec-fetch-site']
+ return forwarded&&(site==='same-origin'||(site===undefined&&headers['x-mahawi-preview']===previewProof))&&
+  headers['x-mahawi-origin']===origin&&
+  (headers.origin===undefined||localOrigins.has(headers.origin))
+}
 const secure=origin.startsWith('https://')
 if(new URL(origin).origin!==origin || (!secure && origin!=='http://127.0.0.1:'+port)) throw Error('Expected HTTPS origin')
 const web=fileURLToPath(new URL('./web/',import.meta.url))
@@ -149,7 +167,7 @@ async function handle(req,res){
     sessions:[...sessions.values()].filter(x=>x.until>Date.now()).map(x=>({id:x.id,agent:x.agent,until:x.until,current:x===session})),
     secure,secondFactor:!!env.OWNER_TOTP_BASE32})
   }
-  if(path==='/api/catalog')return json({...publicCatalog(),linkLogin:preview,otpRequired:!!env.OWNER_TOTP_BASE32,gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
+  if(path==='/api/catalog')return json({...publicCatalog(),previewProof,linkLogin:preview,otpRequired:!!env.OWNER_TOTP_BASE32,gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
     insights:owner?stats.report():null,backup:owner?archive.status():null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id&&(owner||published(t)))
   const download=catalog.songs.find(t=>path==='/offline/'+t.id&&published(t)&&t.offline)
@@ -160,8 +178,9 @@ async function handle(req,res){
   check(/^(vendor\/)?[\w.-]+$/.test(name)&&typeof type==='string'&&fs.existsSync(web+name),404)
   return stream(req,res,web+name,type)
  }
- if(path==='/api/login'&&req.headers.origin!==origin)res.setHeader('X-Mahawi-Login','origin')
- check(req.method==='POST'&&req.headers.origin===origin&&req.headers['x-mahawi']==='1',403)
+ const sameSite=validOrigin(req.headers)
+ if(path==='/api/login'&&!sameSite)res.setHeader('X-Mahawi-Login','origin')
+ check(req.method==='POST'&&sameSite&&req.headers['x-mahawi']==='1',403)
  if(!poll)limit('post'+ip,180)
  const upload=path==='/api/upload'
  if(upload){check(owner,403);limit('uploads',12)}

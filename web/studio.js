@@ -1,14 +1,15 @@
 import {optimizeCover,readMusicTags} from './local-tags-v8.js'
 export const studio={songs:[],featured:[],owner:false}
 export async function request(action,data,file){
- const headers={'X-Mahawi':'1'}
+ const headers={'X-Mahawi':'1','X-Mahawi-Origin':location.origin}
+ if(data&&studio.previewProof)headers['X-Mahawi-Preview']=studio.previewProof
  if(file)headers['X-Tags']=encodeURIComponent(JSON.stringify(data))
  const options=data?{method:'POST',headers,body:file||JSON.stringify(data)}:{}
  const r=await fetch('/api/'+action,{...options,signal:AbortSignal.timeout(file?180000:12000)})
  if(r.status===403&&action!=='dj-link'&&!action.startsWith('room/'))studio.owner=false
  if(action==='login'&&r.status===403){
   const reason=r.headers.get('X-Mahawi-Login')
-  if(reason==='origin')throw Error('Wrong address. Open the exact URL printed by the running server in a new browser tab.')
+  if(reason==='origin')throw Error('Could not verify the browser address. Open the private link in a full browser tab, outside the editor preview. Check that port 8080 uses HTTP.')
   if(data.link)throw Error('This owner link expired, was already used, or needs a fresh authenticator code. Press Enter in the server terminal for a new link.')
   if(reason==='credentials')throw Error(studio.otpRequired?'Check the current password and use a fresh six-digit authenticator code.':'Check your server owner password.')
   throw Error('Sign-in blocked. Open the current server URL in a new tab and check your GitHub sign-in if using Codespaces.')
