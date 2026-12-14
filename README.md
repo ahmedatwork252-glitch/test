@@ -2,9 +2,34 @@
 
 This branch extends the web app and the existing GPL SimpMusic build kit. See [PROGRESS.md](PROGRESS.md) for checks and remaining work. There is no approved APK or public deployment for this branch. The older build-kit guide below is historical.
 
-## Run on your computer
+## Windows quick start
 
-Use Node.js 24 in the repository root. The built-in server works without npm installs. First set a unique random owner password of at least 16 characters. Keep it out of Git. On Windows PowerShell 7 run the following.
+1. Download the [feature branch ZIP](https://github.com/ahmedatwork252-glitch/test/archive/refs/heads/feature/mahawi-tulip.zip) and choose **Extract All**. Keep all the files together.
+2. Open the extracted folder. If Windows created a second folder with the same name, open it too. Double-click **Start-MahawiPlay.cmd** next to **server.mjs**. You need Node.js 24 or newer. Node 26 is supported.
+3. Keep the window open and go to [MahawiPlay on this computer](http://127.0.0.1:8080) if your browser does not open. Choose **Skip** to go straight to Home.
+4. Select **Import audio** for private files or **Owner dashboard** to manage the shared catalog. The one-click launcher prints a new owner password in its window on every launch. Keep it private. Stop the server with Ctrl+C.
+
+The launcher sets a local-only address and omits the YouTube key. If port 8080 is busy, close the earlier MahawiPlay console or use the manual server with a different PORT. Your server catalog lives under .mahawi in the launch folder. Before switching to a new ZIP, stop the old process and copy that entire private folder to the new location. Never put it in web/ or commit it.
+
+## Try the features
+
+| Where | What to do |
+| --- | --- |
+| Home | Pick Daily mix, Memories or Appearance. Choose Plum, Petal, Midnight, Mood or Artwork. Toggle home sections. |
+| Profile → Playback | Set speed, sequential crossfade or a sleep timer. Swipe across the large cover to skip. The lock screen uses browser Media Session support. |
+| Profile → Sound studio | Play a local or studio file first. Enable ten EQ bands, bass boost, dynamic volume leveling and live spectrum. Reload for direct playback if an external stream blocks Web Audio. Gapless mode combines two or more matching, uncompressed local PCM WAVs into one temporary timeline. |
+| Library | Create a playlist, then add songs from track options. Drag tracks in Edit playlist or the queue. Alt plus Up or Down works with keyboard focus. |
+| Fullscreen lyrics → Aa | Import LRC, adjust timing, size and blur. In Lyrics workshop mark lines while listening. Supply your own permitted line translations and confirm permission for a lyric card. Genuine word timestamps are needed for word highlighting. |
+| Mahawi | Try “recommend calm music”, “play [exact song title]” or “find by lyrics [saved phrase]”. The local ranker uses likes, genres, history and catalog metadata. No model download. Voice recognition depends on browser support and may use the browser provider after consent. |
+| Memories | Monthly and yearly summaries live in this browser. Every ten minutes grows a tulip. Time capsule appears for catalog songs last heard more than thirty days ago. |
+| Owner dashboard | Upload up to twelve files per batch. Edit tracks, attach artwork, rename artists, update the home announcement and feature playlists containing only your studio tracks. Save metadata and artwork separately. |
+| Listen Together | Host a room, share its link or code, then select Play for everyone. Guests can vote, chat, react and suggest studio uploads. Save Our Playlist copies the current ranked list to the local library. Sharing with another device requires HTTPS hosting. |
+| Studio track options → Music letter | Copy a link containing your personal note. Anyone with the link can read it. MahawiPlay does not send it automatically. |
+
+## Manual server startup
+
+
+Use Node.js 24 or newer in the repository root. The built-in server works without npm installs. First set a unique random owner password of at least 16 characters. Keep it out of Git. On Windows PowerShell 7 run the following.
 
 ```powershell
 $env:OWNER_PASSWORD = Read-Host "Owner password" -MaskInput
@@ -25,9 +50,17 @@ Open http://127.0.0.1:8080 and choose Profile → Owner dashboard. With no passw
 
 For development, run one Node process on existing hardware. Local HTTP is bound to loopback. To serve other devices after review, use a reachable machine with persistent storage and a trusted certificate. Set ORIGIN to your exact HTTPS origin without a trailing slash, PORT to the listening port, TLS_CERT to the certificate chain path and TLS_KEY to the private key path. For example, use https://music.example.org:8443 with port 8443 and your own actual hostname. Keep credentials and certificates outside the checkout. Renew the certificate and restart the process as needed. Static Pages hosting alone cannot run the server. No free public hosting, domain, bandwidth or uptime is guaranteed.
 
-All visitors can stream the catalog. Room codes protect participation only. Upload only music licensed for that audience. Limits are 32 MiB per MP3 or PCM WAV, 1 GiB total and 12 upload attempts per minute. Checks inspect headers and file signatures, without a full decode or malware scan. Stop the process before backing up the private .mahawi directory, including catalog.json. The server uses local disk and memory. Restarting ends rooms and owner sessions. One room supports 30 guest sessions for four hours. Guests use unverified names, expire after 30 seconds without polling and may need to press Play. Synchronization is approximate and covers studio uploads only.
+All visitors can stream the catalog. Room codes protect participation only. Upload only music licensed for that audience. Limits are 32 MiB per MP3 or PCM WAV, 1 GiB total, 5,000 tracks and 12 upload attempts per minute. Checks inspect headers and file signatures, without a full decode or malware scan. Stop the process before backing up the private .mahawi directory, including catalog.json. The server uses local disk and memory. Restarting ends rooms and owner sessions. One room supports 30 guest sessions for four hours. Guests use unverified names, expire after 45 seconds without polling and may need to press Play. Synchronization is approximate and covers studio uploads only.
 
 The web library is browser-local. Backup exports playlist, history and like references only. Keep the original recordings and LRC files. Save offline is available on authorized uploads. Delete the saved copy from Library → Local Music → track menu. Turning permission off stops future app downloads. It cannot recall copies already saved or prevent recording a stream. Audius availability depends on the provider. Set YOUTUBE_API_KEY only in the server environment if you have an authorized key. Without it, YouTube search stays unavailable. No key is needed for local music. The optional metadata bundle still requires the existing dependency review.
+
+### Privacy and recovery
+
+Room names are unverified. Blocks last for the room and use a browser cookie. Clearing cookies or changing devices defeats this kind of block. The room stores its latest 30 messages and reactions in memory. Other visitors cannot administer it. No permanent guest accounts are created.
+
+Play counts are off by default. Profile → Share studio play counts sends a random browser ID and the studio song key while playing. The dashboard reports opted-in browsers, active in the last minute, and playback starts. Counts are approximate, refreshed on dashboard reload and capped at 50,000 distinct browser hashes. They do not measure verified people.
+
+The server keeps up to seven daily snapshots of a nonempty catalog under .mahawi/recovery using hard links on the same filesystem. A deleted track can remain there. These snapshots do not protect against disk loss. Keep an independent private copy. To recover, stop the server, preserve the existing folder, copy a dated snapshot into a new empty .mahawi folder and restart. Check the catalog before retiring the old copy. A snapshot includes audio and catalog information only. Browser settings, local files and analytics are separate.
 
 ## Android development
 
@@ -42,9 +75,12 @@ cd upstream
 bash gradlew :androidApp:assembleDebug :composeApp:jvmTest
 ```
 
-Use gradlew.bat on Windows. After the provider and license review and a successful debug build, connect a test phone with USB debugging authorized and run `adb install -r PATH_TO_DEBUG_APK` with the actual APK under androidApp/build/outputs/apk/debug. Use a matching signing key for updates. Tap the tulip → Play an audio file. This is a single-file playback service within SimpMusic. Other upstream screens still contain incompatible YouTube paths. Keep distribution blocked until these are resolved. Preserve COPYING, attribution and corresponding source.
+Use gradlew.bat on Windows. After the provider and license review and a successful debug build, connect a test phone with USB debugging authorized and run `adb install -r PATH_TO_DEBUG_APK` with the actual APK under androidApp/build/outputs/apk/debug. Use a matching signing key for updates. Tap the tulip → Play an audio file. For the studio, use the tulip → My studio and enter your trusted HTTPS origin. Up to 200 public uploads appear. Pick one to stream in the Android foreground service. Open web dashboard and rooms uses the phone browser. The generated kit disables legacy scraper clients. Some original provider-backed screens will be unavailable. Upstream dependencies and other entry points require further review before distribution. Preserve COPYING, attribution and corresponding source.
 
 ---
+
+<details>
+<summary>Archived version 6 instructions, superseded by the steps above</summary>
 
 # MahawiPlay 6 native Android — build kit
 
@@ -77,3 +113,5 @@ Windows: use `gradlew.bat :androidApp:assembleDebug`. JDK 21, the upstream-requi
 - Verify launcher name/icon, theme, artist handoff and failures when network is off. No external AI or automatic unrestricted conversation is included.
 
 See CHANGES.md for exact scope, limits, license and attribution.
+
+</details>

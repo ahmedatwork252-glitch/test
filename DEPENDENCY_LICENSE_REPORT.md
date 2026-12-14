@@ -67,3 +67,10 @@ Run [49116584919](https://github.com/ahmedatwork252-glitch/test/actions/runs/491
 - token-types 6.2.0 — MIT (declared); exact version/evidence/notice hash not approved
 - uint8array-extras 1.6.0 — MIT (declared); exact version/evidence/notice hash not approved
 - win-guid 0.2.1 — MIT (declared); exact version/evidence/notice hash not approved
+
+
+## Tulip preview update
+
+The [follow-up inventory](https://github.com/ahmedatwork252-glitch/test/actions/runs/49131112040) includes two supplemental MIT notices under licensing/notices. Their recorded upstream file identifiers and package manifests match the pinned versions. The audit accepts the supplemental text only when the installed notice is absent, the exact package and MIT identifier match and the file checksum agrees. It still applies the independent exact-version review. All 18 Linux npm entries remain unapproved. Neither this evidence nor a passing compilation authorizes distribution.
+
+No added runtime dependency, remote language model or weights are required by the tulip preview. The local web launcher uses Node built-ins and browser APIs. The two-profile test uses the runner's Chrome installation. Native additions use the existing Android platform and SimpMusic toolchain. Upstream native dependencies, third-party media, proprietary SDKs and distribution rights still require review.
