@@ -1,3 +1,4 @@
+import {authenticator} from './access.mjs'
 import {snapshots,insights} from './archive.mjs'
 import {roomRequest,activeRoom} from './rooms.mjs'
 // MahawiPlay single-process origin. No reverse proxy headers are trusted.
@@ -27,6 +28,15 @@ function save(next){
 }
 const token=(n=32)=>randomBytes(n).toString('hex')
 const hash=s=>createHash('sha256').update(s).digest()
+const verifyOtp=authenticator(env.OWNER_TOTP_BASE32)
+function published(t){return !t.publishAt||t.publishAt<=Date.now()}
+function available(){return catalog.songs.filter(published)}
+function publicCatalog(){
+ const songs=available().map(({digest,publishAt,...t})=>t)
+ const visible=new Set(songs.map(t=>t.key))
+ const featured=catalog.featured.map(p=>({...p,keys:p.keys.filter(k=>visible.has(k))})).filter(p=>p.keys.length)
+ return {songs,featured,banner:catalog.banner||''}
+}
 const sessions=new Map(), hits=new Map()
 const cookie=secure?'__Host-mahawi':'mahawi'
 function check(condition,status=400){
@@ -98,10 +108,17 @@ async function handle(req,res){
  const session=sessions.get(sid)
  const owner=!!session&&session.until>Date.now()
  if(req.method==='GET'||req.method==='HEAD'){
-  if(path==='/api/catalog')return json({...catalog,owner,room:owner?activeRoom()?.code:null,
+  if(path==='/api/health'){
+   check(owner,403)
+   const disk=fs.statfsSync(dir)
+   return json({free:disk.bavail*disk.bsize,uptime:Math.floor(process.uptime()),insights:stats.report(),backup:archive.status(),
+    sessions:[...sessions.values()].filter(x=>x.until>Date.now()).map(x=>({id:x.id,agent:x.agent,until:x.until,current:x===session})),
+    secure,secondFactor:!!env.OWNER_TOTP_BASE32})
+  }
+  if(path==='/api/catalog')return json({...publicCatalog(),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
     insights:owner?stats.report():null,backup:owner?archive.status():null})
-  const song=catalog.songs.find(t=>path==='/audio/'+t.id)
-  const download=catalog.songs.find(t=>path==='/offline/'+t.id&&t.offline)
+  const song=catalog.songs.find(t=>path==='/audio/'+t.id&&(owner||published(t)))
+  const download=catalog.songs.find(t=>path==='/offline/'+t.id&&published(t)&&t.offline)
   if(download)return stream(req,res,dir+download.id,download.type)
   if(song)return stream(req,res,dir+song.id,song.type)
   const name=path==='/'?'index.html':path.slice(1)
@@ -119,14 +136,15 @@ async function handle(req,res){
   limit('all-login',60)
   limit('login'+ip,6)
   check(env.OWNER_PASSWORD?.length>=16&&typeof data.password==='string'&&timingSafeEqual(hash(data.password),hash(env.OWNER_PASSWORD)),403)
+  check(verifyOtp(data.otp),403)
   const key=token()
   sessions.delete(sid)
-  sessions.set(key,{until:Date.now()+28800000})
+  sessions.set(key,{id:token(12),agent:(req.headers['user-agent']||'unknown').slice(0,180),until:Date.now()+28800000})
   res.setHeader('Set-Cookie',cookie+'='+key+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(secure?'; Secure':''))
   return json(true)
  }
  if(path==='/api/listening'){
-  check(typeof data.device==='string'&&/^[a-f0-9-]{36}$/.test(data.device)&&catalog.songs.some(t=>t.key===data.key))
+  check(typeof data.device==='string'&&/^[a-f0-9-]{36}$/.test(data.device)&&available().some(t=>t.key===data.key))
   stats.count(hash(data.device).toString('hex'),data.key,data.play===true)
   return json(true)
  }
@@ -154,25 +172,38 @@ async function handle(req,res){
    }
   }
   if(['chat','suggest','vote','react'].includes(action))limit('activity'+ip,45)
-  return json(roomRequest(action,data,owner,catalog.songs,check,device))
+  return json(roomRequest(action,data,owner&&sessions.get(sid)?.until>Date.now(),available(),check,device))
  }
- check(owner,403)
+ check(owner&&sessions.get(sid)?.until>Date.now(),403)
  const {songs,featured}=catalog
- if(path==='/api/logout'){
+ if(path==='/api/revoke'){
+  const found=[...sessions].find(([key,s])=>key!==sid&&s.id===data.id)
+  check(found,404)
+  sessions.delete(found[0])
+ }else if(path==='/api/schedule'){
+  check(Number.isSafeInteger(data.at)&&data.at>=0&&data.at<8640000000000000&&songs.some(t=>t.id===data.id))
+  save({...catalog,songs:songs.map(t=>t.id===data.id?{...t,publishAt:data.at}:t)})
+ }else if(path==='/api/logout'){
   sessions.delete(sid)
   res.setHeader('Set-Cookie',cookie+'=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'+(secure?'; Secure':''))
  }
  else if(upload){
-  let meta
-  try{meta=tags(JSON.parse(decodeURIComponent(req.headers['x-tags'])))}catch{check(false)}
+  let meta,publishAt
+  try{
+   const info=JSON.parse(decodeURIComponent(req.headers['x-tags']))
+   meta=tags(info);publishAt=info.publishAt??0
+   check(Number.isSafeInteger(publishAt)&&publishAt>=0&&publishAt<8640000000000000)
+  }catch{check(false)}
   check(Number(req.headers['content-length'])<=32*1024*1024,413)
   const b=await body(req,32*1024*1024)
   const id=token(16),type=audioType(b)
   check(sessions.get(sid)?.until>Date.now(),403)
   check(catalog.songs.length<5000,413)
   check(catalog.songs.reduce((n,t)=>n+t.size,b.length)<=1024**3,413)
+  const digest=hash(b).toString('hex')
+  check(!catalog.songs.some(t=>t.digest===digest||(!t.digest&&t.size===b.length&&hash(fs.readFileSync(dir+t.id)).toString('hex')===digest)),409)
   fs.writeFileSync(dir+id,b,{flag:'wx',mode:0o600})
-  save({...catalog,songs:[{...meta,id,key:'upload:'+id,source:'upload',size:b.length,type},...catalog.songs]})
+  save({...catalog,songs:[{...meta,publishAt,digest,id,key:'upload:'+id,source:'upload',size:b.length,type},...catalog.songs]})
  }else if(path==='/api/banner'){
   save({...catalog,banner:data.text?clean(data.text):''})
  }else if(path==='/api/artist'){

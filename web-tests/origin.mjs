@@ -22,6 +22,14 @@ try{
  await once(server.stdout,'data')
  await post('login',{password},false,403,{origin:'https://example.org'})
  await post('login',{password})
+ const first=cookie
+ cookie=''
+ await post('login',{password})
+ assert.equal((await fetch(origin+'/api/health')).status,403)
+ const health=await (await fetch(origin+'/api/health',{headers:{cookie}})).json()
+ assert.equal(health.sessions.length,2)
+ await post('revoke',{id:health.sessions.find(s=>!s.current).id},true)
+ assert.equal((await fetch(origin+'/api/health',{headers:{cookie:first}})).status,403)
  for(const route of ['upload','delete','edit','feature','artist','banner','art','room/create','room/control','room/end'])await post(route,{},false,403)
  const meta={title:'Dawn',artist:'Test',license:'Test only'}
  const tags={'x-tags':encodeURIComponent(JSON.stringify(meta))}
@@ -32,6 +40,7 @@ try{
  wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34)
  wav.write('data',36);wav.writeUInt32LE(16000,40)
  await post('upload',wav,true,200,tags)
+ await post('upload',wav,true,409,tags)
  const {songs:[{key,id}]}=await (await fetch(origin+'/api/catalog')).json()
  assert.equal((await fetch(origin+'/audio/'+id,{headers:{range:'bytes=1-12'}})).status,206)
  assert.equal((await (await fetch(origin+'/audio/'+id,{headers:{range:'bytes=-20'}})).arrayBuffer()).byteLength,20)
@@ -40,6 +49,11 @@ try{
  await post('youtube',{query:'test'},false,503)
  await post('edit',{...meta,id,offline:true,genre:'ambient'},true)
  assert.equal((await fetch(origin+'/offline/'+id)).status,200)
+ await post('schedule',{id,at:Date.now()+300000},true)
+ assert.equal((await (await fetch(origin+'/api/catalog')).json()).songs.length,0)
+ assert.equal((await fetch(origin+'/audio/'+id)).status,404)
+ assert.equal((await fetch(origin+'/offline/'+id)).status,404)
+ await post('schedule',{id,at:0},true)
  await post('banner',{text:'Studio news'},true)
  await post('art',{id,art:'data:image/webp;base64,AAAA'},true,415)
  await post('artist',{previous:'Test',name:'Dusk'},true)

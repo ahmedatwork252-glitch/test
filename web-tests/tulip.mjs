@@ -68,3 +68,9 @@ assert.equal(parseCommand('Xiga').action,'next')
 import {compatibility} from '../web/taste.js'
 assert.equal(compatibility(['a','b'],['a','c']),33)
 assert.equal(compatibility([],['a']),null)
+import {authenticator,code} from '../access.mjs'
+const verify=authenticator('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')
+assert.equal(code(Buffer.from('12345678901234567890'),1),'287082')
+assert.equal(verify('000000',59000),false)
+assert.equal(verify('287082',59000),true)
+assert.equal(verify('287082',59000),false)
