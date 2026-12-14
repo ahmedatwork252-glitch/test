@@ -1,3 +1,4 @@
+import {choose} from './gemini.mjs'
 import {authenticator} from './access.mjs'
 import {snapshots,insights} from './archive.mjs'
 import {roomRequest,activeRoom} from './rooms.mjs'
@@ -115,7 +116,7 @@ async function handle(req,res){
     sessions:[...sessions.values()].filter(x=>x.until>Date.now()).map(x=>({id:x.id,agent:x.agent,until:x.until,current:x===session})),
     secure,secondFactor:!!env.OWNER_TOTP_BASE32})
   }
-  if(path==='/api/catalog')return json({...publicCatalog(),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
+  if(path==='/api/catalog')return json({...publicCatalog(),gemini:owner&&!!process.env.GEMINI_API_KEY,inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
     insights:owner?stats.report():null,backup:owner?archive.status():null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id&&(owner||published(t)))
   const download=catalog.songs.find(t=>path==='/offline/'+t.id&&published(t)&&t.offline)
@@ -175,6 +176,11 @@ async function handle(req,res){
   return json(roomRequest(action,data,owner&&sessions.get(sid)?.until>Date.now(),available(),check,device))
  }
  check(owner&&sessions.get(sid)?.until>Date.now(),403)
+ if(path==='/api/dj'){
+  limit('dj-global',4)
+  const ids=await choose(data,process.env.GEMINI_API_KEY).catch(()=>[])
+  return json({ids})
+ }
  const {songs,featured}=catalog
  if(path==='/api/revoke'){
   const found=[...sessions].find(([key,s])=>key!==sid&&s.id===data.id)

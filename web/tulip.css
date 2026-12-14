@@ -139,3 +139,24 @@ body[data-theme=Petal] .garden{background:linear-gradient(120deg,#fff5f5,var(--p
 .room-lyric:not(:empty){border-radius:18px;background:var(--card);padding:18px;font-size:1.3rem;text-align:center}
 .dropzone{border:1px dashed var(--pink);border-radius:20px;padding:22px 14px;margin:16px 0;text-align:center}
 .dropzone.drag{background:#ff96bd33}
+
+/* Mahawi voice console */
+#chat[open]{display:flex;flex-direction:column;background:#171619;color:#fcf7fa;overflow:auto;gap:12px}
+#chat[open]>*{flex-shrink:0}
+#chat::before,#chat::after,#chat #companionStage .mahawi-face{display:none!important}
+#chat #companionStage{display:grid;place-items:center;background:none;min-height:146px}
+#chat .djOrb{--glow:#ff83bc;position:absolute;top:45%;left:50%;translate:-50% -50%;width:108px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff,var(--glow) 29%,#47194f 67%,var(--glow));box-shadow:0 0 48px color-mix(in srgb,var(--glow) 38%,transparent),0 0 0 10px #ffffff08,0 0 0 22px #ffffff06}
+#companionStage[data-mode=thinking] .djOrb{--glow:#58ddff}
+#companionStage[data-mode=speaking] .djOrb{--glow:#c3a1ff}
+@media(prefers-reduced-motion:no-preference){
+#chat #companionStage:not(.reduce-motion,.djStill):is([data-mode=thinking],[data-mode=speaking]) .djOrb{animation:djPulse 1s ease-in-out infinite alternate}
+}
+@keyframes djPulse{to{scale:1.1}}
+#chat #djConsent{order:3;font-size:13px;line-height:1.5;color:#ddd3df}
+#chat #djConsent input{width:auto;accent-color:#c6f432}
+#chat #chatForm{background:#302d32;border-radius:28px;padding:7px;display:flex;gap:6px}
+#chat #chatText{flex:1;min-width:0;background:transparent;border:0;color:white}
+#chat #chatForm button,#chat #djResults .primary{border-radius:24px;background:#c6f432;color:#191817}
+#chat #djResults:not(:empty){display:grid;gap:6px;order:5;text-align:left;padding:12px;background:#242126;border-radius:20px}
+#chat #djResults button{padding:10px;border-radius:14px;overflow-wrap:anywhere}
+#chat .voice-toolbar{order:6}

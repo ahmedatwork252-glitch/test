@@ -143,3 +143,7 @@ Windows: use `gradlew.bat :androidApp:assembleDebug`. JDK 21, the upstream-requi
 See CHANGES.md for exact scope, limits, license and attribution.
 
 </details>
+
+### Optional Gemini DJ for the web companion
+Stop the local server first. On Windows launch Start-Gemini.cmd and enter a key from an unbilled Google AI Studio project at the masked prompt. For other servers supply GEMINI_API_KEY via the server environment. Never paste a key in chat, commit it or enable billing. The app cannot check billing status. Close the launcher to end the session.
+Sign in to Owner dashboard, open Mahawi and select Gemini DJ. Ask for a mix and press Play mix or choose a track. Each enabled request sends the prompt and up to 32 taste-ranked song titles, artists, genres and like flags to Google. Use only metadata you can share. Google terms and quota apply. No audio files are sent by the DJ. Gemini 3.1 Flash-Lite returns candidate indices only. If unavailable or empty, the app labels local alternatives. Leave unchecked for local controls.

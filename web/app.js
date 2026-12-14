@@ -306,7 +306,12 @@ $("queueBtn").onclick=()=>{const v=modal("Play queue");v.append(el("p","sub","Dr
  })
 };
 $("modalClose").onclick=()=>$("modal").close();
-function openMood(){if($("chat").open)return;$("messages").replaceChildren();$("chat").querySelector(".sub").textContent="Your personal music discovery engine.";$("chat").showModal();companion.open()}
+function openMood(){if($("chat").open)return;
+ $("djConsent").hidden=!(studio.owner&&studio.gemini)
+ $("djEnabled").checked=false
+ $("companionStage").classList.toggle("djStill",!!read("reduce",false))
+ $("djResults").replaceChildren()
+ $("messages").replaceChildren();$("chat").querySelector(".sub").textContent="Your personal music discovery engine.";$("chat").showModal();companion.open()}
 $("mahawi").onclick=openMood;$("headerMood").onclick=openMood;
 $("chatClose").onclick=()=>$("chat").close();$("chat").addEventListener("close",()=>companion.close());
 $("headerFavorites").onclick=()=>{setPage("library");state.subpage={title:"Liked songs",tracks:state.liked};render()};$("sideLiked").onclick=()=>$("headerFavorites").click();$("sidePlaylists").onclick=()=>{libraryKind="Playlists";setPage("library")};$("sideCreate").onclick=newPlaylist;$("browserBack").onclick=()=>history.back();$("browserForward").onclick=()=>history.forward();$("mobileDevice").onclick=()=>$("deviceBtn").click();$("detailDevice").onclick=()=>$("deviceBtn").click();$("headerSettings").onclick=()=>$("profile").click();$("headerHistory").onclick=()=>collection("Listening history",state.history);$("lyricExpand").onclick=()=>$("lyricFull").click();$("detailTogether").onclick=()=>rooms("jam");$("deviceBtn").onclick=async()=>{const v=modal("Audio output");v.append(el("p","sub","Default system audio output"));if(!audio.setSinkId||!navigator.mediaDevices?.enumerateDevices)return;try{const devices=await navigator.mediaDevices.enumerateDevices();for(const d of devices.filter(x=>x.kind==="audiooutput"&&x.deviceId))v.append(btn(d.label||"Audio output",async()=>{try{await audio.setSinkId(d.deviceId);$("modal").close()}catch{v.append(el("p","sub","This output could not be selected."))}}))}catch{}};
@@ -328,7 +333,25 @@ function poolForMix(q=""){
 }
 function mixDialog(){const v=modal("Generate playlist");const i=el("input");i.placeholder="Optional mood or genre";const name=el("input");name.placeholder="Playlist name";name.value="Mahawi Mix";v.append(i,name,btn("Create mix",()=>{const tracks=poolForMix(i.value).slice(0,30);if(!tracks.length){v.append(el("p","sub","No matching playable recordings in your catalog. Search for more music first."));return}state.lists.push({id:crypto.randomUUID(),name:name.value.trim()||"Mahawi Mix",keys:tracks.map(t=>t.key),tracks});saveState();$("modal").close();$("chat").close();setPage("library");notice("Playlist created with "+tracks.length+" available recordings.")},"primary"))}
 function lyricSearch(phrase=""){const v=modal("Find by lyrics");v.append(el("p","sub","Search lyrics previously saved on this device. Global lyric-text search is not available."));const input=el("input");input.placeholder="Enter a lyric phrase";input.value=typeof phrase==="string"?phrase:"";const result=el("div");v.append(input,btn("Search saved lyrics",async()=>{result.replaceChildren();try{const rows=await dbOperation("readonly",x=>x.getAll(),"lyrics");const matches=rows.filter(x=>localLyricMatch(x.plainLyrics||parseLyrics(x).map(l=>l.text).join(" "),input.value));for(const row of matches){const t=findTrack(row.id);if(t)result.append(trackRow(t,[t]))}if(!result.children.length)result.append(el("p","sub","No matching saved recording."))}catch{result.append(el("p","sub","Saved lyrics could not be opened."))}},"primary"),result);if(input.value)v.querySelector("button").click()}
-async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;replyBusy=true;companion.thinking();try{if(/^(create|generate|make|samee|أنشئ|اصنع).*(playlist|mix|قائمة)/i.test(q)){
+async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;replyBusy=true;companion.thinking();try{
+ if(studio.owner&&studio.gemini&&$("djEnabled").checked){
+  if(q.length>400){musicStatus("Please use 400 characters or fewer.");return}
+  const pool=unique([...poolForMix(q),...poolForMix()]).slice(0,32)
+  if(!pool.length){musicStatus("Add music to your library first.");return}
+  const tracks=pool.map(t=>({title:t.title.slice(0,64),artist:String(t.artist||"").slice(0,48),genre:String(t.genre||"").slice(0,24),liked:liked(t)}))
+  const {ids}=await request("dj",{prompt:q,tracks}).catch(()=>({ids:[]}))
+  if(!$("chat").open||!$("djEnabled").checked)return
+  const picks=ids.map(i=>pool[i]).filter(Boolean)
+  const chosen=picks.length?picks:pool.slice(0,5)
+  const panel=$("djResults")
+  panel.replaceChildren(el("strong","",picks.length?"Gemini DJ":"Local picks · Gemini unavailable or no match"))
+  for(const t of chosen)panel.append(btn(t.title+" · "+t.artist,()=>{$("chat").close();playTrack(t,chosen)}))
+  panel.append(btn("Play mix",()=>{$("chat").close();playTrack(chosen[0],chosen)},"primary"),btn("View picks",()=>{$("chat").close();recommend(chosen)}))
+  panel.scrollIntoView({block:"nearest"})
+  musicStatus("First up, "+chosen[0].title)
+  return
+ }
+ if(/^(create|generate|make|samee|أنشئ|اصنع).*(playlist|mix|قائمة)/i.test(q)){
  const mix=mixPrompt(q,poolForMix())
  if(!mix.tracks.length){musicStatus("No matching playable recordings.");return}
  const v=modal("Playlist preview")

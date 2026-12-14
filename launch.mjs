@@ -15,7 +15,7 @@ try{
  console.log('Owner dashboard password for this session:',password)
  console.log('Keep this password private. Press Ctrl+C to stop.')
  if(process.platform==='win32'&&!process.env.MAHAWI_TEST){
-  spawn('rundll32.exe',['url.dll,FileProtocolHandler',process.env.ORIGIN],{stdio:'ignore'})
+  spawn('rundll32.exe',['url.dll,FileProtocolHandler',process.env.ORIGIN],{stdio:'ignore',env:{...process.env,GEMINI_API_KEY:''}})
    .on('error',()=>console.log('Open '+process.env.ORIGIN+' in your browser.'))
  }
 }catch(e){

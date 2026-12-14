@@ -22,6 +22,8 @@ try{
  await once(server.stdout,'data')
  await post('login',{password},false,403,{origin:'https://example.org'})
  await post('login',{password})
+ await post("dj",{},false,403)
+ assert.deepEqual(await post("dj",{},true),{ids:[]})
  const first=cookie
  cookie=''
  await post('login',{password})
