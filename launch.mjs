@@ -7,6 +7,10 @@ import {once} from 'node:events'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const password=randomBytes(18).toString('base64url')
 Object.assign(process.env,{PORT:'8080',ORIGIN:'http://127.0.0.1:8080',OWNER_PASSWORD:password})
+if(process.env.CODESPACES==='true'){
+ delete process.env.ORIGIN
+ console.log('Codespaces: keep port 8080 Private and set its port protocol to HTTP. Open the HTTPS link below.')
+}
 delete process.env.YOUTUBE_API_KEY
 const {server}=await import('./server.mjs')
 try{

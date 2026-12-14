@@ -9,7 +9,13 @@ import fs from 'node:fs'
 import {randomBytes, timingSafeEqual, createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 const env=process.env, port=Number(env.PORT||8080)
-const origin=env.ORIGIN||'http://127.0.0.1:'+port
+// Codespaces terminates TLS before forwarding to the local HTTP listener.
+const forwarded=env.CODESPACES==='true'&&!env.ORIGIN
+const domain=env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN||'app.github.dev'
+if(forwarded&&(!/^[a-z0-9-]+$/.test(env.CODESPACE_NAME||'')||!/^([a-z0-9-]+\.)+github\.dev$/.test(domain)))throw Error('Invalid Codespaces forwarding configuration')
+const origin=forwarded?'https://'+env.CODESPACE_NAME+'-'+port+'.'+domain:env.ORIGIN||'http://127.0.0.1:'+port
+const hosts=new Set([new URL(origin).host])
+if(forwarded)for(const host of ['localhost','127.0.0.1','[::1]'])hosts.add(host+':'+port)
 const secure=origin.startsWith('https://')
 if(new URL(origin).origin!==origin || (!secure && origin!=='http://127.0.0.1:'+port)) throw Error('Expected HTTPS origin')
 const web=fileURLToPath(new URL('./web/',import.meta.url))
@@ -102,7 +108,7 @@ async function handle(req,res){
  if(secure)res.setHeader('Strict-Transport-Security','max-age=31536000')
  const json=value=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(value))}
  const path=req.url.split('?')[0], ip=req.socket.remoteAddress
- check(req.headers.host===new URL(origin).host,403)
+ check(hosts.has(req.headers.host),403)
  // A household can share one address. Bound polls separately from writes.
  const poll=path==='/api/room/poll'
  limit(poll?'poll:'+ip:ip,poll?1250:600)
@@ -267,5 +273,6 @@ const listener=(req,res)=>handle(req,res).catch(e=>{
  if(!res.headersSent)res.writeHead(e.status||500)
  res.end('Request rejected')
 })
-export const server=secure?https.createServer({key:fs.readFileSync(env.TLS_KEY),cert:fs.readFileSync(env.TLS_CERT)},listener):http.createServer(listener)
-server.listen(port,secure?'0.0.0.0':'127.0.0.1',()=>console.log(origin))
+const directTLS=secure&&!forwarded
+export const server=directTLS?https.createServer({key:fs.readFileSync(env.TLS_KEY),cert:fs.readFileSync(env.TLS_CERT)},listener):http.createServer(listener)
+server.listen(port,directTLS?'0.0.0.0':'127.0.0.1',()=>console.log(origin))

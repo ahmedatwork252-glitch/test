@@ -59,3 +59,5 @@ V27 verification. Ran isolated owner and listener in headless Chromium 138 at 13
 
 ### V28 shared Gemini
 Single-server encrypted DJ configuration, owner-only management, rotating one-time codes, browser revocation, shared UTC budget and opt-in web DJ. See README for trust boundaries. Run node web-tests/shared-dj.mjs with fake credentials. Verified simulated upstream calls across restart, replay rejection, revocation, anonymous access, disconnect, daily limit, owner dashboard controls, connection test and mobile-width pairing. Chrome owner/listener regression passed. No real key, billing, deployment or native changes. Main branch divergence remains.
+
+Codespaces preview fix. The launcher derives the external HTTPS origin from the Codespaces environment and keeps the HTTP listener on loopback. Simulated forwarding, owner cookies, rejection of unrelated hosts and origins, desktop startup, origin and shared DJ tests passed. Live private Codespace not accessed.
