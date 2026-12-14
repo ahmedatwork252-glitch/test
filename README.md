@@ -26,6 +26,34 @@ The launcher sets a local-only address and omits the YouTube key. If port 8080 i
 | Listen Together | Host a room, share its link or code, then select Play for everyone. Guests can vote, chat, react and suggest studio uploads. Save Our Playlist copies the current ranked list to the local library. Sharing with another device requires HTTPS hosting. |
 | Studio track options → Music letter | Copy a link containing your personal note. Anyone with the link can read it. MahawiPlay does not send it automatically. |
 
+## New controls
+
+| Location | What to try |
+| --- | --- |
+| Home → Appearance | Pick a theme, accent color or artwork-driven palette. Use Profile → Reduce motion to stop animated artwork and stories. |
+| Home → For you | Browse automatic genre groups, save them as playlists, discover less familiar artists, or open listening stories. Choose a month or year. The aura color comes from your most-played artists. On this day needs prior-year listening dates on this browser. |
+| Song options | Similar songs ranks available catalog recordings by shared metadata. Music diary stores one note and an optional resized photo per recording in this browser. Keep your original photos. |
+| Profile → Sound studio | With a studio upload or local file playing, enable the equalizer, try Vocals, Warm, Bass or Clarity and adjust balance. The enabled analyser animates the tulip with audio energy. Vocal enhancement uses EQ, without separating stems. |
+| Profile → Playback | Mark A and then B at least half a second later. Change songs to reset. Choose Equal power, Smooth or Linear for sequential fades. Sleep Journey reduces volume during the last minute. A personal Navidrome server can receive a requested maximum bitrate on the next track. No other provider is transcoded. |
+| Fullscreen lyrics → Aa | Toggle translations, backing vocals, Arabic transliteration, focus mode and fullscreen. Timed JSON lines can include background set to true with explicit start and end times. The romanization helper cannot guess unwritten vowels. Card export needs permission. |
+| Mahawi | Try “Make a calm playlist of 6 songs” and review the actual matches before saving. Voice settings include English, Arabic and Somali where the browser supports them. Voice services may process speech externally after consent. |
+| Listen Together | Lock the room to stop new joins. Open Friends & privacy to request or accept a connection. It lasts for the current room. Remember nickname saves only a local label. Names are unverified. Connections receive no history by default. |
+| Owner dashboard | Drop up to 12 files for a batch, or schedule a single song for a local date and time. Reopen the catalog to see newly released songs. The server checks access on every stream and download. Already saved copies remain on devices. Exact duplicate audio bytes are rejected. |
+| Owner dashboard → Server & sessions | Review free disk space, uptime, opted-in play counts, recovery snapshot dates and owner devices. The view updates every ten seconds. Revoke other sign-ins by session. |
+| Profile → Backup & restore | Use a new long passphrase for the encrypted .mahawi export. It includes library references and diary entries with resized photos. It excludes login data, original songs, server snapshots and lyrics. Use the same passphrase to restore. Existing references must resolve against the current catalog. Diary entries merge by track ID. There is no passphrase reset. |
+
+### Private listening and invitations
+
+Room codes are bearer invitations. Share them privately. Mutual connections can see the bio and up to ten recent studio songs only when the sender explicitly shares them. Stop sharing clears the current room profile and shared history. Disconnect withdraws the relationship. The overlap percentage compares the intersection and union of the two recent studio track sets. It does not predict compatibility. A shared lyric line is visible to everyone in the room, regardless of connections. Only the owner can start broadcasting lines and must confirm permission per song. Updates use polling, so lyric lines can lag by a few seconds.
+
+### Optional owner authenticator
+
+For a manually hosted server, configure OWNER_TOTP_BASE32 with a unique, random, 32-character Base32 secret in your private server environment. Securely enroll that same secret in your authenticator as a time-based SHA-1 code with six digits and 30-second periods. Keep a protected recovery copy. Never enter the seed into the browser login form, send it in chat, or place it in the project. Restart the server, enter the ordinary owner password and the current six-digit code, then verify the status in Server & sessions. Without the environment setting only password login is enabled. Reused codes are rejected within a running server. If the device is lost, rotate the seed and restart the server from the hosting console.
+
+### Android additions
+
+On a configured SimpMusic test build open the tulip → My studio. Use Save offline only on eligible songs. Offline music lists the app-private files and lets you play or delete them. A local copy can outlast a change of permissions. The studio service supplies media artwork when available, Bluetooth skip between saved files and an idle timeout after pausing. Existing SimpMusic widgets and Android Auto declarations are retained. The studio queue is separate from the upstream widget and automotive library. Physical phone and car compatibility have not been verified.
+
 ## Manual server startup
 
 
@@ -52,7 +80,7 @@ For development, run one Node process on existing hardware. Local HTTP is bound 
 
 All visitors can stream the catalog. Room codes protect participation only. Upload only music licensed for that audience. Limits are 32 MiB per MP3 or PCM WAV, 1 GiB total, 5,000 tracks and 12 upload attempts per minute. Checks inspect headers and file signatures, without a full decode or malware scan. Stop the process before backing up the private .mahawi directory, including catalog.json. The server uses local disk and memory. Restarting ends rooms and owner sessions. One room supports 30 guest sessions for four hours. Guests use unverified names, expire after 45 seconds without polling and may need to press Play. Synchronization is approximate and covers studio uploads only.
 
-The web library is browser-local. Backup exports playlist, history and like references only. Keep the original recordings and LRC files. Save offline is available on authorized uploads. Delete the saved copy from Library → Local Music → track menu. Turning permission off stops future app downloads. It cannot recall copies already saved or prevent recording a stream. Audius availability depends on the provider. Set YOUTUBE_API_KEY only in the server environment if you have an authorized key. Without it, YouTube search stays unavailable. No key is needed for local music. The optional metadata bundle still requires the existing dependency review.
+The web library is browser-local. The unencrypted export contains playlist, history and like references only. Encrypted exports can also include diary entries. Keep the original recordings and LRC files. Save offline is available on authorized uploads. Delete the saved copy from Library → Local Music → track menu. Turning permission off stops future app downloads. It cannot recall copies already saved or prevent recording a stream. Audius availability depends on the provider. Set YOUTUBE_API_KEY only in the server environment if you have an authorized key. Without it, YouTube search stays unavailable. No key is needed for local music. The optional metadata bundle still requires the existing dependency review.
 
 ### Privacy and recovery
 
