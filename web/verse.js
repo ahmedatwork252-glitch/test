@@ -14,6 +14,20 @@ export function verses({state,audio,btn,el,modal,showLyrics,storeLyrics,read,wri
  const label=el('label','','Blur');label.append(blur)
  const paint=()=>full.style.setProperty('--blur',blur.value+'px')
  blur.oninput=()=>{paint();write('blur',blur.value)};paint()
+ const controls=document.getElementById('fullLyricsOptions')
+ for(const [key,title,defaultValue] of [['latin','Arabic transliteration',false],['backing','Backing vocals',true],['translated','Translations',true],['focusLine','Focus current line',false]]){
+  const l=el('label','switch',title),x=el('input')
+  x.type='checkbox';x.checked=read(key,defaultValue);l.prepend(x);controls.append(l)
+  full.classList.toggle(key,x.checked)
+  x.onchange=()=>{full.classList.toggle(key,x.checked);write(key,x.checked)}
+ }
+ const ink=el('input'),inkLabel=el('label','','Highlight')
+ ink.type='color';ink.value=read('lyricInk','#ffffff')
+ ink.oninput=()=>{full.style.setProperty('--ink',ink.value);write('lyricInk',ink.value)}
+ ink.oninput();inkLabel.append(ink);controls.append(inkLabel)
+ controls.append(btn('Fullscreen',async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.classList.toggle('focusLine')}
+ }))
  function editor(){
   const track=state.current,raw=state.lyricsRaw
   const v=modal('Lyrics workshop'),msg=el('p','sub')
@@ -36,10 +50,13 @@ export function verses({state,audio,btn,el,modal,showLyrics,storeLyrics,read,wri
   }
   const buttons=el('div','quick')
   buttons.append(btn('Previous',()=>move(-1)),btn('Next',()=>move(1)),btn('Play / pause',safe(()=>audio.paused?audio.play():audio.pause())),btn('Jump',safe(()=>{if(!Number.isFinite(rows[index].at))throw Error('Mark this line first.');jumpLyric(rows[index].at)})))
-  v.append(stage,buttons,msg,btn('Mark now & advance',safe(()=>{
+  const shade=el('input'),cardStyle=el('label','switch','Card color')
+  shade.type='color';shade.value=read('cardColor','#602e50');shade.oninput=()=>write('cardColor',shade.value)
+  cardStyle.prepend(shade)
+  v.append(stage,buttons,msg,cardStyle,btn('Mark now & advance',safe(()=>{
    rows=stamp(rows,index,audio.currentTime+Number(read('lyricOffset:'+track.key,0))/1000);move(1)
   })),translation,ok,btn('Save timing & translation',safe(async()=>{
-   if(rows.some((r,i)=>!Number.isFinite(r.at)||i&&rows[i-1].at>=r.at))throw Error('Mark every line in increasing order.')
+   if(rows.some((r,i)=>!Number.isFinite(r.at)||i&&rows[i-1].at>r.at))throw Error('Mark every line in increasing order.')
    const translations=translation.value.trim()?translation.value.split(/\r?\n/):[]
    if(translations.length&&(!rights.checked||translations.length!==rows.length))throw Error('Check permission and enter one translation per line.')
    const data={...raw,timedLines:rows,translations}
@@ -50,7 +67,7 @@ export function verses({state,audio,btn,el,modal,showLyrics,storeLyrics,read,wri
    if(!rights.checked)throw Error('Confirm permission first.')
    const canvas=el('canvas');canvas.width=canvas.height=1080
    const c=canvas.getContext('2d'),g=c.createLinearGradient(0,0,1080,1080)
-   g.addColorStop(0,'#602e50');g.addColorStop(1,'#231127');c.fillStyle=g;c.fillRect(0,0,1080,1080)
+   g.addColorStop(0,shade.value);g.addColorStop(1,'#231127');c.fillStyle=g;c.fillRect(0,0,1080,1080)
    c.textAlign='center';c.fillStyle='#ffbdd6';c.font='bold 34px sans-serif';c.fillText('MahawiPlay',540,150)
    c.font='64px serif';c.fillStyle='white';c.direction=/\p{Script=Arabic}/u.test(rows[index].text)?'rtl':'ltr'
    const lines=['']

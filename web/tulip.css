@@ -115,3 +115,18 @@ body[data-theme=Petal] .garden{background:linear-gradient(120deg,#fff5f5,var(--p
 @keyframes breathing{from{transform:scale(1)}to{transform:scale(1.06)}}
 @keyframes dialog-enter{from{opacity:0;translate:0 12px}}
 @keyframes shine{to{background-position:-175% 0}}
+.romanized,#fullLyrics:not(.translated) .translation,#fullLyrics:not(.backing) .harmony{display:none}
+#fullLyrics.latin .romanized{display:block;font-size:.6em;line-height:1.5;font-weight:450;color:#f9d6e8}
+#fullLyrics .harmony{font-size:calc(var(--lyric-font,18px)*1.05);text-align:end;padding-inline-end:12px;font-style:italic}
+#fullLyrics .current-line:not(.word-timed){color:var(--ink,#fff)}
+#fullLyrics .word-timed.current-line .timed-word{background-image:linear-gradient(90deg,var(--ink,#fff) 0 var(--sung,0%),#ffffff55 var(--sung,0%) 100%)}
+#fullLyrics .word-timed.current-line .timed-word.rtl-word{background-image:linear-gradient(270deg,var(--ink,#fff) 0 var(--sung,0%),#ffffff55 var(--sung,0%) 100%)}
+#fullLyrics.focusLine .line:not(.current-line){opacity:.15}
+#fullLyricsOptions .switch{padding:4px}
+@media(orientation:landscape) and (max-height:560px){
+ #fullLyrics .lyric-v8-head{padding-block:4px}
+ #fullLyrics #fullLyricsKind,#fullLyrics .lyric-time{display:none}
+ #fullLyrics .lyric-v8-footer{padding-block:4px}
+ #fullLyrics #fullLyricsLines .line{font-size:calc(var(--lyric-font)*1.3);padding-block:6px}
+ #fullLyrics #fullLyricsPlay{width:36px;height:36px}
+}

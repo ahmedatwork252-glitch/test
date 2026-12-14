@@ -39,7 +39,7 @@ export function sound({audio,el,btn,read,write,modal,state,dbOperation,playTrack
  const canvas=el('canvas','spectrum')
  canvas.width=320;canvas.height=44;canvas.hidden=true
  document.getElementById('trackArtist').after(canvas)
- const visible=()=>!document.hidden&&!document.body.classList.contains('reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.getClientRects().length
+ const visible=()=>!document.hidden&&!document.body.classList.contains('reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  function animate(){
   if(!context||audio.paused)return
   cancelAnimationFrame(frame)
