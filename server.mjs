@@ -159,6 +159,7 @@ async function handle(req,res){
  const owner=!!session&&session.until>Date.now()
  if(req.method==='GET'||req.method==='HEAD'){
   if(path==='/api/dj-access')return json({gemini:dj.allowed(owner,djId)})
+  if(path==='/api/youtube-settings'){check(owner,403);return json(dj.videoStatus())}
   if(path==='/api/dj-settings'){check(owner,403);return json(dj.status())}
   if(path==='/api/health'){
    check(owner,403)
@@ -209,15 +210,23 @@ async function handle(req,res){
   return json(true)
  }
  if(path==='/api/youtube'){
-  check(env.YOUTUBE_API_KEY,503)
+  const key=dj.videoKey()
+  check(key,503)
+  check(dj.videoStatus().shared||(owner&&sessions.get(sid)?.until>Date.now()),403)
   limit('video'+ip,5);limit('video-global',15)
   const query=new URLSearchParams({q:clean(data.query),type:'video',videoEmbeddable:'true',videoSyndicated:'true',part:'snippet',maxResults:'8'})
   const response=await fetch('https://www.googleapis.com/youtube/v3/search?'+query,{
-   headers:{'X-Goog-Api-Key':env.YOUTUBE_API_KEY},redirect:'error',signal:AbortSignal.timeout(7000)
+   headers:{'X-Goog-Api-Key':key},redirect:'error',signal:AbortSignal.timeout(7000)
   })
-  check(response.ok,502)
+  if(!response.ok){
+   const info=await response.json().catch(()=>null)
+   const reason=info?.error?.errors?.[0]?.reason
+   check(!['quotaExceeded','dailyLimitExceeded','rateLimitExceeded'].includes(reason)&&response.status!==429,429)
+   check(false,502)
+  }
   const {items}=await response.json()
-  return json(items.filter(i=>/^[a-zA-Z0-9_-]{11}$/.test(i.id.videoId)).map(i=>({id:i.id.videoId,title:i.snippet.title,artist:i.snippet.channelTitle})))
+  check(Array.isArray(items),502)
+  return json(items.filter(i=>/^[a-zA-Z0-9_-]{11}$/.test(i?.id?.videoId||'')&&i.snippet).map(i=>({id:i.id.videoId,title:i.snippet.title,artist:i.snippet.channelTitle})))
  }
  if(path.startsWith('/api/room/')){
   if(poll)limit('member:'+ip+':'+String(data.member||'host').slice(0,48),75)
@@ -252,6 +261,7 @@ async function handle(req,res){
   return json(test?{ok:ids.includes(0)}:{ids})
  }
  check(isOwner,403)
+ if(path==='/api/youtube-settings')return json(dj.configureVideo(data))
  if(path==='/api/dj-settings')return json(dj.configure(data))
  const {songs,featured}=catalog
  if(path==='/api/revoke'){

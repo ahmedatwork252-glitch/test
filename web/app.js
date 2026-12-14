@@ -317,7 +317,7 @@ function openSettings(){
   v.append(box);groups.push({box,rows,name})
  }
  group("Listening",[
-  ["Playback",playbackSettings],["Sound studio",soundPanel],["Listen Together",()=>rooms("jam")],
+  ["YouTube",()=>video({modal,el,btn,audio,settings:openSettings})],["Playback",playbackSettings],["Sound studio",soundPanel],["Listen Together",()=>rooms("jam")],
   ["Appearance",journal.settings],["Voice & greetings",()=>companion.settingsDialog()],
   [read("autoLyrics",true)?"Disable automatic lyrics":"Enable automatic lyrics",()=>{write("autoLyrics",!read("autoLyrics",true));openSettings()}]
  ])
@@ -325,7 +325,7 @@ function openSettings(){
   ...(studio.owner?[["Shared music",()=>studioSettings(ui)],["Home highlights",()=>studioSettings(ui,"home")]]:[]),
   ["Import audio",()=>$("files").click()],["Music preferences",onboarding],["Favorite artists",()=>preferences(false)],
   ["Memories",()=>journal.memories()],["Backup & restore",()=>backup({modal,btn,el,state,allTracks,saveState,render,dbOperation})],
-  ["YouTube",()=>video({modal,el,btn,audio})],["Personal music server (optional)",personalSettings],
+  ["Personal music server (optional)",personalSettings],
   ["Music encyclopedia",()=>{$("modal").close();setPage("artists")}],["Mahawi Chart",()=>{$("modal").close();setPage("chart")}],
   ["Find a Song",()=>{$("modal").close();recognition.open()}]
  ])

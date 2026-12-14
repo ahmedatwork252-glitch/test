@@ -74,3 +74,6 @@ Replaced the separate dashboard with searchable Settings, direct AI settings, Sh
 
 ### V33 Codespaces sign-in
 Handle a loopback Origin or a removed Origin at the forwarding boundary. Require the exact browser origin plus same-origin Fetch Metadata or, when missing, the ephemeral proof from the uncached catalog. Retain host, owner link, cookie and permission checks. Simulated a rewritten origin with no Fetch Metadata in Chromium and verified login, owner health, AI settings, restart and listener permissions. Live private Codespace not accessed.
+
+### V34 YouTube web settings
+Separate YouTube Data API key in the encrypted server store, owner-only settings, optional listener search, test, replace and disconnect. Existing visible online embed retained. Tested with synthetic keys and simulated Google responses including restart and Gemini isolation. No live Google credentials used.

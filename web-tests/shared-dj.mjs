@@ -6,8 +6,14 @@ import {once} from 'node:events'
 const cwd=process.cwd(),dir=fs.mkdtempSync(tmpdir()+'/shared-dj-')
 const origin='http://127.0.0.1:18759',password=randomUUID(),key=randomUUID()
 const http=global.fetch
-let calls=0,server
+let calls=0,server,videoKey=randomUUID()
 global.fetch=async(url,options)=>{
+ if(new URL(url).hostname==='www.googleapis.com'){
+  assert.equal(options.headers['X-Goog-Api-Key'],videoKey)
+  assert(!url.includes(videoKey))
+  assert.equal(new URL(url).searchParams.get('videoEmbeddable'),'true')
+  return Response.json({items:[{id:{videoId:'abcdefghijk'},snippet:{title:'Fixture',channelTitle:'Test'}}]})
+ }
  assert.equal(new URL(url).hostname,'generativelanguage.googleapis.com')
  assert.equal(options.headers['x-goog-api-key'],key)
  calls++
@@ -17,7 +23,7 @@ async function post(route,data,cookie='',status=200){
  const res=await http(origin+'/api/'+route,{method:'POST',headers:{connection:'close',cookie,origin,'x-mahawi':'1'},body:JSON.stringify(data)})
  assert.equal(res.status,status,route)
  const text=await res.text()
- assert(!text.includes(key))
+ assert(!text.includes(key)&&!text.includes(videoKey))
  return {cookie:res.headers.get('set-cookie')?.split(';')[0],result:res.ok?JSON.parse(text):null}
 }
 async function start(n){
@@ -28,7 +34,7 @@ async function start(n){
 try{
  process.chdir(dir)
  Object.assign(process.env,{PORT:'18759',ORIGIN:origin,OWNER_PASSWORD:password})
- for(const k of ['GEMINI_API_KEY','MAHAWI_DJ_MASTER','OWNER_TOTP_BASE32'])delete process.env[k]
+ for(const k of ['YOUTUBE_API_KEY','GEMINI_API_KEY','MAHAWI_DJ_MASTER','OWNER_TOTP_BASE32'])delete process.env[k]
  let owner=await start(1)
  const settings='dj-settings',save={action:'save',mode:'invite',cap:2,key}
  const song={prompt:'Choose',tracks:[{artist:'Fixture',genre:'Pop',title:'Test'}]}
@@ -37,11 +43,23 @@ try{
  assert(!fs.readFileSync('.mahawi/dj.enc').includes(key))
  await post('dj',song,'',403)
  assert((await post('dj-test',{},owner)).result.ok)
+ const yt='youtube-settings',search={query:'Test'}
+ const ytSave={action:'save',key:videoKey,shared:false}
+ await post(yt,ytSave,'',403)
+ await post(yt,ytSave,owner)
+ assert(!fs.readFileSync('.mahawi/dj.enc').includes(videoKey))
+ await post('youtube',search,'',403)
  const invite=(await post(settings,{action:'invite'},owner)).result
  const guest=await post('dj-link',invite)
  await post('dj-link',invite,'',403)
  await new Promise(done=>server.close(done))
  owner=await start(2)
+ assert.equal((await post('youtube',search,owner)).result[0].title,'Fixture')
+ videoKey=randomUUID()
+ await post(yt,{...ytSave,key:videoKey,shared:true},owner)
+ assert.equal((await post('youtube',search)).result[0].id,'abcdefghijk')
+ await post(yt,{action:'remove'},owner)
+ await post('youtube',search,owner,503)
  assert.deepEqual((await post('dj',song,guest.cookie)).result.ids,[0])
  await post('dj',song,owner,429)
  assert.equal(calls,2)

@@ -80,5 +80,21 @@ export function djAccess(dir,env,check){
   save({...s,date:day(),used:used()+1})
   return choose(data,key()).catch(()=>[])
  }
- return {allowed,status,configure,redeem,run}
+ // A separate credential and sharing choice in the same encrypted record.
+ const videoKey=()=>s.youtube?.disabled?'':s.youtube?.key||env.YOUTUBE_API_KEY
+ function videoStatus(){
+  return {configured:!!videoKey(),environment:!!videoKey()&&!s.youtube?.key,
+   shared:s.youtube?.shared??!!env.YOUTUBE_API_KEY}
+ }
+ function configureVideo(data){
+  if(data.action==='remove')save({...s,youtube:{disabled:true,shared:false}})
+  else{
+   check(data.action==='save'&&typeof data.shared==='boolean')
+   check(typeof data.key==='string'&&(!data.key||/^[a-zA-Z0-9_-]{20,256}$/.test(data.key)))
+   check(data.key||videoKey())
+   save({...s,youtube:{key:data.key||s.youtube?.key||'',shared:data.shared}})
+  }
+  return videoStatus()
+ }
+ return {allowed,status,configure,redeem,run,videoKey,videoStatus,configureVideo}
 }
