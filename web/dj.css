@@ -1,0 +1,28 @@
+/* Mahawi DJ skin: loaded last so it layers over the existing styles. */
+:root{--bg:#0d0a14;--panel:#171122;--card:#231a33;--muted:#b9aecb;--pink:#ff4d94;--amp:#ffb35c;--violet:#8b6cff}
+body,body:not([data-page=home]) main{background:var(--bg)}
+main{background:radial-gradient(90% 45% at 15% 0,#3a1c5c 0,transparent 70%),var(--bg)!important}
+aside,.side{background:var(--panel)}
+h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:850;letter-spacing:-.035em}
+#nav button{position:relative;border-radius:999px;transition:background .2s,color .2s,transform .2s}
+#nav button:hover{transform:translateX(3px)}
+#nav button.active{background:var(--card);color:#fff}
+#nav button.active .ui-icon{color:var(--pink)}
+.primary,#detailPlay{background:linear-gradient(120deg,var(--pink),var(--amp));color:#170b12;border-radius:999px}
+#detailPlay{width:64px;height:64px;transition:transform .2s,box-shadow .2s}
+#detailPlay:hover{transform:scale(1.08);box-shadow:0 0 30px #ff4d9477}
+button:focus-visible{outline:3px solid var(--amp);outline-offset:2px}
+.big-art{border-radius:24px;transition:transform .5s,box-shadow .5s}
+.side.playing .big-art{transform:scale(1.02);animation:glow 3s ease-in-out infinite}
+.wave path{stroke-dasharray:18 8;opacity:.35}
+.side.playing .wave path{opacity:1;animation:flow 1.2s linear infinite}
+/* DJ presence: a turning colour orb at the top of the Mahawi page */
+body[data-page=mahawi] #view::before{content:"";display:block;width:min(150px,38vw);aspect-ratio:1;margin:8px auto 28px;border-radius:50%;background:conic-gradient(var(--pink),var(--amp),var(--violet),var(--pink));box-shadow:0 0 60px #8b6cff88;animation:spin 7s linear infinite,breathe 3s ease-in-out infinite alternate;-webkit-mask:radial-gradient(circle,transparent 26%,#000 27%);mask:radial-gradient(circle,transparent 26%,#000 27%)}
+#view{animation:enter .35s ease-out}
+@keyframes spin{to{rotate:360deg}}
+@keyframes breathe{to{scale:1.1}}
+@keyframes glow{50%{box-shadow:0 0 55px #8b6cff99}}
+@keyframes flow{to{stroke-dashoffset:-52}}
+@keyframes enter{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+body.reduce-motion *,body.reduce-motion *::before,.reduce-motion *{animation:none!important}
