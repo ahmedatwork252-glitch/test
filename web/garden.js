@@ -17,6 +17,9 @@ export function garden({el,btn,read,write,state,audio,modal,render,collection,fi
  const themes=['Plum','Petal','Midnight','Mood','Artwork']
  const mood=t=>/happy|dance|joy|pop/i.test(t?.genre+' '+t?.mood)?'Petal':/ambient|sleep|calm|lofi/i.test(t?.genre+' '+t?.mood)?'Midnight':'Plum'
  function paint(){
+  const accent=read("accent","")
+  if(/^#[a-f0-9]{6}$/i.test(accent))document.body.style.setProperty("--petal","color-mix(in srgb,"+accent+",white 48%)")
+  else document.body.style.removeProperty("--petal")
   const theme=read('theme','Plum')
   document.body.dataset.theme=theme==='Mood'?mood(state.current):theme
  }
@@ -58,7 +61,11 @@ export function garden({el,btn,read,write,state,audio,modal,render,collection,fi
  function settings(){
   const v=modal('Appearance'),row=el('div','chips')
   for(const name of themes)row.append(btn(name,()=>{write('theme',name);paint();settings()},read('theme','Plum')===name?'active':''))
-  v.append(row,el('h3','','Home sections'))
+  const controls=el('div','quick'),accent=el('input')
+  accent.type='color';accent.value=read('accent','')||'#f962a8';accent.setAttribute('aria-label','Accent color')
+  accent.oninput=()=>{write('accent',accent.value);paint()}
+  controls.append(accent,btn('Reset accent',()=>{write('accent','');paint();settings()}))
+  v.append(row,el('h3','','Accent color'),controls,el('h3','','Home sections'))
   for(const name of ['Welcome','From the studio','Featured','Recently played','Trending now','Discover artists','Explore playlists','Made for you','Based on your listening']){
    const l=el('label','switch',name),x=el('input')
    x.type='checkbox';x.checked=visible(name);x.onchange=()=>{write('show:'+name,x.checked);render()}

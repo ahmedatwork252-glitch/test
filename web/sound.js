@@ -34,7 +34,7 @@ export async function joinPCM(files){
  return new Blob([header,...parts,...(total%2?[new Uint8Array(1)]:[])],{type:'audio/wav'})
 }
 export function sound({audio,el,btn,read,write,modal,state,dbOperation,playTrack}){
- let context,filters,analyser,gain,bass,frame
+ let context,filters,analyser,gain,bass,frame,pan
  const values=read('bands',bands.map(()=>0))
  const canvas=el('canvas','spectrum')
  canvas.width=320;canvas.height=44;canvas.hidden=true
@@ -46,6 +46,7 @@ export function sound({audio,el,btn,read,write,modal,state,dbOperation,playTrack
   if(visible()){
    const data=new Uint8Array(analyser.frequencyBinCount)
    analyser.getByteFrequencyData(data)
+   document.body.style.setProperty('--bloom',String(1+data[3]/2100))
    const pen=canvas.getContext('2d')
    pen.clearRect(0,0,320,44)
    for(let i=0;i<40;i++){
@@ -56,6 +57,7 @@ export function sound({audio,el,btn,read,write,modal,state,dbOperation,playTrack
   }
   frame=requestAnimationFrame(animate)
  }
+ audio.addEventListener('pause',()=>document.body.style.removeProperty('--bloom'))
  audio.addEventListener('playing',()=>{context?.resume();animate()})
  setInterval(()=>{
   if(!context||audio.paused||!read('level',false))return
@@ -73,7 +75,9 @@ export function sound({audio,el,btn,read,write,modal,state,dbOperation,playTrack
    bass=context.createBiquadFilter();bass.type='lowshelf';bass.frequency.value=150;bass.gain.value=read('bass',false)?5:0
    analyser=context.createAnalyser();analyser.fftSize=1024;gain=context.createGain()
    const limiter=context.createDynamicsCompressor();limiter.threshold.value=-4;limiter.ratio.value=16
-   node.connect(bass).connect(analyser).connect(gain).connect(limiter).connect(context.destination)
+   pan=context.createStereoPanner()
+   pan.pan.value=read('balance',0)
+   node.connect(bass).connect(analyser).connect(gain).connect(limiter).connect(pan).connect(context.destination)
    audio.crossOrigin='anonymous'
    canvas.hidden=false
   }
@@ -101,6 +105,15 @@ export function sound({audio,el,btn,read,write,modal,state,dbOperation,playTrack
     }))
    return
   }
+  const presets=el('div','quick')
+  for(const [label,curve] of Object.entries({Vocals:[-4,-3,-2,-1,1,2,4,3,1,0],Bass:[6,5,4,1,0,0,0,0,0,0],Warm:[2,3,3,2,0,-1,-1,-1,-2,-2],Clarity:[-2,-1,-1,0,0,2,2,3,3,1]})){
+   presets.append(btn(label,()=>{filters.forEach((f,i)=>f.gain.setTargetAtTime(values[i]=curve[i],context.currentTime,.03));write('bands',values);panel()}))
+  }
+  const balance=el('label','band'),slider=el('input')
+  slider.type='range';slider.min=-100;slider.max=100;slider.value=read('balance',0)*100
+  slider.oninput=()=>{const x=Number(slider.value)/100;pan.pan.setTargetAtTime(x,context.currentTime,.03);write('balance',x)}
+  balance.append(el('span','','Left'),slider,btn('Center',e=>{e.preventDefault();slider.value=0;slider.oninput()}))
+  v.append(presets,el('h3','','Stereo balance'),balance,el('h3','','Equalizer'))
   for(const [i,hz] of bands.entries()){
    const l=el('label','band'),range=el('input'),value=el('output','',values[i]+' dB')
    range.type='range';range.min=-12;range.max=12;range.value=values[i]

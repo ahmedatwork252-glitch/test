@@ -82,3 +82,36 @@ body[data-theme=Petal] .bulletin{background:#ffdae7}
 body[data-theme=Petal] main .quick button{background:#f5c3d8}
 [dir=rtl] .timeline,[dir=rtl] .detail-progress,[dir=rtl] .detail-controls,[dir=rtl] .controls,[dir=rtl] .lyric-transport{direction:ltr}
 #modalBody progress{width:100%;accent-color:var(--leaf)}
+/* Mahawi • personal colors and playback */
+:root{--petal:#ffafce;--mint:#a2deba}
+body{--pink:var(--petal)}
+body:not([data-theme=Petal]) .garden{background:linear-gradient(115deg,color-mix(in srgb,var(--pink),white 72%),var(--pink))}
+body[data-theme=Midnight] .garden{background:linear-gradient(125deg,#382b4d,#19283d)}
+body[data-theme=Petal] .garden{background:linear-gradient(120deg,#fff5f5,var(--petal))}
+#nav button.active,.primary,.chips button.active,.chips .active{background:var(--petal);color:#2e1224}
+#nav button.active .ui-icon{color:inherit}
+.garden{box-shadow:0 15px 45px #17061922}
+.garden h2{font-weight:500}
+.garden:after{scale:var(--bloom,1);transform-origin:bottom center;transition:scale .13s linear}
+.logo{scale:var(--bloom,1);transition:scale .13s linear}
+.player{border-radius:24px;border:1px solid #fff2;box-shadow:0 10px 46px #08041166;background:color-mix(in srgb,var(--player-base,#351b33) 87%,transparent)}
+@media(min-width:701px){.player{inset:auto 18px 12px;width:auto;max-width:1800px;margin:auto}.shell{padding-bottom:116px}}
+@media(max-width:700px){.player{bottom:calc(72px + env(safe-area-inset-bottom));border-radius:19px}.detail-actions{flex-wrap:wrap}.side.open{overflow-y:auto}.quick{scroll-snap-type:x proximity}.quick button{scroll-snap-align:start}#modalBody .quick{overflow:visible}#modalBody button{min-height:42px}}
+#view .tile{background:transparent;padding:8px}
+#view .tile .cover{border:1px solid #ffffff19;box-shadow:0 8px 22px #0f021730}
+#view .tile strong{display:block;margin-top:10px}
+#modalBody .quick button.active,.quick button[aria-pressed=true]{color:#30142b;background:var(--petal)}
+#modalBody .quick button:disabled{opacity:.5}
+#modalBody output{font-variant-numeric:tabular-nums}
+#modalBody .quick input[type=color]{padding:2px;width:56px;height:38px}
+@media(prefers-reduced-motion:no-preference){
+ .tile .cover,.jump-item,.quick button{transition:transform .24s cubic-bezier(.2,.7,.2,1),background-color .25s}
+ .tile:hover .cover,.quick button:hover{transform:translateY(-3px)}
+ .side.playing .big-art .cover img{animation:breathing 11s alternate infinite ease-in-out}
+ dialog[open]{animation:dialog-enter .24s ease-out}
+ .side.open{animation:arrive .3s ease-out}
+ .skeleton-tile{background:linear-gradient(110deg,#ffffff0c 25%,#ffffff23 45%,#ffffff0c 65%);background-size:250% 100%;animation:shine 1.6s infinite linear}
+}
+@keyframes breathing{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes dialog-enter{from{opacity:0;translate:0 12px}}
+@keyframes shine{to{background-position:-175% 0}}

@@ -55,3 +55,9 @@ const moved=stamp(wordRows,0,4)
 assert.equal(moved[0].words[0].start,4)
 assert.equal(moved[0].words[0].end,5)
 assert.equal(wordRows[0].words[0].start,1)
+import {fadeGains} from '../web/transport.js'
+for(const curve of ['Linear','Smooth','Equal power']){
+ const [a,b]=fadeGains(.36,curve)
+ assert.ok(curve==='Equal power'?Math.abs(a*a+b*b-1)<1e-8:a+b===1)
+ assert.deepEqual(fadeGains(0,curve),[1,0])
+}

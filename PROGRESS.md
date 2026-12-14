@@ -35,3 +35,4 @@ Do not distribute this preview until the existing notice, exact-package and nati
 ## V17–25 work
 
 - V22. Preserved SimpMusic widgets and car service. Added private offline studio saves, deletion, notification artwork, offline Bluetooth skip and paused-service expiry. Clean native patch test passed. Physical device checks remain.
+- V17–18. Floating player and accent control, artwork motion, audio-reactive tulip, EQ presets, stereo balance, A–B repeat, volume wind-down and tested crossfade curves. Source fidelity remains provider-defined.
