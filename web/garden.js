@@ -30,7 +30,12 @@ export function garden({el,btn,read,write,state,audio,modal,render,collection,fi
   if(!t||t.source==='sequence')return
   const month=log[periodKey()]??={}
   const entry=month[t.key]??={plays:0,seconds:0,title:t.title,artist:t.artist}
-  if(play)entry.plays++
+  if(play){
+   entry.plays++
+   const day=new Date().getDate()
+   entry.days??=[]
+   if(!entry.days.includes(day))entry.days.push(day)
+  }
   if(last&&!play)entry.seconds+=Math.min(5,(now-last)/1000)
   entry.last=Date.now()
   last=audio.paused?0:now

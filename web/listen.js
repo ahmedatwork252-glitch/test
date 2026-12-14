@@ -2,11 +2,11 @@ import {compatibility} from './taste.js'
 import {invitation} from './invite.js'
 import {request,studio,reload} from './studio.js'
 export function listen({modal,btn,el,audio,state,playTrack,notice,saveState,render,read,write,getLine}){
- let lyricBox,lastLine="",publishLyrics=false,snapshot="",current,timer,busy=false,box,dirty=false,following=false
+ let lyricBox,lastLine="",sharedSong=null,publishLyrics=false,snapshot="",current,timer,busy=false,box,dirty=false,following=false
  const call=(action,data={})=>request('room/'+action,{member:current?.member,code:current?.code,...data})
  function stop(){
   if(following)audio.pause()
-  publishLyrics=false;lastLine="";clearInterval(timer);current=null;state.following=following=false;dirty=false
+  publishLyrics=false;sharedSong=null;lastLine="";clearInterval(timer);current=null;state.following=following=false;dirty=false
   audio.playbackRate=audio.defaultPlaybackRate
  }
  window.addEventListener('mahawi-sleep',()=>{
@@ -98,6 +98,10 @@ export function listen({modal,btn,el,audio,state,playTrack,notice,saveState,rend
    if(current!==before)return
    if(next.code!==before.code||before.host&&!next.host){stop();return}
    current=next;show()
+   if(publishLyrics&&sharedSong!==state.current?.key){
+    publishLyrics=false;sharedSong=null;lastLine=''
+    if(box?.isConnected)open()
+   }
    if(current.host&&publishLyrics){
     const line=state.current?.source==='upload'?getLine().slice(0,500):''
     if(line!==lastLine){
@@ -154,7 +158,9 @@ export function listen({modal,btn,el,audio,state,playTrack,notice,saveState,rend
   else v.append(button('Leave room',async()=>{await call('leave');stop();open()}))
   lyricBox=el('p','room-lyric');lyricBox.dir='auto';v.append(lyricBox)
   if(current.host)v.append(button(publishLyrics?'Stop sharing lyrics':'Share live lyrics',async()=>{
-   if(!publishLyrics&&!confirm('Confirm permission to broadcast these lyrics to all room participants.'))return
+   if(!publishLyrics&&state.current?.source!=='upload')throw Error('Play a studio upload first.')
+   if(!publishLyrics&&!confirm('Confirm permission to broadcast lyrics for this song to everyone in the room.'))return
+   sharedSong=publishLyrics?null:state.current.key
    publishLyrics=!publishLyrics;lastLine=''
    if(!publishLyrics)await call('line',{text:''})
    open()

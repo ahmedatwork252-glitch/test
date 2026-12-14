@@ -73,16 +73,19 @@ export function keepsake({read,write,el,btn,modal,state,allTracks,collection,dbO
  function explore(){
   const v=modal('For you'),pool=allTracks().filter(t=>!t.blocked&&!t.metadataOnly&&!state.hidden.includes(t.key))
   const today=new Date(),log=read('months',{}),seen=new Set(state.history.map(t=>t.artist))
-  const old=summary(log,'').filter(t=>{
-   const d=new Date(t.last)
-   return d.getMonth()===today.getMonth()&&d.getDate()===today.getDate()&&d.getFullYear()<today.getFullYear()
-  })
+  const old=new Set()
+  for(const [month,tracks] of Object.entries(log)){
+   if(month.slice(-2)!==periodKey(today).slice(-2)||Number(month.slice(0,4))>=today.getFullYear())continue
+   for(const [key,item] of Object.entries(tracks)){
+    if((item.days||[new Date(item.last).getDate()]).includes(today.getDate()))old.add(key)
+   }
+  }
   const gems=pool.filter(t=>!seen.has(t.artist)&&!state.events[t.key]?.plays).sort((a,b)=>(a.plays??Infinity)-(b.plays??Infinity))
   const genres=new Map()
   for(const t of pool)if(t.genre){if(!genres.has(t.genre))genres.set(t.genre,[]);genres.get(t.genre).push(t)}
   v.append(btn('Listening stories',()=>stories()),btn('Music diary',()=>diary()),btn('Hidden gems · '+gems.length,()=>open('New to you',gems.slice(0,25))),
-   btn('On this day · '+old.length,()=>open('On this day',pool.filter(t=>old.some(x=>x.key===t.key)))),
-   el('p','sub','On this day uses the last recorded play in each month. Hidden gems highlights artists outside your recent history.'),
+   btn('On this day · '+old.size,()=>open('On this day',pool.filter(t=>old.has(t.key)))),
+   el('p','sub','On this day uses locally recorded listening dates. Hidden gems highlights artists outside your recent history.'),
    el('h3','','Organized by genre'))
   for(const [name,tracks] of genres){
    const row=el('div','quick')
