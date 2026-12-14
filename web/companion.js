@@ -1,7 +1,7 @@
 /* Mahawi expressive companion: native browser animation and Web Speech APIs. GPL-3.0-or-later. */
 export function setupCompanion({audio,submit,recognize,read,write,notice}){
  const $=id=>document.getElementById(id),stage=$("companionStage"),chat=$("chat");
- const defaults={nickname:"Babe",language:read("arabic",false)?"ar":"en",voice:"",volume:.8,greeting:"session",intensity:1,reduced:false,mute:false,speakReplies:true};
+ const defaults={nickname:"",language:read("arabic",false)?"ar":"en",voice:"",volume:.8,greeting:"session",intensity:1,reduced:false,mute:false,speakReplies:true};
  let beatContext=null,beatFrame=0,beatStream=null;
  let settings={...defaults,...read("voiceSettings",{})},speech=null,utterance=null,epoch=0,timers=[],blinkTimer=0,opened=false,lastGreeting=0,sessionGreeted=false,mode="idle",express="idle",audioVolume=null;
  const synth=window.speechSynthesis;
@@ -35,8 +35,22 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   context.resume().catch(()=>{});const draw=()=>{if(beatContext!==context||!chat.open||audio.paused){stopBeat();return}analyser.getByteFrequencyData(bins);const end=Math.min(bins.length,Math.max(2,Math.ceil(180*analyser.fftSize/context.sampleRate)));let bass=0;for(let i=1;i<end;i++)bass+=bins[i];bass/=Math.max(1,end-1);average=.92*average+.08*bass;pulse=Math.max(pulse*.85,Math.max(0,(bass-average-8)/70));stage.style.setProperty("--beat",String(Math.min(1,pulse)*settings.intensity));beatFrame=requestAnimationFrame(draw)};draw()}catch{stopBeat()}
  }
  function reaction(text){const t=String(text).toLowerCase();if(/^(play|search|find|ii daar|ii raadi)\b/.test(t))return "attentive";if(/could not|couldn't|unavailable|not configured|no match/.test(t))return "curious";if(/sad|lonely|murug|upset|hurt|cry|sorry/.test(t))return "caring";if(/sleepy|tired|hurdo/.test(t))return "sleepy";if(/excited|amazing|fantastic/.test(t))return "excited";if(/happy|love|farxad|great/.test(t))return "happy";if(/relax|calm|sleep|chill|degan/.test(t))return "calm";return "attentive"}
- function open(){stop();opened=true;startBeat();stage.style.setProperty("--motion",String(settings.intensity));stage.classList.toggle("reduce-motion",settings.reduced);$("voiceStatus").textContent="";$("wakeText").textContent="Discover something beautiful.";if(sessionGreeted){stage.classList.add("bloom");emotion("attentive");randomBlink();return}sessionGreeted=true;stage.classList.add("waking");stage.dataset.expression="closed";schedule(()=>{emotion("attentive");stage.classList.add("blink");schedule(()=>stage.classList.remove("blink"),130)},550);schedule(()=>{stage.classList.add("blink");schedule(()=>stage.classList.remove("blink"),140)},1200);schedule(()=>{emotion("happy");stage.classList.add("bloom")},1550);schedule(()=>{stage.classList.remove("waking");emotion("attentive");randomBlink()},2500)}
-
+ function open(){
+  stop();opened=true;startBeat()
+  stage.classList.add("bloom")
+  stage.classList.toggle("reduce-motion",settings.reduced)
+  const name=settings.nickname?" "+settings.nickname:""
+  const hour=new Date().getHours()
+  const hello=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening"
+  const line=settings.language==="ar"?"مرحبًا"+name+"، ماذا تحب أن تسمع؟":
+   settings.language==="so"?"Salaan"+name+"! Maxaad rabtaa inaad dhageysato?":
+   hello+name+"! What would you like to hear?"
+  const greet=settings.greeting==="session"?!sessionGreeted:
+   settings.greeting!=="never"&&Date.now()-lastGreeting>=(settings.greeting==="hourly"?3600000:30000)
+  chat.querySelector(".companion-question").textContent=greet?line:"What would you like to hear?"
+  $("voiceStatus").textContent=""
+  if(greet){lastGreeting=Date.now();sessionGreeted=true;say(line,{greeting:true})}
+ }
  function close(){opened=false;stopBeat();stop();stage.classList.remove("bloom");$("wakeText").textContent=""}
  function startSpeech(){
   stop();if(!chat.open)return;
@@ -51,7 +65,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   try{rec.start()}catch{$("voiceStatus").textContent="Could not start microphone.";setMode("idle")}
  }
  function settingsDialog(){const d=document.createElement("dialog");d.className="voice-preferences";const h=document.createElement("h2");h.textContent="Mahawi preferences";d.append(h);function field(name,type,value,change,opts=[]){const l=document.createElement("label");l.textContent=name;const i=document.createElement(type==="select"?"select":"input");if(type==="select"){for(const [v,t] of opts){const o=document.createElement("option");o.value=v;o.textContent=t;i.append(o)}i.value=value}else{i.type=type;if(type==="checkbox")i.checked=value;else i.value=value;if(type==="range"){i.min=0;i.max=1;i.step=.1}if(type==="text")i.maxLength=40}i.onchange=()=>{change(type==="checkbox"?i.checked:type==="range"?Number(i.value):i.value);write("voiceSettings",settings);stage.style.setProperty("--motion",String(settings.intensity));stage.classList.toggle("reduce-motion",settings.reduced)};l.append(i);d.append(l)}
- field("Nickname","text",settings.nickname,v=>settings.nickname=v.trim().slice(0,40)||"Babe");
+ field("Nickname","text",settings.nickname,v=>settings.nickname=v.trim().slice(0,40)||"");
  field("Language","select",settings.language,v=>settings.language=v,[["en","English"],["ar","العربية"],["so","Somali (if installed)"]]);
  field("Voice","select",settings.voice,v=>settings.voice=v,[["","Automatic"],...voices().filter(v=>/^(en|ar|so)/i.test(v.lang)).map(v=>[v.voiceURI,v.name+" ("+v.lang+")"])]);
  field("Voice volume","range",settings.volume,v=>settings.volume=v);
@@ -65,5 +79,5 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
  $("findSong").onclick=()=>{stop();recognize()};
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
  audio.addEventListener("play",()=>{stage.classList.add("music-active");if(chat.open&&mode==="idle")emotion("happy");if(chat.open)startBeat()});audio.addEventListener("pause",()=>{stage.classList.remove("music-active");stopBeat()});audio.addEventListener("playing",()=>{if(chat.open)startBeat()});
- return {open,close,stop,settingsDialog,get epoch(){return epoch},react(text){emotion(reaction(text))},thinking(){emotion("thinking");setMode("thinking")},reply(text,spoken){emotion(reaction(text));setMode("idle");randomBlink();},setMode,get mode(){return mode}};
+ return {open,close,stop,settingsDialog,get epoch(){return epoch},react(text){emotion(reaction(text))},thinking(){stop();emotion("thinking");setMode("thinking")},reply(text,spoken){emotion(reaction(text));setMode("idle");randomBlink();if(spoken&&settings.speakReplies&&chat.open)say(text)},setMode,get mode(){return mode}};
 }

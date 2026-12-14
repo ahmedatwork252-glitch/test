@@ -51,3 +51,6 @@ Do not distribute this preview until the existing notice, exact-package and nati
 
 ### V26
 Owner-only Gemini DJ, opt-in catalog shortlist, dark orb console and masked Windows launch option. No SDK added. Mock selections, denied guest access, absent key and normal launcher tested. Live Gemini and masked Windows prompt unverified. Existing Android and release limits unchanged.
+
+### V27 web refresh
+Faster pale startup screen, fewer home shortcuts, organized settings, responsive surfaces and assistant voice controls. Speech uses installed browser voices on assistant open with mute and greeting preferences. Multi-mood filtering, deduplication, varied artists, skip and recent-play penalties, follow-up picks and explicit playback commands. Local checks passed. Browser pair now checks desktop and phone-width assistant, greeting and a studio selection. Hardware speech, live Gemini and native UI outside these checks.

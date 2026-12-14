@@ -89,3 +89,8 @@ const personal={source:'navidrome',id:'abc'}
 assert.equal(new URL(authorizedStream(personal,128)).searchParams.get('maxBitRate'),'128')
 assert.equal(new URL(authorizedStream(personal,-1)).searchParams.has('maxBitRate'),false)
 disconnectPersonal()
+import {shortlist} from '../web/taste.js'
+const choices=[t,{...t,key:'b',language:'Somali',title:'Light'}, {...t,key:'c',title:'Light',language:'Somali'}, {...t,key:'d',title:'Day',blocked:true}]
+assert.deepEqual(shortlist(choices,'calm Somali music').map(x=>x.key),['b'])
+assert.deepEqual(shortlist(choices,'dance'),[])
+assert.equal(shortlist(choices,'relax',{},[],['upload:a']).length,1)

@@ -76,3 +76,30 @@ export function compatibility(a,b){
  const common=[...first].filter(k=>second.has(k)).length
  return Math.round(100*common/new Set([...first,...second]).size)
 }
+
+// Match explicit combinations first, then vary artists within each quality band.
+export function shortlist(pool,q,events={},history=[],exclude=[]){
+ const filters=moods.filter(m=>m.test(q))
+ const words=q.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]
+ const skip=new Set(exclude),recent=new Set(history.slice(0,6).map(t=>t.key))
+ const seen=new Set(),rows=[]
+ for(const [index,t] of pool.entries()){
+  const id=[t.artist,t.title].join('|').trim().toLowerCase()
+  if(!t.key||t.blocked||t.metadataOnly||skip.has(t.key)||seen.has(id))continue
+  const text=[t.artist,t.title,t.genre,t.mood,t.language].join(' ').toLowerCase()
+  if(!filters.every(m=>m.test(text)))continue
+  seen.add(id)
+  const matches=words.filter(w=>w.length>2&&text.includes(w)).length
+  const score=matches*10-Math.min(events[t.key]?.skips||0,4)-Number(recent.has(t.key))*2-index/pool.length
+  rows.push({t,score})
+ }
+ rows.sort((a,b)=>b.score-a.score)
+ const out=[],artists=new Set()
+ while(rows.length&&out.length<32){
+  let i=rows.findIndex(r=>!artists.has(r.t.artist)&&r.score>rows[0].score-4)
+  if(i<0){artists.clear();i=0}
+  const {t}=rows.splice(i,1)[0]
+  artists.add(t.artist);out.push(t)
+ }
+ return out
+}
