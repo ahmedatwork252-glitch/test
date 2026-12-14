@@ -83,3 +83,9 @@ await assert.rejects(unlock(encrypted,crypto.randomUUID()))
 const altered=new Uint8Array(await encrypted.arrayBuffer())
 altered[altered.length-1]^=1
 await assert.rejects(unlock(new Blob([altered]),phrase))
+import {setPersonalServer,authorizedStream,disconnectPersonal} from '../web/open-audio-v7.js'
+setPersonalServer('https://example.invalid','test','fixture')
+const personal={source:'navidrome',id:'abc'}
+assert.equal(new URL(authorizedStream(personal,128)).searchParams.get('maxBitRate'),'128')
+assert.equal(new URL(authorizedStream(personal,-1)).searchParams.has('maxBitRate'),false)
+disconnectPersonal()

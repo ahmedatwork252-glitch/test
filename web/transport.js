@@ -91,6 +91,13 @@ export function transport({audio,state,step,modal,btn,el,read,write}){
    for(const x of values)row.append(btn(String(x),()=>{change(x);settings()},x===current?'active':''))
    v.append(el('h3','',label),row)
   }
+  const bitrate=el('select');bitrate.setAttribute('aria-label','Personal server quality')
+  for(const rate of [0,96,128,192,256,320]){
+   const o=el('option','',rate?rate+' kbps':'Server default')
+   o.value=rate;o.selected=rate===read('personalQuality',0);bitrate.append(o)
+  }
+  bitrate.onchange=()=>write('personalQuality',Number(bitrate.value))
+  v.append(el('h3','','Personal server quality'),bitrate,el('p','sub','Requested on the next Navidrome track if supported. Other sources use their original stream.'))
   if(deadline)v.append(el('p','',new Date(deadline).toLocaleTimeString()))
  }
 }
