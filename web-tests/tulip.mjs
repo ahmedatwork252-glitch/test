@@ -74,3 +74,12 @@ assert.equal(code(Buffer.from('12345678901234567890'),1),'287082')
 assert.equal(verify('000000',59000),false)
 assert.equal(verify('287082',59000),true)
 assert.equal(verify('287082',59000),false)
+import {seal,unlock,validateDiary} from '../web/vault.js'
+const phrase=crypto.randomUUID()
+const payload={...data,diary:validateDiary([{id:t.key,title:'Song',note:'Memory',at:5,art:''}])}
+const encrypted=await seal(payload,phrase)
+assert.deepEqual(await unlock(encrypted,phrase),payload)
+await assert.rejects(unlock(encrypted,crypto.randomUUID()))
+const altered=new Uint8Array(await encrypted.arrayBuffer())
+altered[altered.length-1]^=1
+await assert.rejects(unlock(new Blob([altered]),phrase))

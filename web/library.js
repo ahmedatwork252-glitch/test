@@ -1,3 +1,4 @@
+import {seal,unlock,validateDiary} from './vault.js'
 export function reorder(rows,move){
  let source
  rows.forEach((row,i)=>{
@@ -32,21 +33,37 @@ export function restore(data,catalog){
  })
  return {lists,liked:resolve(data.liked),history:resolve(data.history).slice(0,100),missing}
 }
-export function backup({modal,btn,el,state,allTracks,saveState,render}){
+export function backup({modal,btn,el,state,allTracks,saveState,render,dbOperation}){
  const v=modal('Backup & restore'),input=el('input'),msg=el('p','sub')
- input.type='file';input.accept='.json'
- v.append(el('p','sub','Playlists, likes and history. Audio and lyrics stay on this device. Restore resolves tracks against the current catalog.'),btn('Export library',()=>{
-  const data={version:1,lists:state.lists.map(({name,keys})=>({name,keys})),liked:state.liked.map(t=>t.key),history:state.history.map(t=>t.key)}
-  const a=el('a');a.download='MahawiPlay.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ input.type='file';input.accept='.json,.mahawi'
+ const secret=el('input');secret.type='password';secret.autocomplete='new-password';secret.placeholder='Private backup passphrase'
+ const snapshot=()=>({version:1,lists:state.lists.map(({name,keys})=>({name,keys})),liked:state.liked.map(t=>t.key),history:state.history.map(t=>t.key)})
+ function download(file,name){
+  const a=el('a');a.download=name;a.href=URL.createObjectURL(file)
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
- }),input,msg)
+ }
+ v.append(el('p','sub','Encrypted backups include playlists, likes, history, diary notes and photos. Audio and lyrics stay on this device. Keep your passphrase safe. It cannot be recovered.'),
+  secret,btn('Export encrypted backup',async()=>{
+   try{
+    const diary=validateDiary(await dbOperation('readonly',s=>s.getAll(),'diary'))
+    download(await seal({...snapshot(),diary},secret.value),'MahawiPlay.mahawi')
+    secret.value='';msg.textContent='Encrypted backup created.'
+   }catch(e){msg.textContent=e.message}
+  }),btn('Export unencrypted references only',()=>download(new Blob([JSON.stringify(snapshot())],{type:'application/json'}),'MahawiPlay.json')),
+  el('h3','','Restore backup'),el('p','sub','For encrypted files, enter the original passphrase above first.'),input,msg)
  input.onchange=async()=>{
   try{
    const file=input.files[0]
-   if(!file||file.size>2000000)throw Error()
-   const {missing,...next}=restore(JSON.parse(await file.text()),allTracks())
-   if(!confirm('Replace playlists, likes and history? Unavailable references skipped: '+missing))return
+   if(!file)return
+   const encrypted=file.name.toLowerCase().endsWith('.mahawi')
+   if(!encrypted&&file.size>2000000)throw Error()
+   const data=encrypted?await unlock(file,secret.value):JSON.parse(await file.text())
+   const {missing,...next}=restore(data,allTracks())
+   const diary=encrypted?validateDiary(data.diary):[]
+   if(!confirm('Replace playlists, likes and history? Unavailable references skipped: '+missing+'. Diary entries to merge by track: '+diary.length))return
+   if(diary.length)await dbOperation('readwrite',s=>{let req;for(const entry of diary)req=s.put(entry);return req},'diary')
    Object.assign(state,next);state.subpage=null;saveState();render();msg.textContent='Library restored'
-  }catch{msg.textContent='Invalid backup (maximum 2 MB).'}
+  }catch{msg.textContent='Check the backup file and passphrase. No recovery key is stored.'}
+  finally{secret.value='';input.value=''}
  }
 }
