@@ -1,3 +1,69 @@
+/* Studio settings and high contrast daylight palette */
+#modal:has(.preferencesGrid,.settingsPage){
+ --paper:#211d2a;--surface:#302b3b;--ink:#fffaff;--secondary:#d2cadf;--edge:#50465f;--focus:#ffafd4;
+ color:var(--ink);background:var(--paper);width:min(570px,100vw);padding:20px;overflow:auto
+}
+#modal:has(.preferencesGrid,.settingsPage) .dialog-head{margin-bottom:12px;background:var(--paper)}
+#modalBody.preferencesGrid,#modalBody.settingsPage{display:flex;flex-direction:column;gap:14px;text-align:start;min-width:0}
+#modalBody:is(.preferencesGrid,.settingsPage)>*{flex-shrink:0}
+#modalBody .settingsTop{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.settingsTop button{min-height:60px;font-size:15px;font-weight:700;padding:10px;border-radius:16px}
+.settingsTop .aiShortcut{background:linear-gradient(120deg,#49339d,#93205b);color:white}
+.settingsTop .lightToggle{background:#ffefd1;color:#49300c}
+.settingsTop .lightToggle:before{content:'☀';padding-inline-end:7px}
+.settingsTop .lightToggle[aria-pressed=true]:before{content:'☾'}
+#modalBody input.settingsFilter{width:100%;margin:0;min-height:44px}
+#modalBody .settingGroup{background:var(--surface);border-radius:18px;margin:0;padding:0 16px}
+#modalBody .settingGroup h3{color:var(--focus);margin:0;padding:16px 0 6px;font:700 13px system-ui;letter-spacing:.025em}
+#modalBody .settingRow{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;min-height:46px;border-radius:0;border:0;background:transparent;color:var(--ink);font-size:15px;padding:10px 0}
+#modalBody .settingRow:not(:last-child){border-bottom:1px solid var(--edge)}
+#modalBody .settingRow:after{content:'›';font:22px/1 system-ui;color:var(--secondary)}
+[dir=rtl] #modalBody .settingRow:after{transform:rotate(180deg)}
+#modalBody .settingRow:hover{color:var(--focus)}
+#modalBody .settingRow[hidden],#modalBody .settingGroup[hidden]{display:none}
+#modalBody.settingsPage .field{color:inherit;text-transform:none;margin:0;font-size:14px;font-weight:600}
+#modalBody.settingsPage .sub{margin:0;color:var(--secondary);line-height:1.5}
+#modalBody.settingsPage .sub:empty{display:none}
+#modalBody.settingsPage a{color:var(--focus)}
+#modalBody.settingsPage :is(select,input):not([type=checkbox]),#modalBody input.settingsFilter{background:var(--surface);border:1px solid var(--edge);color:var(--ink);font-size:16px;min-width:0;width:100%}
+#modalBody:is(.settingsPage,.preferencesGrid) input::placeholder{color:var(--secondary);opacity:1}
+#modalBody.settingsPage>button,#modalBody.settingsPage .quick button{background:var(--surface);color:var(--ink);margin:0;padding:12px}
+#modalBody.settingsPage .back-link{color:var(--focus);background:none;align-self:flex-start;padding:0}
+#modalBody.settingsPage .quick{margin:0}
+#modalBody.settingsPage.aiPage [role=status]{background:var(--surface);padding:12px;border-radius:12px;color:var(--ink);border-inline-start:4px solid var(--focus)}
+#modalBody.settingsPage.aiPage h3{margin:0}
+#modalBody.settingsPage .primary{background:#80245a!important;color:white!important}
+body[data-theme=Daylight][data-page]:not([hidden]){
+ --bg:#f5f3fa;--panel:#fff;--card:#f2edf7;--pink:#921556;--petal:#ffd4e7;--leaf:#116043;--muted:#51455d;--white:#21152d;--halo:#f8f4fb;
+ color-scheme:light;background:var(--bg);color:var(--white);accent-color:var(--pink)
+}
+body[data-theme=Daylight] :is(.shell,main,header,.side,.player,aside,#nav,dialog,#modal,#chat[open],#fullLyrics,.dialog-head,#modalBody){
+ --paper:#fff;--surface:#f5f2fa;--ink:#21152d;--secondary:#51455d;--edge:#c1b6cd;--focus:#861449;
+ color:#21152d!important;background:#fff!important;text-shadow:none!important
+}
+body[data-theme=Daylight] :is(.shell,main){background:#f5f3fa!important}
+body[data-theme=Daylight] :is(.side,.player,aside,dialog){border:1px solid #d3c9dd;box-shadow:0 6px 26px #21152d12}
+body[data-theme=Daylight] :is(h1,h2,h3,h4,.brand,.meta,.tile,.side-title,.trackrow,.library-entry,.player-track-heading,#miniTitle,#trackName,.companion-question,.field,.switch,.line,#djAnswer,#djPair,.library-copy strong,.tile strong,.trackrow strong,.jump-item strong){color:#21152d!important}
+body[data-theme=Daylight] :is(p,small,.sub,.muted,#greetingText,#miniArtist,#trackArtist,.meta span,.eyebrow,#voiceStatus,#djConsent,.detail-progress,#notice,.empty,.library-copy small,.trackrow small,.tile small,.lyric-time,.lyric-timing-kind,.lyric-track-meta){color:#51455d!important}
+body[data-theme=Daylight] :is(button,a){color:#461f57}
+body[data-theme=Daylight] :is(.trackrow,.jump-item,.library-entry,.chips button,.quick button,.voice-toolbar button,#djResults,#djResults button,#djPrompts button,.glass-icon,dialog button,.lyric-more summary,.detail-actions button,.hero-search,.searchform,#chatForm,.first-song,.desktop-history button){background:#ede7f6!important;color:#30173f!important}
+body[data-theme=Daylight] :is(#nav button,.player button,.side button,.settingRow,.back-link){background:transparent!important;color:#35184c!important}
+body[data-theme=Daylight] :is(input:not([type=range],[type=checkbox],[type=color]),textarea,select,#liveSearch){color:#21152d!important;background:white!important;border:1px solid #93829e!important}
+body[data-theme=Daylight] input::placeholder{color:#65546c!important;opacity:1}
+body[data-theme=Daylight] :is(#nav button.active,.chips button.active,.quick button.active,.primary,#play,#detailPlay,.settingsTop button,.garden button,#chatForm button,.avatar){background:#651d62!important;color:#fff!important}
+body[data-theme=Daylight] #view .garden{background:linear-gradient(115deg,#f2e6ff,#ffd9ed);color:#251036}
+body[data-theme=Daylight] .garden h2{font:750 clamp(26px,3vw,44px)/1.08 system-ui}
+body[data-theme=Daylight] :is(.browse-tile,.browse-tile strong,.browse-tile span,.cover,.cover span){color:white!important;text-shadow:0 1px 4px #16091d}
+body[data-theme=Daylight] .browse-tile{box-shadow:inset 0 80px 80px -28px #18052d88!important}
+body[data-theme=Daylight] :is(#lyricsCard,.detail-banner,#lyrics,#fullLyricsLines,.lyrics-toolbar,.lyric-v8-head,.lyric-v8-footer,.lyric-transport){background:#f2eafa!important;color:#36243c!important}
+body[data-theme=Daylight] #fullLyricsLines .current-line,body[data-theme=Daylight] #lyrics .current-line{color:#8a074e!important;background:#ffdaeb!important;opacity:1}
+body[data-theme=Daylight] :is(button:focus-visible,a:focus-visible,input:focus-visible){outline:3px solid #551b8e;outline-offset:2px}
+body[data-theme=Daylight] #nav button.active :is(span,.ui-icon){color:white!important}
+body[data-theme=Daylight] #fullLyricsLines .line{opacity:1}
+body[data-theme=Daylight] #chat #djResults>button{color:#35184c!important;background:#fff!important}
+body[data-theme=Daylight] #chat .sub{color:#51455d!important}
+@media(max-width:550px){#modal:has(.preferencesGrid,.settingsPage){padding:16px 14px 24px}#modalBody .settingGroup{padding:0 13px}}
+#chat[open] #voiceSettings{grid-column:auto}
 .youtubeShelf{min-width:0}
 .youtubeShelf .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .youtubeShelf .section-head button{flex-shrink:0}
