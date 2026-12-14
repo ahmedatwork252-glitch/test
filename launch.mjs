@@ -11,11 +11,13 @@ if(process.env.CODESPACES==='true'){
  delete process.env.ORIGIN
  console.log('Codespaces: keep port 8080 Private and set its port protocol to HTTP. Open the HTTPS link below.')
 }
+process.env.MAHAWI_PREVIEW_ID=randomBytes(4).toString('hex')
 delete process.env.YOUTUBE_API_KEY
 const {server}=await import('./server.mjs')
 try{
  await once(server,'listening')
  console.log('\nMahawiPlay is ready. Keep this window open while listening.')
+ console.log('Preview ID:',process.env.MAHAWI_PREVIEW_ID,'· Authenticator:',process.env.OWNER_TOTP_BASE32?'required':'off')
  console.log('Owner dashboard password for this session:',password)
  console.log('Keep this password private. Press Ctrl+C to stop.')
  if(process.platform==='win32'&&!process.env.MAHAWI_TEST){

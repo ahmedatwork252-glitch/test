@@ -22,6 +22,10 @@ try{
  for(const h of [host,'localhost:8080','127.0.0.1:8080'])assert.equal((await send(h)).statusCode,200)
  assert.equal((await send('other.invalid')).statusCode,403)
  assert.equal((await send(host,'/api/login','https://other.invalid')).statusCode,403)
+ assert.equal((await send(host,'/api/login','https://other.invalid')).headers['x-mahawi-login'],'origin')
+ const current=password;password='wrong'
+ assert.equal((await send(host,'/api/login')).headers['x-mahawi-login'],'credentials')
+ password=current
  const login=await send('localhost:8080','/api/login')
  assert.equal(login.statusCode,200)
  const cookie=login.headers['set-cookie'][0]

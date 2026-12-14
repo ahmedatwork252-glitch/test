@@ -6,6 +6,12 @@ export async function request(action,data,file){
  const options=data?{method:'POST',headers,body:file||JSON.stringify(data)}:{}
  const r=await fetch('/api/'+action,{...options,signal:AbortSignal.timeout(file?180000:12000)})
  if(r.status===403&&action!=='dj-link'&&!action.startsWith('room/'))studio.owner=false
+ if(action==='login'&&r.status===403){
+  const reason=r.headers.get('X-Mahawi-Login')
+  if(reason==='origin')throw Error('Wrong address. Open the exact URL printed by the running server in a new browser tab.')
+  if(reason==='credentials')throw Error(studio.otpRequired?'Check the current password and use a fresh six-digit authenticator code.':'Password rejected. Copy only the password from the running terminal. Restarting changes it.')
+  throw Error('Sign-in blocked. Open the current server URL in a new tab and check your GitHub sign-in if using Codespaces.')
+ }
  if(r.status===409&&action==='upload')throw Error('An identical audio file is already in this studio.')
  if(!r.ok)throw Object.assign(Error(({403:'Access denied or session expired',409:'That name or room is already in use',410:'Room expired or closed',413:'Storage or file limit reached',415:'Use PCM WAV or MP3',429:'Please wait a minute'})[r.status]||'Request failed. Check the server and your entries.'),{status:r.status})
  return r.json()
@@ -19,7 +25,9 @@ export function dashboard({modal,el,btn,state,render,rooms}){
  v.append(status)
  const action=(label,fn)=>btn(label,async e=>{
   const b=e.currentTarget;b.disabled=true
-  try{await fn();await reload();render();dashboard({modal,el,btn,state,render,rooms})}
+  try{await fn();await reload()
+   if(label==='Sign in'&&!studio.owner)throw Error('Login accepted but the session cookie was missing. Open the server directly in a new tab and allow site cookies.')
+   render();dashboard({modal,el,btn,state,render,rooms})}
   catch(error){status.textContent=error.message;b.disabled=false;status.scrollIntoView()}
  })
  const input=(name,type='text',value='')=>{
@@ -28,9 +36,19 @@ export function dashboard({modal,el,btn,state,render,rooms}){
  }
  if(!studio.owner){
   const password=input('Owner password','password')
-  const otp=input('Authenticator code (if enabled)','text')
-  otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.maxLength=6
-  v.append(action('Sign in',()=>request('login',{password:password.value,otp:otp.value.trim()})))
+  password.autocomplete='off'
+  if(studio.previewId)v.prepend(el('p','sub','Preview ID '+studio.previewId+' · Match this with your terminal. Use the password printed below that ID.'))
+  const otp=studio.otpRequired===false?null:input('Authenticator code','text')
+  if(otp){otp.inputMode='numeric';otp.autocomplete='one-time-code';otp.maxLength=6}
+  else v.append(el('p','sub','No authenticator code required.'))
+  const login=action('Sign in',async()=>{
+   const value=studio.previewId?password.value.trim():password.value
+   if(!value)throw Error('Enter your owner password.')
+   if(otp&&studio.otpRequired&&!/^\d{6}$/.test(otp.value.trim()))throw Error('Enter the six-digit code from your authenticator app.')
+   await request('login',{password:value,otp:otp?.value.trim()||''})
+  })
+  for(const field of [password,otp])if(field)field.onkeydown=e=>{if(e.key==='Enter')login.click()}
+  v.append(login)
   return
  }
  v.append(btn('Mahawi AI',()=>aiSettings({modal,el,btn,state,render,rooms})))

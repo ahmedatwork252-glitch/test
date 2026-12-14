@@ -127,7 +127,7 @@ async function handle(req,res){
     sessions:[...sessions.values()].filter(x=>x.until>Date.now()).map(x=>({id:x.id,agent:x.agent,until:x.until,current:x===session})),
     secure,secondFactor:!!env.OWNER_TOTP_BASE32})
   }
-  if(path==='/api/catalog')return json({...publicCatalog(),gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
+  if(path==='/api/catalog')return json({...publicCatalog(),previewId:env.MAHAWI_PREVIEW_ID||null,otpRequired:!!env.OWNER_TOTP_BASE32,gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
     insights:owner?stats.report():null,backup:owner?archive.status():null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id&&(owner||published(t)))
   const download=catalog.songs.find(t=>path==='/offline/'+t.id&&published(t)&&t.offline)
@@ -138,6 +138,7 @@ async function handle(req,res){
   check(/^(vendor\/)?[\w.-]+$/.test(name)&&typeof type==='string'&&fs.existsSync(web+name),404)
   return stream(req,res,web+name,type)
  }
+ if(path==='/api/login'&&req.headers.origin!==origin)res.setHeader('X-Mahawi-Login','origin')
  check(req.method==='POST'&&req.headers.origin===origin&&req.headers['x-mahawi']==='1',403)
  if(!poll)limit('post'+ip,180)
  const upload=path==='/api/upload'
@@ -147,8 +148,10 @@ async function handle(req,res){
  if(path==='/api/login'){
   limit('all-login',60)
   limit('login'+ip,6)
+  res.setHeader('X-Mahawi-Login','credentials')
   check(env.OWNER_PASSWORD?.length>=16&&typeof data.password==='string'&&timingSafeEqual(hash(data.password),hash(env.OWNER_PASSWORD)),403)
   check(verifyOtp(data.otp),403)
+  res.removeHeader("X-Mahawi-Login")
   const key=token()
   sessions.delete(sid)
   sessions.set(key,{id:token(12),agent:(req.headers['user-agent']||'unknown').slice(0,180),until:Date.now()+28800000})
