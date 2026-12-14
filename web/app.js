@@ -366,7 +366,7 @@ function sharedQueue(room){const v=modal("Shared queue"),list=el("div"),status=e
  v.append(btn("Refresh queue",refresh),btn("Back to room",()=>rooms(room.mode)));refresh()}
 function sharedFavorites(room){const v=modal("Shared favorites"),list=el("div"),status=el("p","sub","Loading favorites…");v.append(status,list);async function refresh(){try{const rows=await cloud.getRoomFavorites(room.id);list.replaceChildren();const ids=new Set();for(const row of rows){if(ids.has(row.track_id))continue;ids.add(row.track_id);list.append(el("p","",row.tracks?.title||"Shared recording"))}status.textContent=ids.size+" shared favorites"}catch{status.textContent="Shared favorites unavailable."}}
  v.append(btn("Save current recording",async()=>{try{const t=state.current;if(!t)throw Error("Choose a song first");const id=await cloud.cloudTrack(t.id,t.source);if(!id)throw Error("Recording is not mapped in the shared catalog");await cloud.saveRoomFavorite(room.id,id);await refresh()}catch(e){status.textContent=e.message}},"primary"),btn("Refresh favorites",refresh),btn("Back to room",()=>rooms(room.mode)));refresh()}
-const rooms=listen({modal,btn,el,audio,state,playTrack,notice,saveState,render})
+const rooms=listen({modal,btn,el,audio,state,playTrack,notice,saveState,render,read,write,getLine:()=>state.lyrics[activeLine]?.text||""})
 function legacyRooms(mode="jam"){
  const v=modal(mode==="just_us"?"Just Us":"Listen Together");v.classList.toggle("just-us",mode==="just_us");
  if(!cloud.configured||!cloud.user()){v.append(el("p","sub","Shared listening requires a connected cloud service and a signed-in account."),btn("Account",account));return}

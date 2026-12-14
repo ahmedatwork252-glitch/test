@@ -70,3 +70,9 @@ export function mixPrompt(message,pool){
  const rows=pool.filter(t=>!t.metadataOnly&&!t.blocked&&(!match||match===t.artist)&&(!genre||genre===t.genre)&&(!mood||mood.test([t.genre,t.title,t.mood,t.language].join(' '))))
  return {name:title||'Mahawi Mix',tracks:rows.slice(0,count)}
 }
+export function compatibility(a,b){
+ const first=new Set(a),second=new Set(b)
+ if(!first.size||!second.size)return null
+ const common=[...first].filter(k=>second.has(k)).length
+ return Math.round(100*common/new Set([...first,...second]).size)
+}

@@ -65,3 +65,6 @@ import {related,mixPrompt} from '../web/taste.js'
 assert.equal(related(t,tracks).length,32)
 assert.equal(mixPrompt('Make a calm playlist of 6 songs',tracks).tracks.length,6)
 assert.equal(parseCommand('Xiga').action,'next')
+import {compatibility} from '../web/taste.js'
+assert.equal(compatibility(['a','b'],['a','c']),33)
+assert.equal(compatibility([],['a']),null)

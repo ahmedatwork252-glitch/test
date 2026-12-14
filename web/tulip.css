@@ -136,3 +136,4 @@ body[data-theme=Petal] .garden{background:linear-gradient(120deg,#fff5f5,var(--p
 .story small{letter-spacing:.16em;text-transform:uppercase}
 .diary-image{max-width:100%;border-radius:18px;margin:12px 0}
 @media(prefers-reduced-motion:no-preference){body:not(.reduce) .story::before{animation:breathing 5s alternate infinite ease-in-out}}
+.room-lyric:not(:empty){border-radius:18px;background:var(--card);padding:18px;font-size:1.3rem;text-align:center}
