@@ -1,4 +1,4 @@
-import {choose} from './gemini.mjs'
+import {djAccess} from './dj-access.mjs'
 import {authenticator} from './access.mjs'
 import {snapshots,insights} from './archive.mjs'
 import {roomRequest,activeRoom} from './rooms.mjs'
@@ -15,6 +15,7 @@ if(new URL(origin).origin!==origin || (!secure && origin!=='http://127.0.0.1:'+p
 const web=fileURLToPath(new URL('./web/',import.meta.url))
 const dir='.mahawi/'
 fs.mkdirSync(dir,{recursive:true,mode:0o700})
+const dj=djAccess(dir,env,check)
 const file=dir+'catalog.json'
 let catalog=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):{songs:[],featured:[]}
 const archive=snapshots(dir),stats=insights(dir)
@@ -106,9 +107,13 @@ async function handle(req,res){
  const poll=path==='/api/room/poll'
  limit(poll?'poll:'+ip:ip,poll?1250:600)
  const sid=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
+ const djCookie=secure?'__Host-mahawiDJ':'mahawiDJ'
+ const djId=(req.headers.cookie||'').split(/; */).find(x=>x.startsWith(djCookie+'='))?.slice(djCookie.length+1)
  const session=sessions.get(sid)
  const owner=!!session&&session.until>Date.now()
  if(req.method==='GET'||req.method==='HEAD'){
+  if(path==='/api/dj-access')return json({gemini:dj.allowed(owner,djId)})
+  if(path==='/api/dj-settings'){check(owner,403);return json(dj.status())}
   if(path==='/api/health'){
    check(owner,403)
    const disk=fs.statfsSync(dir)
@@ -116,7 +121,7 @@ async function handle(req,res){
     sessions:[...sessions.values()].filter(x=>x.until>Date.now()).map(x=>({id:x.id,agent:x.agent,until:x.until,current:x===session})),
     secure,secondFactor:!!env.OWNER_TOTP_BASE32})
   }
-  if(path==='/api/catalog')return json({...publicCatalog(),gemini:owner&&!!process.env.GEMINI_API_KEY,inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
+  if(path==='/api/catalog')return json({...publicCatalog(),gemini:dj.allowed(owner,djId),inventory:owner?catalog.songs:null,owner,room:owner?activeRoom()?.code:null,
     insights:owner?stats.report():null,backup:owner?archive.status():null})
   const song=catalog.songs.find(t=>path==='/audio/'+t.id&&(owner||published(t)))
   const download=catalog.songs.find(t=>path==='/offline/'+t.id&&published(t)&&t.offline)
@@ -175,12 +180,25 @@ async function handle(req,res){
   if(['chat','suggest','vote','react'].includes(action))limit('activity'+ip,45)
   return json(roomRequest(action,data,owner&&sessions.get(sid)?.until>Date.now(),available(),check,device))
  }
- check(owner&&sessions.get(sid)?.until>Date.now(),403)
- if(path==='/api/dj'){
-  limit('dj-global',4)
-  const ids=await choose(data,process.env.GEMINI_API_KEY).catch(()=>[])
-  return json({ids})
+ if(path==='/api/dj-link'){
+  limit('dj-link'+ip,6)
+  const {value,id}=dj.redeem(data.code)
+  res.setHeader('Set-Cookie',djCookie+'='+value+'; Path=/; SameSite=Strict; HttpOnly; Max-Age=2592000'+(secure?'; Secure':''))
+  return json({id})
  }
+ const isOwner=owner&&sessions.get(sid)?.until>Date.now()
+ if(path==='/api/dj'||path==='/api/dj-test'){
+  const test=path==='/api/dj-test'
+  if(test)check(isOwner,403)
+  if(isOwner&&!dj.status().configured&&!test)return json({ids:[]})
+  check(dj.allowed(isOwner,djId),403)
+  limit('dj-global',4)
+  if(!isOwner)limit('dj-guest'+ip,2)
+  const ids=await dj.run(test?{prompt:'Select the only track',tracks:[{title:'Test',artist:'Fixture',genre:'Pop'}]}:data)
+  return json(test?{ok:ids.includes(0)}:{ids})
+ }
+ check(isOwner,403)
+ if(path==='/api/dj-settings')return json(dj.configure(data))
  const {songs,featured}=catalog
  if(path==='/api/revoke'){
   const found=[...sessions].find(([key,s])=>key!==sid&&s.id===data.id)

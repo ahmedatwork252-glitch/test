@@ -1,4 +1,4 @@
-// Loopback-only desktop preview. No secrets on disk or in the browser URL.
+// Loopback-only desktop preview. The owner password lasts one session.
 import {randomBytes} from 'node:crypto'
 import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -15,7 +15,7 @@ try{
  console.log('Owner dashboard password for this session:',password)
  console.log('Keep this password private. Press Ctrl+C to stop.')
  if(process.platform==='win32'&&!process.env.MAHAWI_TEST){
-  spawn('rundll32.exe',['url.dll,FileProtocolHandler',process.env.ORIGIN],{stdio:'ignore',env:{...process.env,GEMINI_API_KEY:''}})
+  spawn('rundll32.exe',['url.dll,FileProtocolHandler',process.env.ORIGIN],{stdio:'ignore',env:{...process.env,GEMINI_API_KEY:'',MAHAWI_DJ_MASTER:''}})
    .on('error',()=>console.log('Open '+process.env.ORIGIN+' in your browser.'))
  }
 }catch(e){

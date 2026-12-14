@@ -7,7 +7,7 @@ import {spawn} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
 const root=mkdtempSync(tmpdir()+'/mahawi-browser-')
 const password=randomUUID()
-for(const item of ['server.mjs','rooms.mjs','gemini.mjs','archive.mjs','access.mjs','web'])cpSync(item,root+'/'+item,{recursive:true})
+for(const item of ['server.mjs','rooms.mjs','gemini.mjs','dj-access.mjs','archive.mjs','access.mjs','web'])cpSync(item,root+'/'+item,{recursive:true})
 cpSync('web-tests/pair-client.js',root+'/web/pair-client.js')
 const index=root+'/web/index.html'
 writeFileSync(index,readFileSync(index,'utf8').replace('<head>',`<head><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:">`).replace('</body>','<script type="module" src="pair-client.js"></script></body>'))

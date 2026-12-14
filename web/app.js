@@ -308,7 +308,14 @@ $("queueBtn").onclick=()=>{const v=modal("Play queue");v.append(el("p","sub","Dr
 };
 $("modalClose").onclick=()=>$("modal").close();
 function openMood(){if($("chat").open)return;
- $("djConsent").hidden=!(studio.owner&&studio.gemini)
+ const showAccess=enabled=>{
+  studio.gemini=enabled
+  $("djConsent").hidden=!enabled
+  $("djPair").hidden=!!enabled
+ }
+ showAccess(studio.gemini)
+ $("djPair").open=false
+ request("dj-access").then(r=>showAccess(r.gemini)).catch(()=>showAccess(false))
  $("djEnabled").checked=false
  $("companionStage").classList.toggle("djStill",!!read("reduce",false))
  $("djResults").replaceChildren();$("djAnswer").textContent="";lastRequest="";playedPicks=[]
@@ -335,7 +342,7 @@ function poolForMix(q=""){
 function mixDialog(){const v=modal("Generate playlist");const i=el("input");i.placeholder="Optional mood or genre";const name=el("input");name.placeholder="Playlist name";name.value="Mahawi Mix";v.append(i,name,btn("Create mix",()=>{const tracks=poolForMix(i.value).slice(0,30);if(!tracks.length){v.append(el("p","sub","No matching playable recordings in your catalog. Search for more music first."));return}state.lists.push({id:crypto.randomUUID(),name:name.value.trim()||"Mahawi Mix",keys:tracks.map(t=>t.key),tracks});saveState();$("modal").close();$("chat").close();setPage("library");notice("Playlist created with "+tracks.length+" available recordings.")},"primary"))}
 function lyricSearch(phrase=""){const v=modal("Find by lyrics");v.append(el("p","sub","Search lyrics previously saved on this device. Global lyric-text search is not available."));const input=el("input");input.placeholder="Enter a lyric phrase";input.value=typeof phrase==="string"?phrase:"";const result=el("div");v.append(input,btn("Search saved lyrics",async()=>{result.replaceChildren();try{const rows=await dbOperation("readonly",x=>x.getAll(),"lyrics");const matches=rows.filter(x=>localLyricMatch(x.plainLyrics||parseLyrics(x).map(l=>l.text).join(" "),input.value));for(const row of matches){const t=findTrack(row.id);if(t)result.append(trackRow(t,[t]))}if(!result.children.length)result.append(el("p","sub","No matching saved recording."))}catch{result.append(el("p","sub","Saved lyrics could not be opened."))}},"primary"),result);if(input.value)v.querySelector("button").click()}
 async function submitChat(q){q=String(q||"").trim();if(!q||replyBusy)return;replyBusy=true;companion.thinking();try{
- const cloudDJ=studio.owner&&studio.gemini&&$("djEnabled").checked
+ const cloudDJ=studio.gemini&&$("djEnabled").checked
  const more=/^(more|another|something else|more like this|غيرها|kale)$/i.test(q)
  const panel=$("djResults")
  panel.replaceChildren()
@@ -396,6 +403,15 @@ if(/^(hi|hello|hey|how are you|who are you|i am feeling|i'm feeling)\b/i.test(q)
  $("chat").close();lyricSearch(text);return
 }
 const intent=parseCommand(q);if(intent.action==="none"){intent.action="search";intent.query=q}const answer=await runIntent(intent);musicStatus(answer||"No matching music available.")}catch{musicStatus("Music search is unavailable. Try again.")}finally{replyBusy=false}}
+$("pairSubmit").onclick=async()=>{
+ const input=$("pairCode"),code=input.value.trim()
+ input.value=""
+ try{
+  const {id}=await request("dj-link",{code})
+  studio.gemini=true;$("djConsent").hidden=false;$("djPair").hidden=true
+  $("djAnswer").textContent="Paired browser "+id+". Select Gemini DJ to share your next request."
+ }catch{$("djAnswer").textContent="Pairing failed. Check the code or request a fresh one."}
+}
 $("djPrompts").onclick=e=>{if(e.target.dataset.prompt)submitChat(e.target.dataset.prompt)}
 $("chatForm").onsubmit=e=>{e.preventDefault();const q=$("chatText").value.trim();$("chatText").value="";submitChat(q)};
 $("discoverMusic").onclick=()=>{$("chat").close();setPage("search")};

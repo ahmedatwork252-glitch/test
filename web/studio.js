@@ -5,7 +5,7 @@ export async function request(action,data,file){
  if(file)headers['X-Tags']=encodeURIComponent(JSON.stringify(data))
  const options=data?{method:'POST',headers,body:file||JSON.stringify(data)}:{}
  const r=await fetch('/api/'+action,{...options,signal:AbortSignal.timeout(file?180000:12000)})
- if(r.status===403&&!action.startsWith('room/'))studio.owner=false
+ if(r.status===403&&action!=='dj-link'&&!action.startsWith('room/'))studio.owner=false
  if(r.status===409&&action==='upload')throw Error('An identical audio file is already in this studio.')
  if(!r.ok)throw Object.assign(Error(({403:'Access denied or session expired',409:'That name or room is already in use',410:'Room expired or closed',413:'Storage or file limit reached',415:'Use PCM WAV or MP3',429:'Please wait a minute'})[r.status]||'Request failed. Check the server and your entries.'),{status:r.status})
  return r.json()
@@ -33,6 +33,7 @@ export function dashboard({modal,el,btn,state,render,rooms}){
   v.append(action('Sign in',()=>request('login',{password:password.value,otp:otp.value.trim()})))
   return
  }
+ v.append(btn('Mahawi AI',()=>aiSettings({modal,el,btn,state,render,rooms})))
  const inventory=studio.inventory||studio.songs
  const usage=inventory.reduce((n,t)=>n+t.size,0)
  const meter=el('progress')
@@ -156,4 +157,62 @@ export function studioPlays(audio,state,read,write){
  }
  audio.addEventListener('playing',()=>ping(true))
  setInterval(()=>ping(false),25000)
+}
+
+async function aiSettings(ui){
+ const {modal,el,btn}=ui
+ const v=modal('Mahawi AI')
+ const status=el('p','sub','Loading settings…')
+ status.setAttribute('role','status')
+ v.append(status)
+ const field=(text,x)=>{const label=el('label','field',text);label.append(x);v.append(label);return x}
+ const action=(name,fn,style)=>btn(name,async e=>{
+  const b=e.currentTarget;b.disabled=true
+  try{await fn()}catch(err){status.textContent=err.message;status.scrollIntoView()}
+  finally{b.disabled=false}
+ },style)
+ try{
+  const s=await request('dj-settings')
+  if(!status.isConnected)return
+  status.textContent=(s.environment?'Server environment key':s.configured?'Key saved':'No key')+' · '+s.used+' / '+s.cap+' requests today (UTC)'
+  v.append(el('p','sub','Use an unbilled Google AI Studio project. Mahawi cannot verify billing. Requests, including failed attempts and tests, count toward your daily limit.'))
+  const key=field(s.configured?'Replace key · leave blank to keep':'Google AI Studio key',el('input'))
+  key.type='password';key.autocomplete='new-password';key.maxLength=256
+  const mode=field('Who can use Gemini?',el('select'))
+  for(const [value,name] of [['owner','Owner only'],['invite','Owner and paired browsers'],['all','Everyone with server access'],['off','Off']]){
+   mode.add(new Option(name,value))
+  }
+  mode.value=s.mode
+  const cap=field('Shared daily request limit (1–500)',el('input'))
+  cap.type='number';cap.min=1;cap.max=500;cap.value=s.cap
+  const refresh=async()=>{await reload();await aiSettings(ui)}
+  const controls=el('div','quick')
+  controls.append(action('Save AI settings',async()=>{
+   if(mode.value==='all'&&s.mode!=='all'&&!confirm('Anyone who can reach this server can spend your shared quota. Allow everyone?'))return
+   const data={action:'save',key:key.value.trim(),mode:mode.value,cap:cap.valueAsNumber}
+   key.value=''
+   await request('dj-settings',data);await refresh()
+  },'primary'))
+  if(s.configured&&s.mode!=='off')controls.append(action('Test saved connection',async()=>{
+   const {ok}=await request('dj-test',{})
+   await refresh()
+   if(v.querySelector('[role=status]'))v.querySelector('[role=status]').prepend(ok?'Connection verified. ':'Test failed. Check key, quota and network. ')
+  }))
+  if(s.configured)controls.append(action('Disconnect',async()=>{
+   if(!confirm('Remove the saved key, disable Gemini and forget paired browsers? Environment keys must be removed separately.'))return
+   key.value='';await request('dj-settings',{action:'remove'});await refresh()
+  }))
+  v.append(controls)
+  if(s.mode==='invite'&&s.configured){
+   const output=el('p','sub','One use within 10 minutes. A new code replaces the previous one. Pairing lasts 30 days.')
+   v.append(action('Create pairing code',async()=>{
+    const {code}=await request('dj-settings',{action:'invite'})
+    output.textContent='On the other browser open Mahawi → Pair browser. Code '+code
+   }),output)
+  }
+  for(const d of s.devices)v.append(action('Revoke '+d.id+' · expires '+new Date(d.until).toLocaleDateString(),async()=>{
+   await request('dj-settings',{action:'revoke',id:d.id});await refresh()
+  }))
+  v.append(btn('Back to dashboard',()=>dashboard(ui)))
+ }catch(err){status.textContent=err.message}
 }

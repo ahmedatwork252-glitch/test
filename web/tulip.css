@@ -251,3 +251,4 @@ dialog#modal{max-width:min(660px,96vw);max-height:90dvh;overflow-y:auto;padding:
  #view .searchform:has(#liveSearch) button:last-child{grid-column:2/4}
  #view .searchform:has(#liveSearch) button.primary{grid-column:1}
 }
+#chat #djPair{order:7;color:#eed9eb;font-size:14px}#djPair summary{cursor:pointer;padding:8px}#djPair input{max-width:100%}
