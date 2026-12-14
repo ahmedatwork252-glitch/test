@@ -61,3 +61,7 @@ for(const curve of ['Linear','Smooth','Equal power']){
  assert.ok(curve==='Equal power'?Math.abs(a*a+b*b-1)<1e-8:a+b===1)
  assert.deepEqual(fadeGains(0,curve),[1,0])
 }
+import {related,mixPrompt} from '../web/taste.js'
+assert.equal(related(t,tracks).length,32)
+assert.equal(mixPrompt('Make a calm playlist of 6 songs',tracks).tracks.length,6)
+assert.equal(parseCommand('Xiga').action,'next')

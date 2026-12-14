@@ -1,9 +1,9 @@
 // Local content-based ranking over catalog objects. No generated titles.
 const moods=[
- /calm|chill|relax|sleep|ambient|lo[- ]?fi|هادئ|هدوء|استرخاء|نوم/i,
- /happy|joy|upbeat|cheerful|سعيد|فرح/i,
- /workout|energy|energetic|dance|edm|رياضة|حماس|رقص/i,
- /sad|heartbreak|melancholy|حزن|حزين/i,
+ /stressed|anxious|overwhelmed|tired|deggan|nasasho|متوتر|calm|chill|relax|sleep|ambient|lo[- ]?fi|هادئ|هدوء|استرخاء|نوم/i,
+ /farxad|happy|joy|upbeat|cheerful|سعيد|فرح/i,
+ /gym|jimicsi|workout|energy|energetic|dance|edm|رياضة|حماس|رقص/i,
+ /murugo|lonely|sad|heartbreak|melancholy|حزن|حزين/i,
  /focus|study|instrumental|تركيز|دراسة/i,
  /love|romance|romantic|jacayl|حب|رومانسي/i,
  /somali|soomaali|صومالي/i
@@ -51,4 +51,22 @@ export function letter(track,{modal,btn,el}){
    const b=e.currentTarget
    try{await navigator.clipboard.writeText(url.value);b.textContent='Copied'}catch{url.select()}
   }))
+}
+
+export function related(seed,tracks){
+ const tags=t=>[t.artist,t.genre,t.mood,t.album,t.language].map(v=>String(v||'').trim().toLowerCase())
+ const target=tags(seed)
+ return tracks.filter(t=>t.key!==seed.key&&!t.blocked&&!t.metadataOnly)
+  .map(t=>({t,n:tags(t).reduce((n,v,i)=>n+(v&&v===target[i]?[4,5,3,2,1][i]:0),0)}))
+  .filter(x=>x.n).sort((a,b)=>b.n-a.n).map(x=>x.t)
+}
+export function mixPrompt(message,pool){
+ const count=Math.min(50,Math.max(1,Number(message.match(/\b\d{1,2}\b/)?.[0]||20)))
+ const title=message.replace(/^(?:create|make|generate|samee|أنشئ|اصنع)\s+/i,'').replace(/\b(?:a|me|of|please|playlist|with|songs?|tracks?|for|mix)\b|قائمة تشغيل|\d+/gi,' ').replace(/\s+/g,' ').trim()
+ const artists=[...new Set(pool.map(t=>t.artist).filter(Boolean))].sort((a,b)=>b.length-a.length)
+ const match=artists.find(a=>a.length>2&&title.toLowerCase().includes(a.toLowerCase()))
+ const genre=pool.find(t=>t.genre&&title.toLowerCase().includes(t.genre.toLowerCase()))?.genre
+ const mood=moods.find(m=>m.test(message))
+ const rows=pool.filter(t=>!t.metadataOnly&&!t.blocked&&(!match||match===t.artist)&&(!genre||genre===t.genre)&&(!mood||mood.test([t.genre,t.title,t.mood,t.language].join(' '))))
+ return {name:title||'Mahawi Mix',tracks:rows.slice(0,count)}
 }

@@ -37,3 +37,4 @@ Do not distribute this preview until the existing notice, exact-package and nati
 - V22. Preserved SimpMusic widgets and car service. Added private offline studio saves, deletion, notification artwork, offline Bluetooth skip and paused-service expiry. Clean native patch test passed. Physical device checks remain.
 - V17–18. Floating player and accent control, artwork motion, audio-reactive tulip, EQ presets, stereo balance, A–B repeat, volume wind-down and tested crossfade curves. Source fidelity remains provider-defined.
 - V19. Added overlapping lead/backing lines, optional Arabic transliteration (unwritten vowels are unknown), highlight and card colors, focus and landscape modes. Timing and language fixtures passed.
+- V20/25. Local prompt-to-playlist preview, similar recordings, voice preferences, automatic genre groups, private diary photos, historical rediscovery, animated monthly/yearly stories and artist-derived aura. Catalog-only tests passed.

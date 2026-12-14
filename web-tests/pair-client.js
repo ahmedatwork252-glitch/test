@@ -56,7 +56,7 @@ async function run(){
   imported.items.add(new File(['[00:00.00]بداية\n[00:25.00]Second line'],'test.lrc',{type:'text/plain'}))
   $('#lrc').files=imported.files
   $('#lrc').dispatchEvent(new Event('change'))
-  await wait(()=>$('#fullLyricsLines .current-line')?.textContent==='بداية','Arabic lyric')
+  await wait(()=>$('#fullLyricsLines .current-line')?.innerText==='بداية','Arabic lyric')
   if(getComputedStyle($('#fullLyricsLines .line')).direction!=='rtl')throw Error('Arabic direction mismatch')
   $('#fullLyricsLines .line:last-child').click()
   await wait(()=>$('#audio').currentTime>=24.9,'lyric jump')
