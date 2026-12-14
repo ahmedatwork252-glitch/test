@@ -51,3 +51,40 @@ body[data-page=mahawi] #view::before{content:"";display:block;height:180px;margi
 @keyframes enter{from{opacity:0;transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important}
+/* Now playing panel: nothing clipped, fewer controls on screen */
+body .side{overflow-x:hidden;padding:18px 20px 28px}
+body .side>*,body .side .player-visual{max-width:100%;min-width:0;margin-inline:0}
+body .side .big-art{width:min(100%,34vh,300px);margin:0 auto 18px}
+#trackName{font-size:1.25rem!important;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.detail-controls{display:flex;justify-content:space-between;align-items:center}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body .detail-actions button{margin:0;padding:10px;background:#ffffff10}
+.lyric-more{margin-top:12px}
+.lyric-more summary{cursor:pointer;padding:12px 16px;border-radius:14px;background:#ffffff10;font-weight:600}
+.lyric-more .lyric-tools{margin-top:10px}
+/* Popups, settings, playlists */
+dialog{background:#1d1924;color:#fff;border:1px solid #ffffff1c;border-radius:26px;box-shadow:0 30px 90px #000b}
+dialog[open]{animation:pop .3s cubic-bezier(.2,.9,.3,1.25)}
+dialog::backdrop{background:#07050bb3;backdrop-filter:blur(10px)}
+.ask{width:min(380px,90vw);padding:26px;text-align:center}
+.ask div,.list-edit{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.ask button,.list-edit button{padding:11px 22px;background:#ffffff14;border:0;color:#fff}
+#modalBody:has(h4){display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#modalBody>h4{grid-column:1/-1;margin:14px 0 0;color:var(--muted)}
+#modalBody:has(h4)>button{margin:0;padding:16px;text-align:left;border:0;border-radius:16px;background:#ffffff0f;color:#fff;transition:transform .2s,background .2s}
+#modalBody:has(h4)>button:hover{transform:translateY(-3px);background:#7b5cff55}
+#modalBody .searchform{display:flex;flex-direction:column;gap:12px}
+#modalBody input,#modalBody select{background:#0004;color:#fff;border:1px solid #fff3;border-radius:14px;padding:13px 16px}
+/* Lyrics */
+body #lyricsCard{background:linear-gradient(160deg,#4a2a78,#7a2457);border-radius:22px;padding:18px}
+#lyrics{max-height:260px;overflow-y:auto;line-height:1.7;color:#fff}
+.lyric-more .lyric-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lyric-tools label{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px}
+body #fullLyrics{background:linear-gradient(165deg,#2b1a55,#5b1f4c 55%,#121014)}
+#fullLyricsLines{font-weight:750;line-height:1.8;text-align:center;scroll-behavior:smooth}
+/* Player and seek bars */
+input[type=range]{accent-color:var(--pink);cursor:pointer}
+body .player button,body .detail-controls button{transition:transform .15s}
+body .player button:active,body .detail-controls button:active{transform:scale(.9)}
+body .detail-controls button{min-width:44px;min-height:44px}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
