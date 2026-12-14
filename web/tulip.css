@@ -233,3 +233,21 @@ dialog#modal{max-width:min(660px,96vw);max-height:90dvh;overflow-y:auto;padding:
  .shell main{padding-inline:15px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#chat[open] .mood-intro{flex:0 0 auto;align-items:center}
+#chat[open] .mood-intro .companion-question{display:block;max-width:95%;font-size:clamp(21px,3vw,28px);overflow-wrap:anywhere}
+#chat[open] #companionStage{flex:none;width:100%}
+#chat[open] #companionStage .djOrb{top:50%}
+#chat[open] .sub{margin:0;text-align:center}
+#chat[open] .voice-toolbar button{order:0;grid-row:auto}
+#chat[open] #voiceStart,#chat[open] #voiceStop{order:-2}
+#chat[open] #findSong{order:-1}
+#chat[open] #voiceSettings{order:1}
+#chat[open] #chatForm input{font-size:16px}
+#view .hero-search input::placeholder,#view .searchform input::placeholder{color:#dccdd8;opacity:1}
+@media(max-width:700px){
+ #view .searchform:has(#liveSearch){display:grid;grid-template-columns:1fr 1fr 42px;gap:6px}
+ #view #liveSearch{grid-column:1/3;max-width:none;width:100%;font-size:16px}
+ #view .searchform:has(#liveSearch) button{padding:9px}
+ #view .searchform:has(#liveSearch) button:last-child{grid-column:2/4}
+ #view .searchform:has(#liveSearch) button.primary{grid-column:1}
+}

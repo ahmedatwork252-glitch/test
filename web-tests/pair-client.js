@@ -19,7 +19,7 @@ async function run(){
  await click('Skip')
  $("#mahawi").click()
  await wait(()=>$('#chat').open&&$('#chat .companion-question').textContent.includes('Good '),'greeting')
- if(!$('#voiceStart').getBoundingClientRect().width||$('#chat').scrollWidth>$('#chat').clientWidth+2)throw Error('Assistant layout '+innerWidth)
+ if(!$('#chat .companion-question').getBoundingClientRect().height||!$('#voiceStart').getBoundingClientRect().width||$('#chat').scrollWidth>$('#chat').clientWidth+2)throw Error('Assistant layout '+innerWidth)
  $('#chatClose').click()
  $('#profile').click()
  if(host){

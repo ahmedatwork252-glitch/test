@@ -23,7 +23,7 @@ export function setupCompanion({audio,submit,recognize,read,write,notice}){
   utterance=u;
   u.onstart=()=>{if(utterance!==u)return;setMode("speaking");$("voiceStatus").textContent="Mahawi is speaking…";if(!audio.paused&&audioVolume===null){audioVolume=audio.volume;audio.volume=Math.min(audio.volume,.2)}};
   u.onboundary=()=>{if(utterance!==u)return;stage.classList.remove("syllable");void stage.offsetWidth;stage.classList.add("syllable")};
-  const done=(error)=>{if(utterance!==u)return;utterance=null;if(audioVolume!==null){audio.volume=audioVolume;audioVolume=null}setMode("idle");if(error)$("voiceStatus").textContent="Voice could not start. Tap Talk or enable an installed voice.";else{$("voiceStatus").textContent="Ready";if(greeting){stage.classList.add("wink");schedule(()=>stage.classList.remove("wink"),420)}}};
+  const done=(error)=>{if(utterance!==u)return;utterance=null;if(audioVolume!==null){audio.volume=audioVolume;audioVolume=null}setMode("idle");if(error)$("voiceStatus").textContent="Voice unavailable. You can still type or choose a mood.";else{$("voiceStatus").textContent="Ready";if(greeting){stage.classList.add("wink");schedule(()=>stage.classList.remove("wink"),420)}}};
   u.onend=()=>done(false);u.onerror=()=>done(true);synth.speak(u);
  }
  function stopBeat(){cancelAnimationFrame(beatFrame);if(beatContext){beatContext.close().catch(()=>{});beatContext=null}beatStream=null;stage.style.setProperty("--beat","0")}

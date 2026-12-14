@@ -54,3 +54,5 @@ Owner-only Gemini DJ, opt-in catalog shortlist, dark orb console and masked Wind
 
 ### V27 web refresh
 Faster pale startup screen, fewer home shortcuts, organized settings, responsive surfaces and assistant voice controls. Speech uses installed browser voices on assistant open with mute and greeting preferences. Multi-mood filtering, deduplication, varied artists, skip and recent-play penalties, follow-up picks and explicit playback commands. Local checks passed. Browser pair now checks desktop and phone-width assistant, greeting and a studio selection. Hardware speech, live Gemini and native UI outside these checks.
+
+V27 verification. Ran isolated owner and listener in headless Chromium 138 at 1360 and 390 widths. Corrected hidden welcome heading found in screenshots and retested visible greeting, assistant controls, selected fixture, room playback, offline audio, diary, search, lyrics and settings. Simulated speech checked one greeting and a reply. Separate legacy smoke script requires the missing Node Playwright package. Main advanced independently and GitHub reports this PR is not mergeable. Preserve upstream changes during future reconciliation.
