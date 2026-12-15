@@ -44,6 +44,7 @@ Keep this file private. Never use a VITE_ prefix for this key. The standalone ap
 | [api/youtube.js](api/youtube.js) | Server-only key, top video and quota errors |
 | [src/api/request.js](src/api/request.js) | Client JSON requests and timeouts |
 | [src/api/deezer.js](src/api/deezer.js) | Charts, genres, search, details and preview refresh |
+| [src/api/recovery.js](src/api/recovery.js) | Alternate queries for empty charts, genres and artist lists |
 | [src/api/audius.js](src/api/audius.js) | Public Audius search, trending, profiles and stream URLs |
 | [src/api/youtube.js](src/api/youtube.js) | Video lookup and official IFrame API |
 | [src/main.jsx](src/main.jsx) | Hash routes, navigation and shared player state |
@@ -66,8 +67,9 @@ Open the app through Vite or a host with functions enabled. Choose the matching 
 - **Production on Vercel** uses vercel.json to route /deezer/ and /lrclib/ to api/catalog.js. Existing /api/youtube remains server-only.
 - **Production on Netlify** uses netlify.toml and netlify/functions/music.mjs. Set the base directory to stream, use Node 24, build with npm run build and publish dist relative to that base. Use netlify/functions relative to that base as the functions directory. Add the optional YOUTUBE_API_KEY only to the function environment. Do not copy Vercel rewrites to Netlify.
 - **Diagnostics** open /deezer/chart/0/tracks?limit=50 on the same host. Expect a JSON object with a data array. HTML or a 404 usually means the proxy is missing. Each section displays its own error and Retry action. The browser console includes request details. The LRCLIB proxy is ready for /lrclib/api/get and /lrclib/api/search. This change does not add a lyrics view.
-- **Data** uses separate chart track, album and artist requests. Genres request their own chart tracks and artists. Artist details, top tracks and albums load independently. Album details use tracks.data. Valid empty lists remain empty. The labeled album fallback uses the distinct releases of chart tracks. Missing previews are marked and disabled, with saving and optional video actions preserved.
-- **Refresh** keeps chart and genre metadata in browser memory for 15 minutes. Long-running chart views recheck on navigation or tab return. A rate-limited Deezer request gets one retry after 1.1 seconds. Starting a preview always requests /deezer/track/{id} for a fresh URL. No media files are stored.
+- **Data** uses separate chart track, album and artist requests. Genres request their own chart tracks and artists. Artist details, top tracks and albums load independently. Album details use tracks.data. If the album chart is empty, distinct releases from the displayed tracks fill the album shelf. Missing previews are marked and disabled, with saving and optional video actions preserved.
+- **Empty lists** trigger separately labeled alternatives. If the track chart returns zero songs, the app searches for up to three listed artists and checks Deezer artist IDs. It uses Audius trending tracks if that also returns no songs. Genre pages try public Audius tracks with the requested genre and then songs by the featured Deezer artists. Artist pages use Deezer search and albums, then try verified Audius accounts with a matching name. A matching name is not proof of identity. Album searches check the release ID. A provider can still have no matching recordings. No alternate list is presented as an official Deezer ranking.
+- **Retry Deezer** checks the original endpoint again. Empty lists are excluded from the metadata cache. **Refresh** keeps nonempty chart and genre metadata in browser memory for 15 minutes. Long-running chart views recheck on navigation or tab return. A rate-limited Deezer request gets one retry after 1.1 seconds. Starting a preview always requests /deezer/track/{id} for a fresh URL. No media files are stored.
 
 ## Free Vercel hosting
 

@@ -232,3 +232,5 @@ dialog::backdrop{background:#0e051aba;backdrop-filter:blur(8px)}
   .track .meta .byline{line-height:1.4}
 }
 @media(max-width:360px){.actions .icon{width:26px}}
+.catalogNote{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:13px;margin:0 0 10px}
+.catalogNote button,.empty button{color:var(--pink);text-decoration:underline;text-underline-offset:3px}

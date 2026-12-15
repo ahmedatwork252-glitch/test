@@ -4,8 +4,9 @@ import {Resource,Section,Cards,Tracks,Art,Empty,useMusic} from '../components/Mu
 import {useResource} from '../hooks/useResource'
 import * as dz from '../api/deezer'
 import * as au from '../api/audius'
+import {artistPicks,genrePicks} from '../api/recovery'
 
-function Hero({tracks,indie}){
+function Hero({tracks,indie,source}){
   const {p}=useMusic()
   const list=tracks?.filter(t=>!t.unavailable)
   const songs=list?.length?list:indie
@@ -14,24 +15,35 @@ function Hero({tracks,indie}){
     <h1>In full bloom<span>.</span></h1>
     <p>Discover the sound of today.</p>
     <div className="flex gap-3 items-center">
-      <button className="pill" disabled={!songs?.length} onClick={()=>p.play(songs[0],songs)}><Play fill="currentColor"/>{list?.length?'Play chart':indie?.length?'Play Audius':'Play chart'}</button>
+      <button className="pill" disabled={!songs?.length} onClick={()=>p.play(songs[0],songs)}><Play fill="currentColor"/>{list?.length?(source==='audius'?'Play Audius':source?'Play picks':'Play chart'):indie?.length?'Play Audius':'Play chart'}</button>
       <a className="more" href="#/genres">Browse genres <ArrowUpRight size={16}/></a>
     </div>
   </div>
 }
+function RecoveryNote({retry,children}){
+  return <div className="catalogNote">{children}<button onClick={retry}>Retry Deezer</button></div>
+}
+
 function ChartSections({page='home'}){
   const {chart}=useMusic()
   const home=page==='home'
+  const songs=chart.songs
+  const alternate=!!songs.source
+  const heading=alternate?(songs.source==='audius'?'Trending on Audius':'Songs by popular artists'):(home?'Trending now':'Top tracks')
   const derived=chart.albums.data?.length===0
-  const albums=derived?dz.albumsFromTracks(chart.tracks.data||[]):chart.albums.data
-  const albumSection=<Section title={derived?'Albums behind the hits':'Top albums'} href={home?'#/albums':null}>
-      <Resource state={derived?chart.tracks:chart.albums} name={derived?'Chart tracks':'Deezer albums'}>
-        {()=> <Cards kind="album" all={!home} items={home?albums.slice(0,7):albums}/>}
+  const albums=derived?(chart.related||dz.albumsFromTracks(songs.data||[])):chart.albums.data
+  const albumSection=derived&&alternate&&!albums.length&&!songs.loading&&page!=='albums'?null:
+    <Section title={derived?(alternate?'Albums by popular artists':'Albums behind the hits'):'Top albums'} href={home?'#/albums':null}>
+      <Resource state={derived?songs:chart.albums} name={derived?'Chart tracks':'Deezer albums'}>
+        {()=> !albums.length?<Empty>No albums returned. <button onClick={chart.albums.retry}>Retry Deezer</button></Empty>:<Cards kind="album" all={!home} items={home?albums.slice(0,7):albums}/>}
       </Resource>
     </Section>
   return <>
-    {(home||page==='charts')&&<Section title={home?'Trending now':'Top tracks'} href={home?'#/charts':null} subtitle={home?null:'Deezer charts'}>
-      <Resource state={chart.tracks} name="Deezer tracks">{list=><Tracks list={list} limit={home?5:undefined}/>}</Resource>
+    {(home||page==='charts')&&<Section title={heading} href={home?'#/charts':null} subtitle={home||alternate?null:'Deezer charts'}>
+      <Resource state={songs} name="Chart tracks">{list=><>
+        {alternate&&<RecoveryNote retry={songs.retry}>Deezer returned an empty track chart.</RecoveryNote>}
+        {list.length?<Tracks list={list} limit={home?5:undefined}/>:<Empty>No songs available. <a href="#/search">Search music</a></Empty>}
+      </>}</Resource>
     </Section>}
     {['charts','albums'].includes(page)&&albumSection}
     {(home||['charts','artists'].includes(page))&&<Section title="Popular artists" href={home?'#/artists':null}>
@@ -45,10 +57,10 @@ function ChartSections({page='home'}){
 export function Home(){
   const {chart,indie,genres}=useMusic()
   return <>
-    <Hero tracks={chart.tracks.data} indie={indie.data}/>
+    <Hero tracks={chart.songs.data} indie={indie.data} source={chart.songs.source}/>
     <ChartSections/>
     <Section title="Explore genres" href="#/genres"><Resource state={genres} name="Deezer genres">{g=><Cards items={g.slice(0,8)} kind="genre"/>}</Resource></Section>
-    <Section title="Independent on Audius" href="#/independent"><Resource state={indie} name="Audius">{list=><Tracks list={list} limit={5}/>}</Resource></Section>
+    {chart.songs.source!=='audius'&&<Section title="Independent on Audius" href="#/independent"><Resource state={indie} name="Audius">{list=><Tracks list={list} limit={5}/>}</Resource></Section>}
   </>
 }
 export function Browse({page}){
@@ -65,7 +77,23 @@ export function Detail({page,id}){
   const top=useResource((genre||artist)&&page+id,s=>genre?dz.chartTracks(id,s):dz.artistTop(id,s))
   const artists=useResource(genre&&id,s=>dz.chartArtists(id,s))
   const albums=useResource(artist&&id,s=>dz.artistAlbums(id,s))
-  const tracks=genre||artist?top.data:info.data?.tracks
+  const empty=top.data?.length===0
+  const genreName=genres.data?.find(g=>String(g.id)===id)?.name
+  const artistBackup=useResource(artist&&empty&&info.data&&!albums.loading&&'artist-picks-'+id,
+    s=>artistPicks(info.data,albums.data||[],s))
+  const genreBackup=useResource(genre&&empty&&!genres.loading&&!artists.loading&&'genre-picks-'+id,
+    s=>genrePicks(genreName,artists.data||[],s))
+  const backup=genre?genreBackup:artistBackup
+  const waiting=empty&&(genre?(artists.loading||genres.loading):(info.loading||albums.loading))
+  const tracks=empty?(genre?genreBackup.data:artistBackup.data?.tracks):genre||artist?top.data:info.data?.tracks
+  const retry=()=>{top.retry();if(artist)albums.retry();if(genre)artists.retry()}
+  const result=empty?{...backup,data:tracks,loading:waiting||backup.loading,
+    retry,error:backup.error||info.error}:top
+  const audius=tracks?.[0]?.source==='au'
+  const heading=page==='album'?'Track list':!empty?'Top tracks':
+    audius?(genre?'Trending on Audius':'Matching name on Audius'):genre?'Songs by featured artists':'Songs by this artist'
+  const releases=albums.data?.length?albums.data:artistBackup.data?.albums?.length?
+    artistBackup.data.albums:dz.albumsFromTracks(tracks||[])
   const songs=tracks?.filter(t=>!t.unavailable)||[]
   const related=genre?dz.albumsFromTracks(tracks||[]):[]
   return <>
@@ -76,18 +104,21 @@ export function Detail({page,id}){
         <div><div className="eyebrow">{page==='audius'?'Audius artist':page}</div>
           <h1>{item?.name||'Genre'}</h1>
           {item?.artistId&&<a href={'#/artist/'+item.artistId}>{item.by} · {item.year}</a>}
-          {songs.length>0&&<button className="pill" onClick={()=>p.play(songs[0],songs)}><Play fill="currentColor"/>{page==='audius'?'Play tracks':'Play previews'}</button>}
+          {songs.length>0&&<button className="pill" onClick={()=>p.play(songs[0],songs)}><Play fill="currentColor"/>{audius?'Play tracks':'Play previews'}</button>}
         </div>
       </div>
     }}</Resource>
-    {(genre||artist||tracks)&&<Section title={page==='album'?'Track list':'Top tracks'}>
-      {genre||artist?<Resource name="Top tracks" state={top}>{list=>list.length?<Tracks list={list}/>:
-        <Empty>{genre?'Deezer has no chart tracks for this genre right now.':'Deezer returned no top tracks for this artist. Browse their albums below.'}</Empty>}</Resource>:
-        <Tracks list={tracks}/>}
+    {(genre||artist||tracks)&&<Section title={heading}>
+      {genre||artist?<Resource name="Artist or genre tracks" state={result}>{list=><>
+        {empty&&<RecoveryNote retry={retry}>{genre?'Deezer returned an empty genre chart.':'Deezer returned no ranked tracks.'}</RecoveryNote>}
+        {list.length?<Tracks list={list}/>:<Empty>No matching recordings available. <a href="#/search">Search music</a></Empty>}
+      </>}</Resource>:<Tracks list={tracks}/>}
     </Section>}
     {genre&&<Section title="Artists"><Resource name="Genre artists" state={artists}>{items=><Cards kind="artist" all items={items}/>}</Resource></Section>}
-    {artist&&<Section title="Albums"><Resource name="Artist albums" state={albums}>{items=><Cards kind="album" all items={items}/>}</Resource></Section>}
-    {related.length>0&&<Section title="Albums behind the hits"><Cards kind="album" all items={related}/></Section>}
+    {artist&&(albums.loading||albums.error||releases.length>0)&&<Section title="Albums">
+      <Resource name="Artist albums" state={albums}>{()=> <Cards kind="album" all items={releases}/>}</Resource>
+    </Section>}
+    {related.length>0&&<Section title={empty?'Related albums':'Albums behind the hits'}><Cards kind="album" all items={related}/></Section>}
   </>
 }
 export function Search({query,tab,setTab}){

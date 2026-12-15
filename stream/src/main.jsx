@@ -11,6 +11,7 @@ import {useLibrary} from './hooks/useLibrary'
 import {usePlayer} from './hooks/usePlayer'
 import * as dz from './api/deezer'
 import * as au from './api/audius'
+import {chartPicks} from './api/recovery'
 import './style.css'
 
 const nav=[['home','Home',House],['search','Search',Lens],['charts','Charts',ChartNoAxesColumn],
@@ -28,6 +29,21 @@ function App(){
   }
   const genres=useResource('genres',dz.genres,0,dz.chartTTL)
   const indie=useResource('indie',s=>au.tracks('',s))
+  const missing=chart.tracks.data?.length===0
+  const backup=useResource(missing&&chart.artists.data&&'chart-picks',
+    signal=>chartPicks(chart.artists.data,signal),0,dz.chartTTL)
+  if(missing){
+    const picks=backup.data?.tracks
+    const fromAudius=(backup.error||chart.artists.error||picks?.length===0)&&indie.data?.length
+    const wait=chart.artists.loading||backup.loading||(!picks?.length&&indie.loading)
+    const problem=backup.error||chart.artists.error||indie.error
+    chart.songs={
+      data:fromAudius?indie.data:picks,loading:!fromAudius&&wait,
+      error:!picks?.length&&!fromAudius&&problem,source:fromAudius?'audius':'artists',
+      retry:()=>{chart.tracks.retry();chart.artists.retry();if(indie.error)indie.retry()}
+    }
+    chart.related=backup.data?.albums
+  }else chart.songs=chart.tracks
   const input=useRef(),appDepth=useRef(0)
   useEffect(()=>{
     const change=()=>{appDepth.current++;navigate(route());open(null);window.scrollTo(0,0)}

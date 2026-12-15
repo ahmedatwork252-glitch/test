@@ -134,3 +134,43 @@ test('production proxies preserve query parameters and restrict the destination'
   }
   assert.deepEqual(calls,['https://api.deezer.com/chart/0/tracks?limit=50','https://api.deezer.com/search?q=A+%26+B','https://lrclib.net/api/get?artist_name=A&track_name=B&duration=198'])
 })
+
+import {artistPicks,genrePicks,chartPicks} from '../src/api/recovery.js'
+test('a valid empty chart is not cached and the next attempt can recover',async t=>{
+  let calls=0
+  t.mock.method(globalThis,'fetch',async()=>Response.json({data:++calls===1?[]:[{id:4,title:'Record'}]}))
+  assert.deepEqual(await chartTracks(439),[])
+  assert.equal((await chartTracks(439)).length,1)
+  assert.equal(calls,2)
+})
+test('empty rankings recover deduplicated songs and albums for the exact artist ID',async t=>{
+  const a={id:'27',name:'Artist'}
+  const match={id:1,title:'First',artist:a,album:{id:45,title:'Album'}}
+  const other={id:2,title:'Wrong',artist:{...a,id:'7'},album:{id:46,title:'Other'}}
+  t.mock.method(globalThis,'fetch',async()=>Response.json({data:[other,match,match]}))
+  for(const {tracks,albums} of [await artistPicks(a,[]),await chartPicks([a])]){
+    assert.deepEqual(tracks.map(t=>t.id),['dz:1'])
+    assert.equal(tracks[0].unavailable,true)
+    assert.deepEqual(albums.map(a=>a.id),['45'])
+  }
+})
+test('empty artist search can recover songs from the artist’s album',async t=>{
+  const a={id:'123',name:'Singer'}
+  const album={id:42,title:'Record',artist:a}
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url.startsWith('/deezer/search/album'))return Response.json({data:[album]})
+    if(url==='/deezer/album/42')return Response.json({...album,tracks:{data:[{id:6,title:'Test',artist:a}]}})
+    return Response.json({data:[]})
+  })
+  const result=await artistPicks(a,[])
+  assert.equal(result.tracks[0].albumId,'42')
+  assert.equal(result.albums[0].id,'42')
+})
+test('genre recovery checks the returned genre and playback restrictions',async t=>{
+  const base={id:'abc',title:'Some song',genre:'Pop',user:{id:'abc',name:'Artist'}}
+  t.mock.method(globalThis,'fetch',async url=>{
+    assert.equal(new URL(url).searchParams.get('genre'),'Pop')
+    return Response.json({data:[base,{...base,genre:'Rock'},{...base,is_streamable:false}]})
+  })
+  assert.deepEqual((await genrePicks('Pop',[])).map(t=>t.id),['au:abc'])
+})

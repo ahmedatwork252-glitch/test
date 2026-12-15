@@ -19,6 +19,8 @@ songs = [dict(id=n, title=name, duration=120, artist=artist, album=album,
 album = dict(album, tracks=dict(data=songs))
 calls = []
 errors = []
+empty_rankings = False
+empty_search = False
 
 
 def mock(route):
@@ -36,6 +38,10 @@ def mock(route):
     if u.path.startswith('/deezer/'):
         path = u.path[len('/deezer/'):]
         calls.append(path)
+        if empty_rankings and path in ('chart/0/tracks','artist/222/top','artist/222/albums'):
+            return route.fulfill(json={'data':[]})
+        if empty_search and path in ('search','search/album'):
+            return route.fulfill(json={'data':[]})
         if path == 'chart/1/tracks' and calls.count(path) == 1:
             return route.fulfill(json={'unexpected':[]})
         if path.startswith('track/'):
@@ -82,7 +88,8 @@ with sync_playwright() as w:
     expect(page.locator('.failure')).to_contain_text('Expected a data array')
     expect(page.locator('.artist .card')).to_have_count(1)
     click('Retry')
-    expect(page.locator('.empty')).to_contain_text('no chart tracks')
+    expect(page.locator('.catalogNote')).to_contain_text('empty genre chart')
+    expect(page.locator('.track')).to_have_count(3)
     page.locator('nav [data-key=home]').click()
     click('Play Garden')
     expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
@@ -134,9 +141,10 @@ with sync_playwright() as w:
         safe_width()
     page.set_viewport_size({'width':375,'height':812})
     page.locator('nav [data-key=search]').click()
+    searches_before = calls.count('search')
     page.get_by_label('Search music').press_sequentially('Garde',delay=25)
     expect(page.locator('.track').first).to_be_visible()
-    assert calls.count('search')==1
+    assert calls.count('search')==searches_before+1
     click('Artists')
     expect(page.locator('.card strong')).to_have_text('Cove')
     click('Albums')
@@ -157,6 +165,31 @@ with sync_playwright() as w:
     for width in [320,390,768,1024,1280]:
         page.set_viewport_size({'width':width,'height':812})
         safe_width()
+    # Reproduce the reported successful-but-empty chart, artist and album lists.
+    empty_rankings = True
+    page.goto(origin+'/#/charts')
+    page.reload()
+    expect(page.locator('.catalogNote')).to_be_visible()
+    expect(page.locator('.track')).to_have_count(3)
+    expect(page.locator('.album .card')).to_have_count(1)
+    page.locator('.artist .card').first.click()
+    expect(page.locator('.catalogNote')).to_be_visible()
+    expect(page.locator('.track')).to_have_count(3)
+    expect(page.locator('.album .card')).to_have_count(1)
+    empty_rankings = False
+    click('Retry Deezer')
+    expect(page.get_by_text('Top tracks',exact=True)).to_be_visible()
+    expect(page.locator('.catalogNote')).to_have_count(0)
+    page.locator('nav [data-key=charts]').click()
+    click('Retry Deezer')
+    expect(page.get_by_text('Top tracks',exact=True)).to_be_visible()
+    expect(page.locator('.track')).to_have_count(4)
+    empty_rankings = True
+    empty_search = True
+    page.reload()
+    expect(page.get_by_text('Trending on Audius')).to_be_visible()
+    expect(page.locator('.track')).to_have_count(1)
+    expect(page.locator('.track .badge')).to_contain_text('Full (Audius)')
     assert not errors,errors
     print('PASS navigation, mobile, transport, library, search, provider selection and quota recovery')
     browser.close()

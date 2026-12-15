@@ -17,6 +17,21 @@ export async function tracks(q,signal) {
   const d = await json(base+'/tracks/'+(q?'search':'trending')+'?'+params,signal)
   return rows(d).filter(playable).map(normalize)
 }
+// The trending endpoint can ignore unsupported genre names. Verify every result.
+const genres={'Rap/Hip Hop':'Hip-Hop/Rap',Electro:'Electronic','R&B':'R&B/Soul','Reggae':'Reggae'}
+export async function byGenre(name,signal){
+  const genre=genres[name]||name
+  if(!genre)return []
+  const params=new URLSearchParams({app_name:app,limit:'12',genre})
+  const data=await json(base+'/tracks/trending?'+params,signal)
+  return rows(data).filter(t=>playable(t)&&t.genre?.toLowerCase()===genre.toLowerCase()).map(normalize)
+}
+export async function byArtist(name,signal){
+  const params=new URLSearchParams({app_name:app,limit:'20',query:name})
+  const data=await json(base+'/tracks/search?'+params,signal)
+  return rows(data).filter(t=>playable(t)&&t.user.is_verified===true&&
+    t.user.name?.trim().toLowerCase()===name.trim().toLowerCase()).map(normalize)
+}
 export async function profile(id,signal) {
   const path=base+'/users/'+encodeURIComponent(id)
   const [user,list]=await Promise.all([json(path+'?app_name='+app,signal),json(path+'/tracks?app_name='+app+'&limit=20',signal)])

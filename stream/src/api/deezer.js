@@ -21,7 +21,7 @@ async function list(path,signal,normalize){
     if(!item?.id && item?.id!==0)throw Error('Invalid item in '+path.split('?')[0])
     return normalize(item)
   })
-  if(path==='genre'||path.startsWith('chart/')){
+  if(items.length && (path==='genre'||path.startsWith('chart/'))){
     if(cache.size>=100)cache.delete(cache.keys().next().value)
     cache.set(path,{items,until:Date.now()+chartTTL})
   }
@@ -50,6 +50,10 @@ export async function genres(signal) {
   const all=await list('genre',signal,g=>({id:g.id,name:g.name,art:g.picture_medium}))
   return all.filter(g=>Number(g.id)>0)
 }
+export async function releasesBy(artist,signal){
+  const data=await get('search/album?q='+encodeURIComponent(artist.name),signal)
+  return unique(rows(data).filter(r=>String(r.artist?.id)===String(artist.id)).map(album))
+}
 export async function lookup(kind,q,signal) {
   return unique(await list('search/'+kind+'?q='+encodeURIComponent(q),signal,kind==='artist'?artist:album))
 }
@@ -62,8 +66,13 @@ export async function detail(kind,id,signal) {
   const value=await get(kind+'/'+id,signal)
   if(!value.id)throw Error('Deezer did not return a valid '+kind+'.')
   if(kind==='artist')return {...artist(value),art:value.picture_big||value.picture_medium}
-  return {...album(value),artistId:value.artist?.id,year:value.release_date?.slice(0,4),
-    tracks:rows(value.tracks).map(t=>track(t,value))}
+  const tracks=rows(value.tracks).map(t=>track(t,value))
+  if(!tracks.length && value.title){
+    // Do not substitute recordings from other editions of the album.
+    const matches=await search([value.artist?.name,value.title].filter(Boolean).join(' '),signal)
+    tracks.push(...matches.tracks.filter(t=>t.albumId===String(id)))
+  }
+  return {...album(value),artistId:value.artist?.id,year:value.release_date?.slice(0,4),tracks}
 }
 export async function preview(id,signal) {
   const value=await get('track/'+id.slice(3),signal)

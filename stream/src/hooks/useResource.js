@@ -3,7 +3,7 @@ export function useResource(key,fetcher,delay=0,refreshMs=0) {
   const [version,setVersion]=useState(0)
   const [state,setState]=useState({})
   useEffect(()=>{
-    if (!key) return
+    if (!key) {setState({});return}
     const controller=new AbortController()
     const timer=setTimeout(async()=>{
       try {
