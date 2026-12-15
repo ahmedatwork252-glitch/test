@@ -10,18 +10,19 @@ export function lyricCandidate(track){
  return null
 }
 export function videoKaraoke({root,track,el,btn,player}){
- const box=el('section','videoKaraoke')
+ const box=el('section','videoKaraoke expanded')
  const heading=el('div','vkHead'),status=el('small','vkStatus','Waiting for playback…')
  const lines=el('div','songLines vkLines'),tools=el('div','vkTools')
  const file=el('input')
  file.type='file';file.accept='.lrc';file.hidden=true
  const importButton=btn('Import LRC',()=>file.click())
- const focus=btn('Expand',()=>{
+ const focus=btn('Compact',()=>{
   const large=box.classList.toggle('expanded')
   focus.textContent=large?'Compact':'Expand'
   focus.setAttribute('aria-pressed',String(large))
   follow=true;sync(true)
  })
+ focus.setAttribute('aria-pressed','true')
  heading.append(el('strong','','Karaoke'),focus,importButton,file)
  const shift=el('input'),offsetLabel=el('label','','Timing (s) ')
  shift.type='number';shift.step='0.1';shift.min='-120';shift.max='120';shift.value='0'

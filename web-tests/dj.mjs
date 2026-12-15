@@ -67,3 +67,14 @@ await music_control(parsePlayback('volume 20'),localDevice)
 assert.equal(local.volume,.2)
 assert.equal(local.paused,false)
 console.log('TULIP mode parsing and audio/video controller mapping passed')
+
+import {discMatches} from '../web/video.js'
+const discSong={title:'Moonlight',artist:'Kite'}
+const owned={...discSong,source:'local',key:'owned:1'}
+const stream={...discSong,source:'audius',key:'a:123'}
+assert.deepEqual(discMatches(discSong,[stream,{...owned,artist:'Other'},owned,null,
+ {...stream,blocked:true},{...stream,metadataOnly:true},{...owned,source:'youtube'},
+ {...owned,title:'Moonlight (Live)'}]),[owned,stream])
+assert.deepEqual(discMatches(null,[owned]),[])
+assert.deepEqual(discMatches({title:'أَمَل',artist:'نور'},[{...owned,title:'أمل',artist:'نور'}]).length,1)
+console.log('Disc source, credit and version filters passed')

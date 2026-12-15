@@ -127,3 +127,105 @@ body[data-theme=Daylight] #modalBody .videoKaraoke .vkLine[aria-current]{backgro
 body[data-theme=Daylight] #modalBody .videoKaraoke .vkLine[aria-current] .sung{color:#ffbadf}
 #modalBody .videoKaraoke .vkLine[aria-current]{box-shadow:inset 4px 0 #ed569e}
 #modalBody .videoKaraoke .vkTools input[type=number]{width:84px;padding:6px}
+
+/* One full-screen transport for disc playback and karaoke. */
+body #fullLyrics[open]{
+ display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);
+ grid-template-rows:auto auto auto minmax(0,1fr) auto;
+ grid-template-areas:"head head" "opts opts" "disc kind" "disc lines" "foot foot";
+ width:100%;height:100dvh;max-width:none;max-height:none;padding:0;gap:0
+}
+#fullLyrics .lyric-v8-head{grid-area:head}
+#fullLyrics::before{inset:0}
+#fullLyricsArt:not(:has(img)){display:none}
+#fullLyrics #fullLyricsLines .plain-lyric-text{margin:0}
+body[data-theme=Daylight] dialog#fullLyrics[open],body[data-theme=Daylight] #fullLyrics .lyric-v8-head,body[data-theme=Daylight] #fullLyrics .lyric-v8-footer{background:#f2eafa!important}
+body[data-theme=Daylight] #fullLyrics::before{display:none}
+body[data-theme=Daylight] #fullLyrics #recordStage,body[data-theme=Daylight] #fullLyrics #fullLyricsKind{background:#f2eafa!important;width:100%}
+body[data-theme=Daylight] #fullLyrics #fullLyricsLines .timed-word{background:transparent!important;color:inherit!important;border:none!important}
+body[data-theme=Daylight] #fullLyrics #fullLyricsLines .current-line .timed-word{
+ --direction:90deg;color:transparent!important;
+ background:linear-gradient(var(--direction),#98184f 0 var(--sung,0%),#69566e var(--sung,0%) 100%) text!important
+}
+body[data-theme=Daylight] #fullLyrics #fullLyricsLines .current-line .rtl-word{--direction:270deg}
+#fullLyrics #discToggle{width:auto;padding:7px 13px;border:1px solid #f9deea55;background:#f7cce815;border-radius:30px;font-size:13px}
+#fullLyricsOptions{grid-area:opts;max-height:28dvh;overflow:auto}
+#fullLyricsKind{grid-area:kind}
+#fullLyrics .lyric-v8-footer{grid-area:foot}
+#fullLyrics #fullLyricsLines{grid-area:lines;min-width:0;mask-image:none;padding-block:10px 18px}
+#fullLyrics #fullLyricsLines :is(.line,.plain-lyric-text){
+ font-size:clamp(18px,calc(var(--lyric-font,18px)*1.96),52px);padding-block:12px;
+ line-height:1.34;white-space:pre-wrap;overflow-wrap:anywhere;color:#fceafbc2
+}
+#fullLyrics:not(.focusLine) #fullLyricsLines .line:not(.current-line){opacity:1}
+#fullLyrics.focusLine #fullLyricsLines .line:not(.current-line){opacity:.28}
+#fullLyrics #fullLyricsLines .current-line:not(.word-timed){color:var(--ink,#fff)}
+#fullLyrics #fullLyricsLines .timed-word{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+#recordStage{grid-area:disc;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;min-height:0;container-type:size}
+#vinyl{
+ position:relative;flex:none;display:grid;place-items:center;border-radius:50%;
+ width:min(31vw,48dvh,480px);width:min(83cqw,78cqh,480px);aspect-ratio:1;
+ background:repeating-radial-gradient(closest-side,transparent 0 2px,#ffebff20 2.5px,transparent 3px 4px),
+ conic-gradient(from 24deg,#120e1c,#673955 10%,#221426 15%,#100b18 30%,#523a56 39%,#18111e 45%,#140d1c 52%,#77536f 61%,#25122a 67%,#100c16 80%,#53405e 90%,#120e1c);
+ box-shadow:inset 0 0 0 3px #09060d,inset 0 0 0 4px #eedffd48,0 0 0 1px #ffe1f833,0 14px 46px #0f081a60;
+ animation:spinRecord 13s linear infinite paused
+}
+#vinyl .recordLabel{width:43%;aspect-ratio:1;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 20% 15%,#ffefe4,#e882a8 55%,#813053);box-shadow:0 0 0 4px #100616,0 0 0 6px #f5e4f237}
+.recordLabel img{width:100%;height:100%;object-fit:cover}
+#vinyl::after{content:"";position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:#180c20;box-shadow:0 0 0 2px #ffecfae6,0 0 0 6px #270d2f36}
+body.discSpins #vinyl{animation-play-state:running}
+body.reduce #vinyl,body.reduce .player #now{animation:none}
+@media(prefers-reduced-motion:reduce){body #vinyl{animation:none}}
+#discSource{font-size:12px;font-weight:600;letter-spacing:.08em;opacity:.84}
+body #fullLyrics.lyricsOnly[open]{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;
+ grid-template-areas:"head" "opts" "kind" "lines" "foot"
+}
+#fullLyrics.lyricsOnly #recordStage{display:none}
+body[data-theme=Daylight] #fullLyrics :is(#fullLyricsKind,#fullLyricsOptions label,#fullLyricsArtist){color:#4b2f4e!important}
+body[data-theme=Daylight] #fullLyrics #fullLyricsLines :is(.line,.plain-lyric-text){color:#533954!important;background:none!important}
+body[data-theme=Daylight] #fullLyrics #fullLyricsLines .current-line{color:#98184f!important}
+@media(max-width:740px) and (orientation:portrait){
+ body #fullLyrics[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto min(20dvh,160px) auto minmax(0,1fr) auto;grid-template-areas:"head" "opts" "disc" "kind" "lines" "foot"}
+ #recordStage{gap:5px}
+ #vinyl{width:min(15dvh,126px)}
+ #fullLyrics #fullLyricsLines :is(.line,.plain-lyric-text){font-size:clamp(17px,calc(var(--lyric-font,18px)*1.42),40px);padding-block:9px}
+ #fullLyrics .lyric-v8-head{padding-inline:12px;gap:7px}
+ #fullLyrics #discToggle{padding:6px 10px;font-size:12px}
+ #fullLyricsArt{display:none}
+ #fullLyrics:not(.lyricsOnly):has(#fullLyricsOptions:not([hidden])){grid-template-rows:auto auto 0 auto minmax(0,1fr) auto}
+ #fullLyrics:has(#fullLyricsOptions:not([hidden])) #recordStage{display:none}
+}
+@media(max-height:540px){
+ #fullLyrics #fullLyricsLines :is(.line,.plain-lyric-text){font-size:calc(var(--lyric-font,18px)*1.25);padding-block:5px}
+ #recordStage{gap:6px}
+ #fullLyrics .lyric-v8-head{padding-inline:12px}
+ #fullLyricsArt{display:none}
+}
+
+/* Keep the full native player visible when a listener explicitly requests video. */
+body #modal[open]:has(#modalBody.videoGlass .videoKaraoke.expanded){
+ inset:0;width:100%;height:100dvh;max-height:none;border-radius:0;
+ display:grid;grid-template-rows:auto minmax(260px,1fr);padding:12px
+}
+#modal #modalBody.videoGlass:has(.expanded){
+ display:grid;grid-template-columns:minmax(200px,40%) minmax(0,1fr);
+ grid-template-rows:auto minmax(200px,1fr) auto auto auto;
+ grid-template-areas:"title words" "screen words" "controls words" "command words" "status words";overflow:visible;min-height:0
+}
+.videoGlass:has(.expanded) .videoTitle{grid-area:title}
+.videoGlass:has(.expanded) .ytScreen{grid-area:screen;height:100%;aspect-ratio:auto}
+.videoGlass:has(.expanded) .videoTransport{grid-area:controls}
+.videoGlass:has(.expanded) .videoCommand{grid-area:command}
+.videoGlass:has(.expanded) .videoStatus{grid-area:status}
+.videoGlass>div:has(>.expanded){grid-area:words;min-width:0;min-height:0}
+.videoKaraoke.expanded{height:100%;grid-template-rows:auto auto minmax(0,1fr) auto}
+.videoKaraoke.expanded .vkLines{max-height:none;min-height:0}
+.videoKaraoke.expanded .vkLine{font-size:clamp(18px,2.2vw,32px)}
+@media(max-width:730px),(max-height:550px){
+ .videoGlass:has(.expanded) :is(.videoTitle,.videoCommand,.videoTransport,.videoStatus){display:none}
+ #modal #modalBody.videoGlass:has(.expanded){grid-template-rows:minmax(200px,1fr);grid-template-areas:"screen words"}
+}
+@media(max-width:730px) and (orientation:portrait),(max-width:525px){
+ #modal #modalBody.videoGlass:has(.expanded){grid-template-columns:minmax(0,1fr);grid-template-rows:max(200px,27dvh) minmax(240px,1fr);grid-template-areas:"screen" "words"}
+}

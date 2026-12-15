@@ -2,7 +2,6 @@ import {openKaraoke} from './playback.js'
 import {fold,parseCommand} from './catalog-v4.js'
 import {searchLocal} from './local-search-v8.js'
 import {request,studio} from './studio.js'
-import {video} from './video.js'
 
 import {credit} from './credits.js'
 export {credit}
@@ -29,7 +28,7 @@ export function topCredits(rows){
  }).slice(0,8)
 }
 
-export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,answer,chat,companion,submit}){
+export function discovery({video,el,btn,modal,audio,settings,render,tracks,playTrack,answer,chat,companion,submit}){
  const locale=navigator.language.match(/-([A-Z]{2})$/)?.[1]||'US'
  let region=locale
  try{const saved=localStorage.getItem('mp8:chartRegion');if(/^[A-Z]{2}$/.test(saved))region=saved}catch{}
@@ -54,7 +53,7 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
    const img=el('img');img.alt='';img.src=t.art;img.loading='lazy';img.referrerPolicy='no-referrer'
    art.append(img)
   }
-  art.append(el('span','','▶ YouTube'))
+  art.append(el('span','','YouTube · Find audio'))
   button.append(art,el('strong','',t.title),el('small','',t.channel))
   return button
  }
@@ -196,7 +195,7 @@ export function discovery({el,btn,modal,audio,settings,render,tracks,playTrack,a
   if(t&&!chart)offer='play'
   if(chart&&r){
    const names=topCredits(rows).slice(0,3).map(t=>t.artistName)
-   speak(names.length?'On the '+region+' music chart I found '+names.join(', ')+'. Which artist should we explore?':'Here’s the '+region+' music chart. Pick a video to watch.')
+   speak(names.length?'On the '+region+' music chart I found '+names.join(', ')+'. Which artist should we explore?':'Here’s the '+region+' music chart. Pick a song to look for audio.')
   }else if(t)speak(localize((error?'YouTube didn’t respond, but I found ':'I found ')+t.title+' by '+t.artist+' in your song lists. Want me to play it?','Waxaan helay '+t.title+' oo uu qaado '+t.artist+'. Ma kuu daaraa?','وجدت '+t.title+' بصوت '+t.artist+' في مكتبتك. هل أشغّلها؟'))
   else if(r)speak(localize(r.artistName?'Try '+r.song+' by '+r.artistName+'. I found it on YouTube.':'I found '+r.title+' on the YouTube channel '+r.channel+'.','Waxaan helay '+r.title+' oo ku jirta kanaalka '+r.channel+'.','وجدت '+r.title+' على قناة '+r.channel+'.'))
   else speak(error?'YouTube is unavailable and I couldn’t match that locally. Try again shortly.':'I couldn’t match that. Can you give me a few words from the title or the artist’s name?')

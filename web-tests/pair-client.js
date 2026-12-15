@@ -61,6 +61,12 @@ async function run(){
   await click('Save offline')
   await wait(()=>document.body.dataset.page==='library','offline library')
   $('#lyricFull').click()
+  const visible=id=>$(id).getClientRects().length>0
+  if(!visible('#vinyl'))throw Error('Missing disc')
+  $('#discToggle').click()
+  if(visible('#vinyl')||!visible('#fullLyricsLines')||!visible('#fullLyricsPlay'))throw Error('Lyrics-only view')
+  $('#discToggle').click()
+  if(!visible('#vinyl'))throw Error('Disc did not return')
   const imported=new DataTransfer()
   imported.items.add(new File(['[00:00.00]بداية\n[00:25.00]Second line'],'test.lrc',{type:'text/plain'}))
   $('#lrc').files=imported.files

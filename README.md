@@ -2,6 +2,14 @@
 
 This branch extends the web app and the existing GPL SimpMusic build kit. See [PROGRESS.md](PROGRESS.md) for checks and remaining work. There is no approved APK or public deployment for this branch. The older build-kit guide below is historical.
 
+## Disc player and full-screen lyrics
+
+Select a YouTube result on Home, in Search, in Settings or through TULIP. MahawiPlay checks the song and artist against playable recordings in your library and loaded catalog. If both credits are known and no match is available, the app sends the title and artist to Audius to search for audio. A single match opens the regular audio player with a spinning disc. Check the source under the disc. Titles and artist names can match across different recordings. Choose a version when several match.
+
+Tap **Lyrics only** to hide the disc and **Show disc** to bring it back. Tap a synced line to seek. **Aa** opens timing, size and import controls. Import a permitted LRC file if synced lyrics are missing. In Settings, Reduce motion stops the disc animation.
+
+A YouTube result alone cannot play as audio. If there is no match, use **Search music** or import your own recording. Only **Watch YouTube video** opens the visible online player. Its expanded karaoke view keeps the video visible and has a **Compact** option.
+
 ## Quick settings
 
 Select Settings in the navigation bar. Use Daylight mode for high contrast, or switch back to your previous theme. Find shared uploads in Shared music, featured playlists and announcements in Home highlights, and sign-out and access controls in Storage & devices. These shared controls require your private browser session.
@@ -181,9 +189,9 @@ In TULIP select Gemini DJ for conversation and YouTube for music searches. These
 
 Select TULIP to type or speak. The current conversation is shown while the sheet is open. Stop interrupts speech and dismisses pending suggestions. Use the microphone for a new turn. More opens music tools. Settings controls the saved keys.
 
-On Search enter Song and Singer and press Search. A single “title by artist” also works. Submitted song searches include the online YouTube music lookup if enabled on this server. Typing alone does not send a YouTube request. Authorized video matches open in a visible official player inside the app. Streaming availability is controlled by the provider.
+On Search enter Song and Singer and press Search. A single “title by artist” also works. Submitted song searches include the online YouTube music lookup if enabled on this server. Typing alone does not send a YouTube request. Selecting a YouTube result looks for a playable audio match first. Streaming availability is controlled by the provider.
 
-Lyrics previews use saved lyrics or unambiguous LRCLIB matches when automatic lyrics are enabled. Imported and uploaded tracks use saved lyrics or manual import. For synchronized karaoke on a playable audio track choose Karaoke and provide matching timed lyrics if needed. For YouTube videos the Karaoke panel opens below the official player. It checks title, artist and playback duration against LRCLIB, highlights lines using the video clock and shows plain lyrics when only text is available. Use Expand, tap a line to seek or adjust Timing in seconds. Import LRC reads a permitted file locally for the current selection only. The original video and vocals stay intact.
+Lyrics previews use saved lyrics or unambiguous LRCLIB matches when automatic lyrics are enabled. Imported and uploaded tracks use saved lyrics or manual import. For synchronized karaoke on a playable audio track choose Karaoke and provide matching timed lyrics if needed. For optional YouTube video playback the Karaoke panel opens alongside or below the official player. It checks title, artist and playback duration against LRCLIB, highlights lines using the video clock and shows plain lyrics when only text is available. Use Expand, tap a line to seek or adjust Timing in seconds. Import LRC reads a permitted file locally for the current selection only. The original video and vocals stay intact.
 
 ### TULIP playback commands
 

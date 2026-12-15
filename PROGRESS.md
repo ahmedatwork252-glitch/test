@@ -89,3 +89,9 @@ Added TULIP playback mode parsing and a shared music_control handler for audio a
 
 ### V38 YouTube karaoke
 Automatic line and enhanced LRC word highlighting below the visible YouTube player using its official time methods. Includes line seeking, offset, follow, expand and per-selection local LRC import. Tested both themes with a simulated player and simulated lyrics, video switching, no-match, file import, teardown, owner and listener regression. Live YouTube and LRCLIB not tested. The original vocals remain unchanged.
+
+### V39 disc playback and full-screen karaoke
+
+YouTube selections check playable library and catalog metadata, then Audius for a matching song and artist. Only a separate audio recording goes into the shared disc player. No automatic video or audio extraction. Multiple matches offer a choice. Without a match, search again or explicitly opt into a visible video. Added Lyrics only, a responsive disc with reduced motion, direct lyric import and expanded video karaoke.
+
+Passed lyrics, dj, tulip, v8, start, codespaces, origin, shared-dj and browser-pair tests. Chromium with synthetic WAV and LRC fixtures and simulated provider responses verified upload and Audius matching, no iframe on a miss, pause, reduced motion, line seeking, and desktop, portrait and landscape layouts. Live provider playback, real mobile hardware and the Android build remain unverified. No new runtime dependencies. No deployment.

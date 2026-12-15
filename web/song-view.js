@@ -2,7 +2,6 @@ import {openKaraoke} from './playback.js'
 import {lyricsPanel} from './song-lyrics.js'
 import {credit} from './discovery.js'
 import {request,studio} from './studio.js'
-import {video} from './video.js'
 import {fold} from './catalog-v4.js'
 
 export function songQuery(title,artist=''){
@@ -10,7 +9,7 @@ export function songQuery(title,artist=''){
  const split=!by&&text.match(/^(.+?)\s+by\s+(.+)$/i)
  return {title:split?split[1]:text,artist:split?split[2]:by}
 }
-export function songFinder({el,btn,modal,audio,read,dbOperation,imageBox,playTrack,state,settings,render}){
+export function songFinder({video,el,btn,modal,audio,read,dbOperation,imageBox,playTrack,state,settings,render}){
  let active
  function reset(){active=null}
  function search(title,artist){
@@ -51,7 +50,7 @@ export function songFinder({el,btn,modal,audio,read,dbOperation,imageBox,playTra
    info.append(btn('Karaoke',async()=>{
     if(state.current?.key===t.key&&!audio.paused||await playTrack(t,state.results))openKaraoke()
    }))
-  }else info.append(btn('Watch here',()=>watch(best),'primary'))
+  }else info.append(btn('Play on disc',()=>watch(best),'primary'))
   top.append(info);box.append(top)
   const signature=[t.title,t.artist,t.key||best?.id].join('|')
   if(active.preview?.signature!==signature){
@@ -70,7 +69,7 @@ export function songFinder({el,btn,modal,audio,read,dbOperation,imageBox,playTra
     card.append(imageBox(r.art,'ytArt'),el('strong','',r.title),el('small','',r.channel))
     rail.append(card)
    }
-   container.append(el('h3','','YouTube · play here'),rail)
+   container.append(el('h3','','YouTube · Find audio'),rail)
   }
  }
  return {show,reset,search}
