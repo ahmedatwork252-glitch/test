@@ -1,0 +1,86 @@
+# Dependency inventory
+
+Exact versions and declared licenses from the committed lockfile. The build also resolves optional platform packages. The browser bundle uses React and Lucide. Their licenses and the Tailwind notice are in [notices.txt](public/notices.txt). The project license and existing notices remain unchanged.
+
+Lightning CSS and its platform binaries are MPL-2.0 development tools used unmodified through Tailwind. The app does not ship their binaries or source to browsers. Distributors of those tools must retain their license and meet their source obligations. Other build packages use permissive licenses. No AI model or paid SDK is included. This inventory does not grant rights to music, artwork or hosted services.
+
+| Package | Version | License | Use |
+|---|---|---|---|
+| @jridgewell/gen-mapping | 0.3.13 | MIT | Build |
+| @jridgewell/remapping | 2.3.5 | MIT | Build |
+| @jridgewell/resolve-uri | 3.1.3 | MIT | Build |
+| @jridgewell/sourcemap-codec | 1.6.0 | MIT | Build |
+| @jridgewell/trace-mapping | 0.3.31 | MIT | Build |
+| @oxc-project/types | 0.162.0 | MIT | Build |
+| @rolldown/binding-android-arm-eabi | 1.5.0 | MIT | Build |
+| @rolldown/binding-android-arm64 | 1.5.0 | MIT | Build |
+| @rolldown/binding-darwin-arm64 | 1.5.0 | MIT | Build |
+| @rolldown/binding-darwin-x64 | 1.5.0 | MIT | Build |
+| @rolldown/binding-freebsd-x64 | 1.5.0 | MIT | Build |
+| @rolldown/binding-linux-arm-gnueabihf | 1.5.0 | MIT | Build |
+| @rolldown/binding-linux-arm64-gnu | 1.5.0 | MIT | Build |
+| @rolldown/binding-linux-arm64-musl | 1.5.0 | MIT | Build |
+| @rolldown/binding-linux-ppc64-gnu | 1.5.0 | MIT | Build |
+| @rolldown/binding-linux-s390x-gnu | 1.5.0 | MIT | Build |
+| @rolldown/binding-linux-x64-gnu | 1.5.0 | MIT | Build |
+| @rolldown/binding-linux-x64-musl | 1.5.0 | MIT | Build |
+| @rolldown/binding-openharmony-arm64 | 1.5.0 | MIT | Build |
+| @rolldown/binding-wasm32-wasi | 1.5.0 | MIT | Build |
+| @rolldown/binding-win32-arm64-msvc | 1.5.0 | MIT | Build |
+| @rolldown/binding-win32-x64-msvc | 1.5.0 | MIT | Build |
+| @rolldown/pluginutils | 1.1.2 | MIT | Build |
+| @tailwindcss/node | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-android-arm64 | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-darwin-arm64 | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-darwin-x64 | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-freebsd-x64 | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-linux-arm-gnueabihf | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-linux-arm64-gnu | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-linux-arm64-musl | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-linux-x64-gnu | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-linux-x64-musl | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-wasm32-wasi | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/core | 1.11.3 | MIT | Build |
+| @tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/runtime | 1.11.3 | MIT | Build |
+| @tailwindcss/oxide-wasm32-wasi/node_modules/@emnapi/wasi-threads | 1.2.3 | MIT | Build |
+| @tailwindcss/oxide-wasm32-wasi/node_modules/@napi-rs/wasm-runtime | 1.2.2 | MIT | Build |
+| @tailwindcss/oxide-wasm32-wasi/node_modules/@tybys/wasm-util | 0.10.3 | MIT | Build |
+| @tailwindcss/oxide-wasm32-wasi/node_modules/tslib | 2.8.1 | 0BSD | Build |
+| @tailwindcss/oxide-win32-arm64-msvc | 4.3.5 | MIT | Build |
+| @tailwindcss/oxide-win32-x64-msvc | 4.3.5 | MIT | Build |
+| @tailwindcss/vite | 4.3.5 | MIT | Build |
+| detect-libc | 2.1.2 | Apache-2.0 | Build |
+| enhanced-resolve | 5.27.3 | MIT | Build |
+| fdir | 6.5.0 | MIT | Build |
+| fsevents | 2.3.3 | MIT | Build |
+| graceful-fs | 4.2.12 | BlueOak-1.0.0 | Build |
+| jiti | 2.7.0 | MIT | Build |
+| lightningcss | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-android-arm64 | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-darwin-arm64 | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-darwin-x64 | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-freebsd-x64 | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-linux-arm-gnueabihf | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-linux-arm64-gnu | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-linux-arm64-musl | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-linux-x64-gnu | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-linux-x64-musl | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-win32-arm64-msvc | 1.33.0 | MPL-2.0 | Build |
+| lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 | Build |
+| lucide-react | 1.92.0 | ISC | Browser |
+| magic-string | 1.5.0 | MIT | Build |
+| nanoid | 3.3.20 | MIT | Build |
+| napi-windows-process-start-time | 0.1.0 | MIT | Build |
+| picocolors | 1.1.1 | ISC | Build |
+| picomatch | 4.0.7 | MIT | Build |
+| postcss | 8.5.35 | MIT | Build |
+| react | 19.3.1 | MIT | Browser |
+| react-dom | 19.3.1 | MIT | Browser |
+| rolldown | 1.5.0 | MIT | Build |
+| scheduler | 0.28.0 | MIT | Browser |
+| source-map-js | 1.3.0 | BSD-3-Clause | Build |
+| tailwindcss | 4.3.5 | MIT | Build |
+| tapable | 2.3.6 | MIT | Build |
+| tinyglobby | 0.2.17 | MIT | Build |
+| vite | 8.4.4 | MIT | Build |
