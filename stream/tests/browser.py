@@ -2,7 +2,7 @@
 import io
 import os
 import wave
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 origin = 'http://127.0.0.1:4211'
@@ -23,7 +23,7 @@ errors = []
 
 def mock(route):
     u = urlparse(route.request.url)
-    if u.hostname == '127.0.0.1' and not u.path.startswith('/api/'):
+    if u.hostname == '127.0.0.1' and not u.path.startswith(('/api/','/deezer/')):
         return route.continue_()
     if route.request.resource_type == 'media':
         return route.fulfill(body=buf.getvalue(), content_type='audio/wav', headers={'Access-Control-Allow-Origin':'*'})
@@ -33,14 +33,21 @@ def mock(route):
         if 'Sunset' in u.query:
             return route.fulfill(status=429, json={'error':'YouTube search quota reached.'})
         return route.fulfill(json={'id':'aAbBcCdDeEf', 'title':'Garden · Test'})
-    if u.path == '/api/deezer':
-        resource = parse_qs(u.query)['resource'][0]
-        calls.append(resource)
-        data = {'chart': dict(tracks=dict(data=songs), artists=dict(data=[artist]), albums=dict(data=[album])),
-                'genres':dict(data=[dict(id=1,name='Jazz')]), 'track':songs[0], 'search':dict(data=songs),
-                'search-artist':dict(data=[artist]), 'search-album':dict(data=[album]),
-                'artist':artist, 'album':album, 'top':dict(data=songs)}
-        return route.fulfill(json=data.get(resource, {}))
+    if u.path.startswith('/deezer/'):
+        path = u.path[len('/deezer/'):]
+        calls.append(path)
+        if path == 'chart/1/tracks' and calls.count(path) == 1:
+            return route.fulfill(json={'unexpected':[]})
+        if path.startswith('track/'):
+            return route.fulfill(json=songs[int(path.split('/')[1])-1])
+        data = {'chart/0/tracks':dict(data=songs + [dict(songs[0],id=4,title='Unavailable',preview='')]),
+                'chart/0/albums':dict(data=[]), 'chart/0/artists':dict(data=[artist]),
+                'chart/1/tracks':dict(data=[]), 'chart/1/artists':dict(data=[artist]),
+                'genre':dict(data=[dict(id=1,name='Jazz')]), 'search':dict(data=songs),
+                'search/artist':dict(data=[artist]), 'search/album':dict(data=[album]),
+                'artist/222':artist, 'album/333':album, 'artist/222/top':dict(data=songs),
+                'artist/222/albums':dict(data=[album])}
+        return route.fulfill(json=data.get(path, {}))
     route.abort()
 
 
@@ -68,7 +75,18 @@ with sync_playwright() as w:
         page.get_by_label('Playlist name').fill(name)
     def safe_width():
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    expect(page.get_by_role('button',name='Play Unavailable')).to_be_disabled()
+    expect(page.get_by_text('No preview',exact=True)).to_be_visible()
+    expect(page.get_by_text('Albums behind the hits')).to_be_visible()
+    page.locator('.genre .card').first.click()
+    expect(page.locator('.failure')).to_contain_text('Expected a data array')
+    expect(page.locator('.artist .card')).to_have_count(1)
+    click('Retry')
+    expect(page.locator('.empty')).to_contain_text('no chart tracks')
+    page.locator('nav [data-key=home]').click()
     click('Play Garden')
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
+    assert calls.count('track/1') == 1
     expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
     page.locator('.track .meta a').first.click()
     expect(page.locator('.detail h1')).to_have_text('Cove')
@@ -77,7 +95,10 @@ with sync_playwright() as w:
     expect(page.locator('.detail h1')).to_have_text('Dusk')
     click('Next')
     expect(page.locator('.identity strong')).to_have_text('Sunset')
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
     click('Previous')
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
+    assert calls.count('track/1') == 2
     click('Shuffle')
     click('Repeat off')
     click('Mute')

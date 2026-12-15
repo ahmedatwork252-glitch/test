@@ -21,8 +21,12 @@ function App(){
   const [query,write]=useState(''),[tab,setTab]=useState('All')
   const [dialog,open]=useState(null)
   const lib=useLibrary(),p=usePlayer()
-  const chart=useResource('chart',s=>dz.charts(null,s))
-  const genres=useResource('genres',dz.genres)
+  const chart={
+    tracks:useResource('chart-tracks',s=>dz.chartTracks(0,s),0,dz.chartTTL),
+    artists:useResource('chart-artists',s=>dz.chartArtists(0,s),0,dz.chartTTL),
+    albums:useResource('chart-albums',dz.chartAlbums,0,dz.chartTTL)
+  }
+  const genres=useResource('genres',dz.genres,0,dz.chartTTL)
   const indie=useResource('indie',s=>au.tracks('',s))
   const input=useRef(),appDepth=useRef(0)
   useEffect(()=>{

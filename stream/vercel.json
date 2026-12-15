@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    {"source": "/deezer/:path*", "destination": "/api/catalog?route=deezer/:path*"},
+    {"source": "/lrclib/:path*", "destination": "/api/catalog?route=lrclib/:path*"}
+  ]
+}

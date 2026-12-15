@@ -12,7 +12,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints, usually [localhost on port 5173](http://localhost:5173). In Codespaces run `npm run dev -- --host 0.0.0.0` and open port 5173 privately from Ports. If Vite blocks the forwarded host, set `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` to the exact host name of the forwarded URL and restart Vite. Do not permit arbitrary hosts. This app uses Vite middleware locally and requires no separate proxy process. Opening index.html directly will not work.
+Open [localhost on port 5173](http://localhost:5173). The Vite config binds to all interfaces on port 5173, so keep the forwarded port private in Codespaces. Use Ports to open the HTTPS address. The config allows the Codespace hostname when GitHub provides its name and forwarding domain. If Vite blocks the forwarded host, set `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` to the exact host name of the forwarded URL and restart Vite. Do not permit arbitrary hosts. This app uses Vite middleware locally and requires no separate proxy process. Opening index.html directly will not work. The root launch.mjs and server.mjs serve the older web/ app on port 8080, including uploads, rooms, account access and optional AI services. Leave that server off when working on Stream. It has separate credentials and does not handle Stream requests.
 
 **No credentials are required for the base player.** For optional YouTube playback, enable YouTube Data API v3 in a Google project, restrict a key to that API and put the following variable in `stream/.env.local` or in the Vercel environment settings. Restart Vite after changing it.
 
@@ -37,7 +37,9 @@ Keep this file private. Never use a VITE_ prefix for this key. The standalone ap
 | --- | --- |
 | [package.json](package.json) and [lockfile](package-lock.json) | Pinned dependencies and scripts |
 | [index.html](index.html) and [vite.config.js](vite.config.js) | Entry point, Tailwind and local API routes |
-| [api/deezer.js](api/deezer.js) | Complete Deezer proxy function and allowed catalog paths |
+| [api/deezer.js](api/deezer.js) | Compatibility route for older API requests |
+| [api/catalog.js](api/catalog.js), [server/catalog.js](server/catalog.js) | Production Deezer and LRCLIB route validation and proxy |
+| [vercel.json](vercel.json) and [Netlify function](netlify/functions/music.mjs) | Hosting adapters for the same paths |
 | [server/request.js](server/request.js) | Shared JSON, timeout, request filtering and burst limits |
 | [api/youtube.js](api/youtube.js) | Server-only key, top video and quota errors |
 | [src/api/request.js](src/api/request.js) | Client JSON requests and timeouts |
@@ -56,12 +58,23 @@ Keep this file private. Never use a VITE_ prefix for this key. The standalone ap
 | [src/style.css](src/style.css), [bloom.svg](public/bloom.svg) and [tulip.svg](public/tulip.svg) | Responsive styling, illustration and logo |
 | [Tests](tests) and [dependencies](DEPENDENCIES.md) | Checks, license inventory and [notices](public/notices.txt) |
 
+## Catalog requests and hosting
+
+Open the app through Vite or a host with functions enabled. Choose the matching configuration for the host. Both use the same frontend paths. No Deezer or LRCLIB key is needed for these public requests.
+
+- **Development and local preview** use the Vite proxies in vite.config.js. On networks that require an outbound HTTP proxy, Node 24 supports setting NODE_USE_ENV_PROXY=1 with the network-provided proxy environment variables. Keep these values server-side.
+- **Production on Vercel** uses vercel.json to route /deezer/ and /lrclib/ to api/catalog.js. Existing /api/youtube remains server-only.
+- **Production on Netlify** uses netlify.toml and netlify/functions/music.mjs. Set the base directory to stream, use Node 24, build with npm run build and publish dist relative to that base. Use netlify/functions relative to that base as the functions directory. Add the optional YOUTUBE_API_KEY only to the function environment. Do not copy Vercel rewrites to Netlify.
+- **Diagnostics** open /deezer/chart/0/tracks?limit=50 on the same host. Expect a JSON object with a data array. HTML or a 404 usually means the proxy is missing. Each section displays its own error and Retry action. The browser console includes request details. The LRCLIB proxy is ready for /lrclib/api/get and /lrclib/api/search. This change does not add a lyrics view.
+- **Data** uses separate chart track, album and artist requests. Genres request their own chart tracks and artists. Artist details, top tracks and albums load independently. Album details use tracks.data. Valid empty lists remain empty. The labeled album fallback uses the distinct releases of chart tracks. Missing previews are marked and disabled, with saving and optional video actions preserved.
+- **Refresh** keeps chart and genre metadata in browser memory for 15 minutes. Long-running chart views recheck on navigation or tab return. A rate-limited Deezer request gets one retry after 1.1 seconds. Starting a preview always requests /deezer/track/{id} for a fresh URL. No media files are stored.
+
 ## Free Vercel hosting
 
 1. Review provider permissions below before publishing. For eligible personal projects import the GitHub repository into a Vercel Hobby account. Select the branch containing this app.
-2. Set **Root Directory** to `stream`, framework to Vite, Node to 24, build to `npm run build` and output to `dist`. The two files under api/ are Vercel functions. Hash navigation needs no rewrite. A static-only host cannot serve the functions.
+2. Set **Root Directory** to `stream`, framework to Vite, Node to 24, build to `npm run build` and output to `dist`. The JavaScript entry points under api/ are Vercel functions. Hash navigation needs no rewrite. A static-only host cannot serve the functions.
 3. Optionally add YOUTUBE_API_KEY as a sensitive server variable for the target environment. Leave it unset to disable video lookup. Keep paid features off.
-4. Deploy when ready. Open the HTTPS address and test `/api/deezer?resource=chart`, Search, a preview, a public Audius track and optional YouTube playback. Rebuild after changing server variables. Confirm usage in the provider dashboards. See the [Hobby plan](https://vercel.com/docs/plans/hobby) and [terms](https://vercel.com/legal/terms).
+4. Deploy when ready. Open the HTTPS address and test `/deezer/chart/0/tracks?limit=50`, Search, a preview, a public Audius track and optional YouTube playback. Rebuild after changing server variables. Confirm usage in the provider dashboards. See the [Hobby plan](https://vercel.com/docs/plans/hobby) and [terms](https://vercel.com/legal/terms).
 
 ## Limits and publishing checks
 

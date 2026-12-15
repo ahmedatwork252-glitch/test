@@ -4,7 +4,7 @@ import deezer,{deezerURL} from '../api/deezer.js'
 import youtube from '../api/youtube.js'
 import {step,shuffled} from '../src/hooks/queue.js'
 import {playable,stream} from '../src/api/audius.js'
-import {charts,track} from '../src/api/deezer.js'
+import {chartTracks,albumsFromTracks,track,preview,artistTop,chartArtists,genres} from '../src/api/deezer.js'
 import {metadata} from '../src/hooks/useLibrary.js'
 
 async function call(fn,query='',method='GET',headers={}) {
@@ -53,10 +53,9 @@ test('Deezer preview URL never persists and missing album charts use distinct re
   const item=track(song)
   assert.equal(item.duration,30)
   assert(!JSON.stringify(metadata(item)).includes('preview.example'))
-  t.mock.method(globalThis,'fetch',async()=>Response.json({tracks:{data:[song,song]},albums:{data:[]}}))
-  const chart=await charts()
-  assert.equal(chart.derived,true)
-  assert.equal(chart.albums.length,1)
+  t.mock.method(globalThis,'fetch',async()=>Response.json({data:[song,song]}))
+  const tracks=await chartTracks(0)
+  assert.equal(albumsFromTracks(tracks).length,1)
 })
 test('Audius filters gated tracks and validates stream ids',()=>{
   const track={id:'abc',title:'Sample',user:{name:'A'}}
@@ -76,4 +75,62 @@ test('queue order, shuffle, repeat and manual skip',()=>{
   assert.equal(step(list,1,1,'one',true),1)
   assert.equal(step(list,1,1,'one'),2)
   assert.equal(step(list,0,-1,'off'),3)
+})
+
+import {catalogURL} from '../server/catalog.js'
+import catalog from '../api/catalog.js'
+import netlify from '../netlify/functions/music.mjs'
+
+test('chart cache expires after 15 minutes, missing previews stay visible, track refresh bypasses cache',async t=>{
+  let now=1
+  t.mock.method(Date,'now',()=>now)
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async url=>{
+    calls.push(url)
+    if(url==='/deezer/track/5')return Response.json({id:5,preview:'https://example.org/'+calls.length})
+    return Response.json({data:[{id:5,title:'Mock',preview:null}]})
+  })
+  const chart=await chartTracks(132)
+  assert.equal(chart.length,1)
+  assert.equal(chart[0].unavailable,true)
+  now+=14*60000
+  await chartTracks(132)
+  assert.equal(calls.length,1)
+  now+=60001
+  await chartTracks(132)
+  assert.deepEqual(calls,Array(2).fill('/deezer/chart/132/tracks?limit=50'))
+  assert.notEqual(await preview('dz:5'),await preview('dz:5'))
+})
+test('quota codes retry exactly once and missing lists throw',async t=>{
+  let calls=0
+  t.mock.method(globalThis,'fetch',async url=>{
+    calls++
+    if(url.includes('artist/75798/top'))return Response.json({error:{code:4,message:'quota'}})
+    if(url.endsWith('/genre'))return new Response('slow down',{status:429})
+    return Response.json({unexpected:[]})
+  })
+  await assert.rejects(artistTop(75798),/quota/)
+  assert.equal(calls,2)
+  await assert.rejects(genres(),/rate limit/)
+  assert.equal(calls,4)
+  await assert.rejects(chartArtists(132),/data array/)
+  assert.equal(calls,5)
+})
+test('production proxies preserve query parameters and restrict the destination',async t=>{
+  for(const path of ['/deezer/track/1/stream','/deezer/chart/0/tracks?limit=500','/lrclib/api/publish','/other/api/get'])
+    assert.equal(catalogURL(path),null)
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    calls.push(url.href)
+    assert.equal(opts.headers.Cookie,undefined)
+    return Response.json({data:[]})
+  })
+  const res={setHeader(){},end(s){this.body=JSON.parse(s)}}
+  await catalog({method:'GET',headers:{},url:'/api/catalog?route=deezer/chart/0/tracks&limit=50'},res)
+  assert.equal(res.statusCode,200)
+  for(const path of ['/deezer/search?q=A+%26+B','/lrclib/api/get?artist_name=A&track_name=B&duration=198']){
+    const result=await netlify(new Request('https://example.org'+path),{ip:'local'})
+    assert.equal(result.status,200)
+  }
+  assert.deepEqual(calls,['https://api.deezer.com/chart/0/tracks?limit=50','https://api.deezer.com/search?q=A+%26+B','https://lrclib.net/api/get?artist_name=A&track_name=B&duration=198'])
 })

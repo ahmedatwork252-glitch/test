@@ -22,6 +22,7 @@ export function usePlayer(){
     setSession({t:list[i],full})
   }
   function play(t,list=[t],full=false){
+    list=list.filter(x=>!x.unavailable || (full&&x.id===t.id))
     const n=list.findIndex(x=>x.id===t.id)
     if(n<0) return start([t],0,full)
     if(shuffle) start(shuffled(list,n),0,full)
@@ -63,7 +64,7 @@ export function usePlayer(){
     if(!session)return
     const {t,full}=session
     const controller=new AbortController(), {signal}=controller
-    let media,yt,interval,timeout,refreshed=false
+    let media,yt,interval,timeout
     const fail=message=>{
       if(signal.aborted)return
       setError(message);setBusy(false);setPlaying(false)
@@ -72,10 +73,9 @@ export function usePlayer(){
     const offline=()=>{if(full) closeVideo()}
     document.addEventListener('visibilitychange',background)
     window.addEventListener('offline',offline)
-    async function audio(refresh=false){
+    async function audio(){
       const dz=t.source==='dz'
-      if(refresh)refreshed=true
-      const src=dz ? (!refresh && t.preview || await preview(t.id,signal)) : stream(t.id)
+      const src=dz ? await preview(t.id,signal) : stream(t.id)
       if(signal.aborted)return
       if(!src || !src.startsWith('https://'))return fail('Preview unavailable. Try Play full song.')
       // Audius streams may redirect to independent content nodes.
@@ -104,8 +104,8 @@ export function usePlayer(){
       a.onended=()=>end.current()
       a.onerror=()=>{
         clearTimeout(timeout)
-        if(dz && t.preview && !refreshed)audio(true).catch(()=>fail('Preview unavailable. Try Play full song.'))
-        else fail(dz?'Preview unavailable. Try Play full song.':'Audius cannot stream this track right now.')
+        console.error('Audio playback failed',t.id,a.error)
+        fail(dz?'Preview unavailable. Try Play full song.':'Audius cannot stream this track right now.')
       }
       a.src=src
       run()
@@ -152,7 +152,10 @@ export function usePlayer(){
     })
     if(full)overlays.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})
     const task=full?youtube():audio()
-    task.catch(e=>fail(e.name==='Error'?e.message:'Could not reach the music service. Try again.'))
+    task.catch(e=>{
+      if(!signal.aborted)console.error('Could not start playback',t.id,e)
+      fail(e.name==='Error'?e.message:'Could not reach the music service. Try again.')
+    })
     return ()=>{
       overlays.disconnect();controller.abort();clearInterval(interval);clearTimeout(timeout)
       document.removeEventListener('visibilitychange',background)

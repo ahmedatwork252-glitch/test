@@ -14,10 +14,11 @@ export function Library({page,id}){
   </Section>
   const list=liked?{tracks:lib.likes,name:'Liked songs'}:lib.lists.find(x=>x.id===id)
   if(!list)return <Empty><a href="#/library">Return to your library</a></Empty>
+  const playable=list.tracks.filter(t=>!t.unavailable)
   return <>
     <div className="eyebrow">{liked?'Your library':'Playlist'}</div><h1>{list.name}</h1>
     <div className="flex items-center gap-3 my-5">
-      <button className="pill" disabled={!list.tracks.length} onClick={()=>p.play(list.tracks[0],list.tracks)}><Play fill="currentColor"/>Play</button>
+      <button className="pill" disabled={!playable.length} onClick={()=>p.play(playable[0],playable)}><Play fill="currentColor"/>Play</button>
       {!liked&&<><Icon label="Rename playlist" onClick={()=>open({type:'rename',id})}><Pencil/></Icon>
         <Icon label="Delete playlist" onClick={()=>open({type:'remove',id})}><Trash2/></Icon></>}
     </div>

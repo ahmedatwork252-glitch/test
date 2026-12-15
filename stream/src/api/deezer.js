@@ -1,44 +1,72 @@
 import {json,rows,unique} from './request.js'
-function get(resource,params,signal) {
-  return json('/api/deezer?'+new URLSearchParams({resource,...params}),signal)
+
+const cache=new Map()
+export const chartTTL=15*60*1000
+async function get(path,signal) {
+  for(let attempt=0;;attempt++){
+    try{return await json('/deezer/'+path,signal)}
+    catch(error){
+      if(!error.limited || attempt || signal?.aborted)throw error
+      console.warn('Deezer rate limit. Retrying once.',error)
+      await new Promise(resolve=>setTimeout(resolve,1100))
+      signal?.throwIfAborted()
+    }
+  }
 }
+async function list(path,signal,normalize){
+  const cached=cache.get(path)
+  if(cached?.until>Date.now())return cached.items
+  const data=rows(await get(path,signal))
+  const items=data.map(item=>{
+    if(!item?.id && item?.id!==0)throw Error('Invalid item in '+path.split('?')[0])
+    return normalize(item)
+  })
+  if(path==='genre'||path.startsWith('chart/')){
+    if(cache.size>=100)cache.delete(cache.keys().next().value)
+    cache.set(path,{items,until:Date.now()+chartTTL})
+  }
+  return items
+}
+
 export const artist = a => a?.id ? {id:String(a.id),name:a.name,art:a.picture_medium||a.picture_big} : null
 export const album = a => a?.id ? {id:String(a.id),name:a.title,art:a.cover_big||a.cover_medium,by:a.artist?.name} : null
 export function track(t,parent) {
-  const release = parent || t.album
+  if(!t?.id||!t.title)throw Error('Invalid track metadata from Deezer.')
+  const release=parent||t.album
   return {id:'dz:'+t.id,source:'dz',title:t.title,by:t.artist?.name||release?.artist?.name,
-    artistId:String(t.artist?.id || release?.artist?.id || ''), albumId:String(release?.id||''),
-    album:release?.title,art:release?.cover_medium||release?.cover_big, duration:Math.min(30,t.duration||30),
-    preview:t.preview || '',unavailable:!t.preview}
+    artistId:String(t.artist?.id || release?.artist?.id || ''),albumId:String(release?.id||''),
+    album:release?.title,art:release?.cover_medium||release?.cover_big,duration:Math.min(30,t.duration||30),
+    unavailable:!t.preview?.startsWith('https://')}
 }
-export async function charts(id,signal) {
-  const d = await get(id?'genre':'chart',id?{id}:{},signal)
-  const songs = rows(d.tracks)
-  const albums = rows(d.albums).map(album).filter(Boolean)
-  return {tracks:songs.map(t=>track(t)),artists:rows(d.artists).map(artist).filter(Boolean),
-    albums:albums.length ? albums : unique(songs.map(t=>album({...t.album,artist:t.artist}))),
-    derived:!albums.length}
+export function albumsFromTracks(tracks) {
+  return unique(tracks.map(t=>t.albumId?{id:t.albumId,name:t.album,art:t.art,by:t.by}:null))
 }
+export const chartTracks=(id,signal)=>list('chart/'+id+'/tracks?limit=50',signal,track)
+export const chartArtists=(id,signal)=>list('chart/'+id+'/artists'+(String(id)==='0'?'?limit=20':''),signal,artist)
+export const chartAlbums=signal=>list('chart/0/albums?limit=20',signal,album)
+export const artistAlbums=(id,signal)=>list('artist/'+id+'/albums',signal,album)
+export const artistTop=(id,signal)=>list('artist/'+id+'/top?limit=50',signal,track)
 export async function genres(signal) {
-  return rows(await get('genres',{},signal)).filter(g=>Number(g.id)>0).map(g=>({id:g.id,name:g.name,art:g.picture_medium}))
+  const all=await list('genre',signal,g=>({id:g.id,name:g.name,art:g.picture_medium}))
+  return all.filter(g=>Number(g.id)>0)
 }
 export async function lookup(kind,q,signal) {
-  const list = rows(await get('search-'+kind,{q},signal))
-  return unique(list.map(kind==='artist'?artist:album))
+  return unique(await list('search/'+kind+'?q='+encodeURIComponent(q),signal,kind==='artist'?artist:album))
 }
 export async function search(q,signal) {
-  const d = rows(await get('search',{q},signal))
+  const d=rows(await get('search?q='+encodeURIComponent(q),signal))
   return {tracks:d.map(t=>track(t)),artists:unique(d.map(t=>artist(t.artist))),
     albums:unique(d.map(t=>album({...t.album,artist:t.artist})))}
 }
 export async function detail(kind,id,signal) {
-  if (kind==='artist') {
-    const [a,top] = await Promise.all([get('artist',{id},signal),get('top',{id},signal)])
-    return {...artist(a),art:a.picture_big,tracks:rows(top).map(t=>track(t))}
-  }
-  const a = await get('album',{id},signal)
-  return {...album(a),artistId:a.artist?.id,year:a.release_date?.slice(0,4),tracks:rows(a.tracks).map(t=>track(t,a))}
+  const value=await get(kind+'/'+id,signal)
+  if(!value.id)throw Error('Deezer did not return a valid '+kind+'.')
+  if(kind==='artist')return {...artist(value),art:value.picture_big||value.picture_medium}
+  return {...album(value),artistId:value.artist?.id,year:value.release_date?.slice(0,4),
+    tracks:rows(value.tracks).map(t=>track(t,value))}
 }
 export async function preview(id,signal) {
-  return (await get('track',{id:id.slice(3)},signal)).preview
+  const value=await get('track/'+id.slice(3),signal)
+  if(String(value.id)!==id.slice(3))throw Error('Deezer returned a different recording.')
+  return value.preview
 }

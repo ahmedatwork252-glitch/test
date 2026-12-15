@@ -19,50 +19,76 @@ function Hero({tracks,indie}){
     </div>
   </div>
 }
+function ChartSections({page='home'}){
+  const {chart}=useMusic()
+  const home=page==='home'
+  const derived=chart.albums.data?.length===0
+  const albums=derived?dz.albumsFromTracks(chart.tracks.data||[]):chart.albums.data
+  const albumSection=<Section title={derived?'Albums behind the hits':'Top albums'} href={home?'#/albums':null}>
+      <Resource state={derived?chart.tracks:chart.albums} name={derived?'Chart tracks':'Deezer albums'}>
+        {()=> <Cards kind="album" all={!home} items={home?albums.slice(0,7):albums}/>}
+      </Resource>
+    </Section>
+  return <>
+    {(home||page==='charts')&&<Section title={home?'Trending now':'Top tracks'} href={home?'#/charts':null} subtitle={home?null:'Deezer charts'}>
+      <Resource state={chart.tracks} name="Deezer tracks">{list=><Tracks list={list} limit={home?5:undefined}/>}</Resource>
+    </Section>}
+    {['charts','albums'].includes(page)&&albumSection}
+    {(home||['charts','artists'].includes(page))&&<Section title="Popular artists" href={home?'#/artists':null}>
+      <Resource state={chart.artists} name="Deezer artists">{artists=>
+        <Cards kind="artist" all={!home} items={home?artists.slice(0,8):artists}/>}
+      </Resource>
+    </Section>}
+    {home&&albumSection}
+  </>
+}
 export function Home(){
   const {chart,indie,genres}=useMusic()
   return <>
-    <Hero tracks={chart.data?.tracks} indie={indie.data}/>
-    <Resource state={chart} name="Deezer chart">{d=><>
-      <Section title="Trending now" href="#/charts"><Tracks list={d.tracks} limit={5}/></Section>
-      <Section title="Popular artists" href="#/artists"><Cards items={d.artists.slice(0,8)} kind="artist"/></Section>
-      <Section title={d.derived?'Albums behind the hits':'Top albums'} href="#/albums"><Cards items={d.albums.slice(0,7)} kind="album"/></Section>
-    </>}</Resource>
+    <Hero tracks={chart.tracks.data} indie={indie.data}/>
+    <ChartSections/>
     <Section title="Explore genres" href="#/genres"><Resource state={genres} name="Deezer genres">{g=><Cards items={g.slice(0,8)} kind="genre"/>}</Resource></Section>
     <Section title="Independent on Audius" href="#/independent"><Resource state={indie} name="Audius">{list=><Tracks list={list} limit={5}/>}</Resource></Section>
   </>
 }
 export function Browse({page}){
-  const {chart,genres,indie}=useMusic()
+  const {genres,indie}=useMusic()
   if(page==='genres')return <Section title="Explore genres"><Resource state={genres} name="Deezer genres">{g=><Cards items={g} all kind="genre"/>}</Resource></Section>
   if(page==='independent')return <Section title="Independent on Audius" subtitle="Full tracks · Trending on Audius"><Resource state={indie} name="Audius">{list=><Tracks list={list}/>}</Resource></Section>
-  return <Resource state={chart} name="Deezer charts">{d=><>
-    {page==='charts'&&<Section title="Top tracks" subtitle="Deezer charts"><Tracks list={d.tracks}/></Section>}
-    {['charts','albums'].includes(page)&&<Section title={d.derived?'Albums behind the hits':'Top albums'}><Cards kind="album" all items={d.albums}/></Section>}
-    {['charts','artists'].includes(page)&&<Section title="Popular artists"><Cards kind="artist" all items={d.artists}/></Section>}
-  </>}</Resource>
+  return <ChartSections page={page}/>
 }
+
 export function Detail({page,id}){
   const {p,genres}=useMusic()
-  const state=useResource(page+id,signal=>page==='genre'?dz.charts(id,signal):page==='audius'?au.profile(id,signal):dz.detail(page,id,signal))
-  return <Resource name={page==='audius'?'Audius':'Deezer'} state={state}>{data=>{
-    const genre=genres.data?.find(g=>String(g.id)===id)
-    const item=page==='genre'?genre:data
-    const songs=data.tracks.filter(t=>!t.unavailable)
-    return <>
-      <div className="detail">
-        <Art item={item} round={page==='artist'||page==='audius'}/>
+  const genre=page==='genre',artist=page==='artist'
+  const info=useResource(!genre&&page+id,s=>page==='audius'?au.profile(id,s):dz.detail(page,id,s))
+  const top=useResource((genre||artist)&&page+id,s=>genre?dz.chartTracks(id,s):dz.artistTop(id,s))
+  const artists=useResource(genre&&id,s=>dz.chartArtists(id,s))
+  const albums=useResource(artist&&id,s=>dz.artistAlbums(id,s))
+  const tracks=genre||artist?top.data:info.data?.tracks
+  const songs=tracks?.filter(t=>!t.unavailable)||[]
+  const related=genre?dz.albumsFromTracks(tracks||[]):[]
+  return <>
+    <Resource name={page==='audius'?'Audius':'Deezer details'} state={genre?genres:info}>{data=>{
+      const item=genre?data.find(g=>String(g.id)===id):data
+      return <div className="detail">
+        <Art item={item} round={artist||page==='audius'}/>
         <div><div className="eyebrow">{page==='audius'?'Audius artist':page}</div>
           <h1>{item?.name||'Genre'}</h1>
-          {data.artistId&&<a href={'#/artist/'+data.artistId}>{data.by} · {data.year}</a>}
+          {item?.artistId&&<a href={'#/artist/'+item.artistId}>{item.by} · {item.year}</a>}
           {songs.length>0&&<button className="pill" onClick={()=>p.play(songs[0],songs)}><Play fill="currentColor"/>{page==='audius'?'Play tracks':'Play previews'}</button>}
         </div>
       </div>
-      {data.tracks.length>0?<Section title={page==='album'?'Track list':'Top tracks'}><Tracks list={data.tracks}/></Section>:<Empty>No tracks available for this selection.</Empty>}
-      {data.artists?.length>0&&<Section title="Artists"><Cards kind="artist" all items={data.artists}/></Section>}
-      {data.albums?.length>0&&<Section title={data.derived?'Albums behind the hits':'Top albums'}><Cards kind="album" all items={data.albums}/></Section>}
-    </>
-  }}</Resource>
+    }}</Resource>
+    {(genre||artist||tracks)&&<Section title={page==='album'?'Track list':'Top tracks'}>
+      {genre||artist?<Resource name="Top tracks" state={top}>{list=>list.length?<Tracks list={list}/>:
+        <Empty>{genre?'Deezer has no chart tracks for this genre right now.':'Deezer returned no top tracks for this artist. Browse their albums below.'}</Empty>}</Resource>:
+        <Tracks list={tracks}/>}
+    </Section>}
+    {genre&&<Section title="Artists"><Resource name="Genre artists" state={artists}>{items=><Cards kind="artist" all items={items}/>}</Resource></Section>}
+    {artist&&<Section title="Albums"><Resource name="Artist albums" state={albums}>{items=><Cards kind="album" all items={items}/>}</Resource></Section>}
+    {related.length>0&&<Section title="Albums behind the hits"><Cards kind="album" all items={related}/></Section>}
+  </>
 }
 export function Search({query,tab,setTab}){
   const q=query.trim()
