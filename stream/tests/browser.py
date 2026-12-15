@@ -1,0 +1,141 @@
+"""Optional end-to-end check against the built preview. No external requests."""
+import io
+import os
+import wave
+from urllib.parse import urlparse, parse_qs
+from playwright.sync_api import sync_playwright, expect
+
+origin = 'http://127.0.0.1:4211'
+buf = io.BytesIO()
+with wave.open(buf, 'wb') as f:
+    f.setparams((1, 2, 8000, 0, 'NONE', ''))
+    f.writeframes(bytes(8000 * 2 * 15))
+
+artist = dict(id=222, name='Cove')
+album = dict(id=333, title='Dusk', artist=artist)
+songs = [dict(id=n, title=name, duration=120, artist=artist, album=album,
+              preview='https://preview.dzcdn.net/sample')
+         for n, name in enumerate(['Garden', 'Sunset', 'Roses'], 1)]
+album = dict(album, tracks=dict(data=songs))
+calls = []
+errors = []
+
+
+def mock(route):
+    u = urlparse(route.request.url)
+    if u.hostname == '127.0.0.1' and not u.path.startswith('/api/'):
+        return route.continue_()
+    if route.request.resource_type == 'media':
+        return route.fulfill(body=buf.getvalue(), content_type='audio/wav', headers={'Access-Control-Allow-Origin':'*'})
+    if u.hostname == 'api.audius.co':
+        return route.fulfill(json={'data': [dict(id='abc', title='Water', user={'id':'u1','name':'River'}, duration=120)]})
+    if u.path == '/api/youtube':
+        if 'Sunset' in u.query:
+            return route.fulfill(status=429, json={'error':'YouTube search quota reached.'})
+        return route.fulfill(json={'id':'aAbBcCdDeEf', 'title':'Garden · Test'})
+    if u.path == '/api/deezer':
+        resource = parse_qs(u.query)['resource'][0]
+        calls.append(resource)
+        data = {'chart': dict(tracks=dict(data=songs), artists=dict(data=[artist]), albums=dict(data=[album])),
+                'genres':dict(data=[dict(id=1,name='Jazz')]), 'track':songs[0], 'search':dict(data=songs),
+                'search-artist':dict(data=[artist]), 'search-album':dict(data=[album]),
+                'artist':artist, 'album':album, 'top':dict(data=songs)}
+        return route.fulfill(json=data.get(resource, {}))
+    route.abort()
+
+
+with sync_playwright() as w:
+    browser = w.chromium.launch(executable_path=os.environ.get('CHROME_BIN'), args=['--disable-gpu'])
+    page = browser.new_page(viewport={'width':1366,'height':860}, service_workers='block')
+    page.set_default_timeout(4500)
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/*',mock)
+    page.add_init_script("""window.YT={Player:class {
+      constructor(slot,opts){
+        this.events=opts.events
+        slot.textContent='Simulated official embed'
+        setTimeout(()=>this.events.onReady({target:this}),50)
+      }
+      playVideo(){this.events.onStateChange({data:1})}
+      pauseVideo(){this.events.onStateChange({data:2})}
+      getDuration(){return 120} getCurrentTime(){return 10}
+      setVolume(){} destroy(){} seekTo(){}
+    }}""")
+    page.goto(origin)
+    def click(name):
+        page.get_by_role('button',name=name,exact=True).first.click()
+    def fill(name):
+        page.get_by_label('Playlist name').fill(name)
+    def safe_width():
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    click('Play Garden')
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
+    page.locator('.track .meta a').first.click()
+    expect(page.locator('.detail h1')).to_have_text('Cove')
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
+    page.locator('.track .albumName').first.click()
+    expect(page.locator('.detail h1')).to_have_text('Dusk')
+    click('Next')
+    expect(page.locator('.identity strong')).to_have_text('Sunset')
+    click('Previous')
+    click('Shuffle')
+    click('Repeat off')
+    click('Mute')
+    click('Unmute')
+    page.get_by_label('Seek',exact=True).press('ArrowRight')
+    click('Add to queue · Sunset')
+    click('Queue')
+    expect(page.locator('.mini')).to_have_count(4)
+    click('Close')
+    click('Like Garden')
+    click('Add to playlist · Garden')
+    page.locator('dialog .pill').click()
+    fill('My music')
+    page.locator('dialog form button').click()
+    page.reload()
+    page.locator('nav [data-key=library]').click()
+    page.locator('.collections a').last.click()
+    expect(page.locator('h1')).to_have_text('My music')
+    click('Rename playlist')
+    fill('Evening')
+    click('Save changes')
+    expect(page.locator('h1')).to_have_text('Evening')
+    click('Remove from playlist · Garden')
+    click('Remove song')
+    expect(page.locator('.track')).to_have_count(0)
+    click('Delete playlist')
+    page.locator('dialog .pill').click()
+    page.locator('.collections a').first.click()
+    expect(page.locator('.track')).to_have_count(1)
+    click('Unlike Garden')
+    for width in [320,390,768,1024,1280]:
+        page.set_viewport_size({'width':width,'height':812})
+        safe_width()
+    page.set_viewport_size({'width':375,'height':812})
+    page.locator('nav [data-key=search]').click()
+    page.get_by_label('Search music').press_sequentially('Garde',delay=25)
+    expect(page.locator('.track').first).to_be_visible()
+    assert calls.count('search')==1
+    click('Artists')
+    expect(page.locator('.card strong')).to_have_text('Cove')
+    click('Albums')
+    expect(page.locator('.card strong')).to_have_text('Dusk')
+    click('Audius')
+    click('Play Water')
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
+    click('Tracks')
+    click('Play full song on YouTube · Garden')
+    expect(page.locator('#yt-host')).to_be_visible()
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
+    safe_width()
+    click('Close YouTube')
+    click('Play full song on YouTube · Sunset')
+    expect(page.locator('.playerError')).to_contain_text('quota')
+    click('Preview')
+    expect(page.locator('.player [aria-label="Pause"]')).to_be_visible()
+    for width in [320,390,768,1024,1280]:
+        page.set_viewport_size({'width':width,'height':812})
+        safe_width()
+    assert not errors,errors
+    print('PASS navigation, mobile, transport, library, search, provider selection and quota recovery')
+    browser.close()
