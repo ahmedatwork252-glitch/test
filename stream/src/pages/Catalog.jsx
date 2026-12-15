@@ -1,6 +1,7 @@
 import React from 'react'
 import {Play,AudioLines,ArrowUpRight} from 'lucide-react'
 import {Resource,Section,Cards,Tracks,Art,Empty,useMusic} from '../components/Music'
+import {YouTubeFallback} from '../components/YouTubeFallback'
 import {useResource} from '../hooks/useResource'
 import * as dz from '../api/deezer'
 import * as au from '../api/audius'
@@ -114,6 +115,7 @@ export function Detail({page,id}){
         {list.length?<Tracks list={list}/>:<Empty>No matching recordings available. <a href="#/search">Search music</a></Empty>}
       </>}</Resource>:<Tracks list={tracks}/>}
     </Section>}
+    {artist&&empty&&info.data?.name&&<YouTubeFallback key={id} query={info.data.name}/>}
     {genre&&<Section title="Artists"><Resource name="Genre artists" state={artists}>{items=><Cards kind="artist" all items={items}/>}</Resource></Section>}
     {artist&&(albums.loading||albums.error||releases.length>0)&&<Section title="Albums">
       <Resource name="Artist albums" state={albums}>{()=> <Cards kind="album" all items={releases}/>}</Resource>
@@ -127,12 +129,15 @@ export function Search({query,tab,setTab}){
   const indie=useResource(q&&['All','Tracks','Audius'].includes(tab)&&q,s=>au.tracks(q,s),380)
   const artists=useResource(q&&tab==='Artists'&&q,s=>dz.lookup('artist',q,s),380)
   const albums=useResource(q&&tab==='Albums'&&q,s=>dz.lookup('album',q,s),380)
-  if(!q)return <><h1>Search music</h1><p className="hint">Enter a song, artist or album above.</p><Browse page="genres"/></>
+  if(!q)return <><h1>Search music</h1><p className="hint">Enter a song, artist or album above.</p><YouTubeFallback/><Browse page="genres"/></>
   return <>
     <div className="filters">{['All','Tracks','Artists','Albums','Audius'].map(t=>
       <button key={t} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
+    {['All','Tracks'].includes(tab)&&(dzTracks.error||dzTracks.data?.tracks.length===0)&&
+      <YouTubeFallback key={q} query={q}/>}
     <Resource state={dzTracks} name="Deezer search">{d=><>
-      <Section title="Tracks"><Tracks list={d.tracks} limit={tab==='All'?5:20}/></Section>
+      {d.tracks.length>0?<Section title="Tracks"><Tracks list={d.tracks} limit={tab==='All'?5:20}/></Section>:
+        <small>Deezer returned no tracks for this search.</small>}
       {tab==='All'&&d.artists.length>0&&<Section title="Artists"><Cards items={d.artists} kind="artist"/></Section>}
       {tab==='All'&&d.albums.length>0&&<Section title="Albums"><Cards items={d.albums} kind="album"/></Section>}
     </>}</Resource>

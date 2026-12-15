@@ -16,7 +16,7 @@ export function Art({item,round=false}){
   </span>
 }
 export function Badge({track,full}){
-  const text=full?'Full (YouTube)':track.source==='au'?'Full (Audius)':track.unavailable?'No preview':'Preview'
+  const text=full||track.source==='yt'?'Full (YouTube)':track.source==='au'?'Full (Audius)':track.unavailable?'No preview':'Preview'
   return <span className={'badge '+(full?'youtube':track.source)}>{text}</span>
 }
 export function Like({track}){

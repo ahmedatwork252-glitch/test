@@ -31,6 +31,7 @@ const proxy = {
 }
 export default defineConfig(({mode}) => {
   process.env.YOUTUBE_API_KEY ||= loadEnv(mode, process.cwd(),'YOUTUBE_API_KEY').YOUTUBE_API_KEY || ''
+  if(mode==='development')console.log('[MahawiPlay] YouTube key '+(process.env.YOUTUBE_API_KEY.trim()?'detected':'missing'))
   const codespace=process.env.CODESPACE_NAME
   const domain=process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
   const allowedHosts=codespace && domain ? [codespace+'-5173.'+domain] : []

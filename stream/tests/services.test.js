@@ -174,3 +174,27 @@ test('genre recovery checks the returned genre and playback restrictions',async 
   })
   assert.deepEqual((await genrePicks('Pop',[])).map(t=>t.id),['au:abc'])
 })
+
+test('YouTube status is local and direct music search requires no Deezer record',async t=>{
+  const old=process.env.YOUTUBE_API_KEY
+  t.after(()=>{if(old===undefined)delete process.env.YOUTUBE_API_KEY;else process.env.YOUTUBE_API_KEY=old})
+  let calls=0
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    calls++
+    const params=new URL(url).searchParams
+    assert.equal(params.get('videoCategoryId'),'10')
+    assert.equal(params.get('q'),'Adele')
+    assert.equal(params.get('videoEmbeddable'),'true')
+    assert.equal(opts.headers['X-Goog-Api-Key'],'fixture-test-123')
+    return Response.json({items:[{id:{videoId:'aAbBcCdDeEf'},snippet:{title:'Music',channelTitle:'Channel'}},{id:{videoId:'invalid'}}]})
+  })
+  process.env.YOUTUBE_API_KEY=' '
+  assert.deepEqual((await call(youtube,'mode=status')).body,{configured:false})
+  assert.equal((await call(youtube,'mode=search&q=Adele')).statusCode,503)
+  process.env.YOUTUBE_API_KEY='fixture-test-123'
+  assert.deepEqual((await call(youtube,'mode=status')).body,{configured:true})
+  assert.equal(calls,0)
+  const results=await call(youtube,'mode=search&q=Adele')
+  assert.equal(calls,1)
+  assert.deepEqual(results.body,{videos:[{id:'aAbBcCdDeEf',title:'Music',channel:'Channel'}]})
+})

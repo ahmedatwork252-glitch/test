@@ -234,3 +234,8 @@ dialog::backdrop{background:#0e051aba;backdrop-filter:blur(8px)}
 @media(max-width:360px){.actions .icon{width:26px}}
 .catalogNote{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:13px;margin:0 0 10px}
 .catalogNote button,.empty button{color:var(--pink);text-decoration:underline;text-underline-offset:3px}
+.ytFallback{margin:14px 0}
+.ytFallback .catalogNote strong{color:var(--pink)}
+.ytMatch{display:grid;width:100%;grid-template-columns:90px minmax(0,1fr) 28px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ytMatch .art{aspect-ratio:16/9}
+.ytMatch .meta strong{white-space:normal;overflow-wrap:anywhere}

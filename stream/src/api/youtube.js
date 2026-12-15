@@ -19,3 +19,10 @@ export function iframeAPI() {
   })
   return loading
 }
+
+export const status=signal=>json('/api/youtube?mode=status',signal)
+export async function searchVideos(query,signal){
+  const {videos}=await json('/api/youtube?'+new URLSearchParams({mode:'search',q:query}),signal)
+  if(!Array.isArray(videos))throw Error('Invalid YouTube response.')
+  return videos.map(v=>({source:'yt',id:'yt:'+v.id,videoId:v.id,title:v.title,by:v.channel,art:v.art}))
+}

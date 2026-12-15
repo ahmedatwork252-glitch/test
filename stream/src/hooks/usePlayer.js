@@ -19,7 +19,7 @@ export function usePlayer(){
     setQueue(list);setIndex(i)
     setError('');setBusy(true);setPlaying(false);setTime(0);setDuration(0)
     setVideo(null)
-    setSession({t:list[i],full})
+    setSession({t:list[i],full:full||list[i].source==='yt'})
   }
   function play(t,list=[t],full=false){
     list=list.filter(x=>!x.unavailable || (full&&x.id===t.id))
@@ -111,7 +111,8 @@ export function usePlayer(){
       run()
     }
     async function youtube(){
-      const result=await lookup(t,signal)
+      const result=t.source==='yt'?{id:t.videoId,title:t.title}:await lookup(t,signal)
+      if(!/^[\w-]{11}$/.test(result.id||''))throw Error('Invalid video selection.')
       if(signal.aborted)return
       setVideo(result)
       const YT=await iframeAPI()
@@ -143,7 +144,7 @@ export function usePlayer(){
             if(data===1)setError('')
             if(data===0)end.current()
           },
-          onError:()=>{clearTimeout(timeout);fail('This video cannot play here. Return to the preview.')}
+          onError:()=>{clearTimeout(timeout);fail('This video cannot play here. Choose another result.')}
         }
       })
     }

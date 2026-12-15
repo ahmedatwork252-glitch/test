@@ -14,7 +14,7 @@ export function Player(){
     <div className={'player '+(!t?'idle':'')} aria-label="Playback">
       {p.error && <p className="playerError" role="alert">{p.error} <button onClick={p.closeVideo}>Dismiss</button></p>}
       <div className="identity">
-        {t?<><Art item={t}/><div className="meta"><strong>{t.title}</strong><small>{t.by}</small></div><Like track={t}/></>:
+        {t?<><Art item={t}/><div className="meta"><strong>{t.title}</strong><small>{t.by}</small></div>{t.source!=='yt'&&<Like track={t}/>}</>:
           <><span className="idleArt"><Music2/></span><div className="meta"><strong>Nothing playing</strong><small>Pick a track to start</small></div></>}
       </div>
       <div className="transport">

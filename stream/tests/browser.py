@@ -21,6 +21,7 @@ calls = []
 errors = []
 empty_rankings = False
 empty_search = False
+key_detected = False
 
 
 def mock(route):
@@ -32,6 +33,12 @@ def mock(route):
     if u.hostname == 'api.audius.co':
         return route.fulfill(json={'data': [dict(id='abc', title='Water', user={'id':'u1','name':'River'}, duration=120)]})
     if u.path == '/api/youtube':
+        if 'mode=status' in u.query:
+            return route.fulfill(json={'configured':key_detected})
+        if 'mode=search' in u.query:
+            calls.append('yt-search')
+            return route.fulfill(json={'videos':[{'id':'aAbBcCdDeEf','title':'Music test','channel':'Artist'}]})
+        calls.append('yt-lookup')
         if 'Sunset' in u.query:
             return route.fulfill(status=429, json={'error':'YouTube search quota reached.'})
         return route.fulfill(json={'id':'aAbBcCdDeEf', 'title':'Garden · Test'})
@@ -190,6 +197,20 @@ with sync_playwright() as w:
     expect(page.get_by_text('Trending on Audius')).to_be_visible()
     expect(page.locator('.track')).to_have_count(1)
     expect(page.locator('.track .badge')).to_contain_text('Full (Audius)')
+    page.locator('nav [data-key=search]').click()
+    expect(page.locator('.ytFallback')).to_contain_text('Key missing on server')
+    key_detected = True
+    click('Check again')
+    expect(page.locator('.ytFallback')).to_contain_text('Key detected on server')
+    page.get_by_label('Search music').fill('Adele')
+    expect(page.get_by_role('button',name='Search YouTube')).to_be_visible()
+    assert 'yt-search' not in calls
+    before = calls.count('yt-lookup')
+    click('Search YouTube')
+    page.locator('.ytMatch').first.click()
+    expect(page.locator('#yt-host')).to_be_visible()
+    expect(page.locator('.identity strong')).to_have_text('Music test')
+    assert calls.count('yt-search') == 1 and calls.count('yt-lookup') == before
     assert not errors,errors
     print('PASS navigation, mobile, transport, library, search, provider selection and quota recovery')
     browser.close()

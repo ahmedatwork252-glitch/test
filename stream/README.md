@@ -22,6 +22,13 @@ YOUTUBE_API_KEY=your_server_key
 
 Keep this file private. Never use a VITE_ prefix for this key. The standalone app does not inherit credentials from the older server. Never put a key in a URL, chat, client build or Git commit.
 
+### When Codespaces shows “Key missing”
+
+1. Open [personal Codespaces settings](https://github.com/settings/codespaces). Check the exact name `YOUTUBE_API_KEY` under Codespaces secrets and grant access to `ahmedatwork252-glitch/test`. An Actions secret will not populate the development terminal.
+2. Stop the whole Codespace at [GitHub Codespaces](https://github.com/codespaces) and reopen it. Start a fresh terminal and run `npm run dev` in `stream/`.
+3. Read the startup message or open Search with the query empty. Only key presence is reported. “Key detected” does not verify the key with Google. A bare Node shell only sees the exported environment. Vite also reads the ignored `.env.local` file at startup.
+4. Search for a song or artist. If Deezer returns no tracks, press **Search YouTube**. Only that action sends the query to Google. Select a result to open the official visible player. Search results remain in memory. Public sharing can consume the server's YouTube quota, so keep the port private.
+
 ## Listen and organize
 
 - Open Home for the current Deezer chart, artists, albums, genres and Audius trending tracks. Chart data varies by territory. When Deezer returns an empty album chart, **Albums behind the hits** shows unique albums from the top tracks.
@@ -41,7 +48,7 @@ Keep this file private. Never use a VITE_ prefix for this key. The standalone ap
 | [api/catalog.js](api/catalog.js), [server/catalog.js](server/catalog.js) | Production Deezer and LRCLIB route validation and proxy |
 | [vercel.json](vercel.json) and [Netlify function](netlify/functions/music.mjs) | Hosting adapters for the same paths |
 | [server/request.js](server/request.js) | Shared JSON, timeout, request filtering and burst limits |
-| [api/youtube.js](api/youtube.js) | Server-only key, top video and quota errors |
+| [api/youtube.js](api/youtube.js) | Server-only key check, optional video search and quota errors |
 | [src/api/request.js](src/api/request.js) | Client JSON requests and timeouts |
 | [src/api/deezer.js](src/api/deezer.js) | Charts, genres, search, details and preview refresh |
 | [src/api/recovery.js](src/api/recovery.js) | Alternate queries for empty charts, genres and artist lists |
@@ -51,6 +58,7 @@ Keep this file private. Never use a VITE_ prefix for this key. The standalone ap
 | [src/pages/Catalog.jsx](src/pages/Catalog.jsx) | Home, charts, genres, search, artist and album views |
 | [src/pages/Library.jsx](src/pages/Library.jsx) | Liked songs and playlist pages |
 | [src/components/Music.jsx](src/components/Music.jsx) | Reusable cards, tracks, badges, loading and error states |
+| [src/components/YouTubeFallback.jsx](src/components/YouTubeFallback.jsx) | Key presence and explicit search when Deezer has no tracks |
 | [src/components/Player.jsx](src/components/Player.jsx) | Persistent transport and visible video dock |
 | [src/components/Sheet.jsx](src/components/Sheet.jsx) | Playlist operations and queue |
 | [src/hooks/useLibrary.js](src/hooks/useLibrary.js) | Metadata-only storage |
